@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.2] - 2026-12-12
+
+### Changed
+
+- In Edit Mode, the HUD has a position box. Type its place as two numbers, or move it a small step at a time with
+  the arrows.
+
+### Fixed
+
+- In Edit Mode, Reset position puts the HUD back under the quest tracker, and it follows the tracker again. Before,
+  the HUD could stay fixed in one spot after a reset.
+
 ## [1.2.1] - 2026-11-27
 
 ### Changed

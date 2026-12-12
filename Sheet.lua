@@ -1484,15 +1484,26 @@ local function topPlace(f, point, x)
 		y = f:GetTop() - UIParent:GetHeight() }
 end
 
--- Edit Mode moved the HUD in the active layout, or put it back with "Reset position", which reports HUD_HOME itself.
+-- Whether a place is HUD_HOME, to under half the library's smallest step (LibEditMode 19 nudges by 0.1): a point the
+-- library rebuilds from the frame's rect comes back a hair off the numbers it was set to.
+local HOME_NEAR = 0.05
+local function atHome(place)
+	return place.point == HUD_HOME.point and math.abs(place.x - HUD_HOME.x) < HOME_NEAR
+		and math.abs(place.y - HUD_HOME.y) < HOME_NEAR
+end
+
+-- Edit Mode moved the HUD in the active layout, or put it back with "Reset position": the library stands the HUD at
+-- HUD_HOME and reports it there, as HUD_HOME itself (LibEditMode 18) or by the HUD's nearest point, as it reports a
+-- move (19, normalizePosition; LibStub hands the HUD the newest copy any addon brings), so only the place's top form
+-- tells a reset from a move.
 -- When the library kept the frame but its setup failed after (attachEditMode: editMode nil, the header drags it), the
 -- move is the header's one place, hudPos, the place savedPlace reads then. Either way the HUD then stands where its
 -- place says: a move's top form, or under the tracker after a reset.
-local function editModeMoved(f, layout, point, x, y)
+local function editModeMoved(f, layout, point, x)
 	local profile = ns.profile
 	if not profile or (editMode and not layout) then return end
-	local reset = point == HUD_HOME.point and x == HUD_HOME.x and y == HUD_HOME.y
-	local place = not reset and topPlace(f, point, x) or nil
+	local place = topPlace(f, point, x)
+	if atHome(place) then place = nil end
 	local changed
 	if editMode then
 		-- a reset of a layout without a place (the library offers it while the HUD hangs under the tracker) writes nothing

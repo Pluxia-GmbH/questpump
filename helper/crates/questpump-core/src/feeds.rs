@@ -289,13 +289,17 @@ pub trait Lines {
 }
 
 /// Path of Exile's and Path of Exile 2's `Client.txt` (`<install>\logs\Client.txt`, written by default; Grinding Gear
-/// Games' developer docs: "Reading the game's log files is okay as long as the user is aware of what you are doing with
-/// that data"; the trackers read the same line): only the client's debug line `Generating level <n> area "<id>" with
-/// seed <n>` is read, for its area id alone (a chat line typing the same words is no debug line). A map's area (its id starts `Map`, in both games) arms; the next area generated that is no map (the
+/// Games' developer docs, read 2026-12-12, on apps that use "the game's logs": "You may only read this information as
+/// long as the user is aware of what you are doing with that data"; the trackers read the same line): only the
+/// client's debug line `Generating level <n> area "<id>" with seed <n>` is read, for its area id alone (a chat line
+/// typing the same words is no debug line). A map's area (`map`) arms; the next area generated that is no map (the
 /// hideout, a town) completes it, a checkpoint as a mission handed in is (contract/links.json's `checkpoint`: it waits
 /// `match_checkpoint_min` from the game's start or the last that offered, so the maps of a sitting offer about once
 /// every 20 minutes). A map entered again through its portal generates nothing, so a trip back to the hideout and in
-/// again is one map. The log also holds chat, whispers and other players' names; no other line is looked at.
+/// again is one map. A campaign zone arms too, and the next town or hideout completes it. Path of Exile 2's ids since
+/// its 1.0 (2026-12-11: the endgame's town, the Conquerors of Wraeclast areas) are its own area table's
+/// (docs/computer-games.md §6.2 names the exports), unverified until a 1.0 log is read. The log also holds chat,
+/// whispers and other players' names; no other line is looked at.
 pub mod pathofexile {
 	use super::{Fed, Lines};
 
@@ -303,6 +307,12 @@ pub mod pathofexile {
 	/// The client's own debug lines, never a chat line ("[INFO Client …] #name: …"), which anyone may type.
 	const DEBUG: &str = "[DEBUG Client ";
 	const AREA: &str = " area \"";
+	/// How a town's id ends, in either case: `1_1_town` in Path of Exile, `G1_town` and, for the endgame's town,
+	/// `G_Endgame_Town` in Path of Exile 2.
+	const TOWN: &str = "_town";
+	/// How the ids of Path of Exile 2's Conquerors of Wraeclast areas start, and how its endgame maps' ids end.
+	const CONQUERORS: &str = "Conquerors_";
+	const CONQUERORS_MAPS: [&str; 2] = ["_Endgame", "_Endgame_Story"];
 
 	/// The area a line generates, by its id; none for every other line.
 	fn area(line: &str) -> Option<&str> {
@@ -315,20 +325,32 @@ pub mod pathofexile {
 		after.starts_with(" with seed ").then_some(id)
 	}
 
+	/// Whether an area id is a town's.
+	fn town(id: &str) -> bool {
+		id.as_bytes().last_chunk::<{ TOWN.len() }>().is_some_and(|end| end.eq_ignore_ascii_case(TOWN.as_bytes()))
+	}
+
+	/// Whether an area id is a map's: `Map…` in both games, and of Path of Exile 2's Conquerors of Wraeclast areas the
+	/// endgame maps (`Conquerors_Prison_Endgame`, `Conquerors_Village_Offense_Endgame_Story`), which the area table
+	/// flags as map areas as it does the `Map…` ids. Its castles (`Conquerors_Castle_…`) are flagged so too and arm
+	/// nothing: three ids end `PvP` and one `_Arena`, and nothing read says how a visit to the other four ends.
+	fn map(id: &str) -> bool {
+		id.starts_with("Map") || (id.starts_with(CONQUERORS) && CONQUERORS_MAPS.iter().any(|end| id.ends_with(end)))
+	}
+
 	/// Whether an area id is a campaign zone's: Path of Exile's `<part>_<act>_<zone>` (`1_1_2`), Path of Exile 2's
-	/// `G<act>_<zone>` (`G1_2`); never a town's (`…_town`).
+	/// `G<act>_<zone>` (`G1_2`); never a town's.
 	fn campaign(id: &str) -> bool {
 		let mut parts = id.split('_');
 		let first = parts.next().unwrap_or_default();
 		let numbered = |part: &str| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit());
 		let zone = numbered(first.trim_prefix('G')) && parts.next().is_some();
-		zone && !id.ends_with("_town")
+		zone && !town(id)
 	}
 
-	/// Whether an area id is a place the player goes back to between zones: a town (`1_1_town`, `G1_town`) or a hideout
-	/// (`HideoutTemplarLab`).
+	/// Whether an area id is a place the player goes back to between zones: a town or a hideout (`HideoutTemplarLab`).
 	fn rest(id: &str) -> bool {
-		id.ends_with("_town") || id.starts_with("Hideout")
+		town(id) || id.starts_with("Hideout")
 	}
 
 	/// Whether a map's area was generated and no other area since, or a campaign zone's and no town or hideout since.
@@ -341,7 +363,7 @@ pub mod pathofexile {
 	impl Lines for Areas {
 		fn push(&mut self, line: &str) -> Option<Fed> {
 			let id = area(line)?;
-			if id.starts_with("Map") {
+			if map(id) {
 				self.in_map = true;
 				return None;
 			}

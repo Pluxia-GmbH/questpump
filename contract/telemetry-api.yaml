@@ -194,9 +194,14 @@ info:
     a limit), and nothing of it waits. A missing double before the last one sent, an unknown name that `gone` does not
     list, a doubled name, a value in no list and a blob missing stay a 400, so a point grows only at its end, and a new
     blob on a point older apps send is a new point. Each count point becomes one Analytics
-    Engine data point: the index `<point>:<source>` (the sampling key), the blobs `point`, `source`, `version`, `day`,
-    then the point's own blobs in the catalog's order (and `country` for `install`), the doubles in the catalog's
-    order. Limits: ten batches a minute for a client
+    Engine data point: the blobs `point`, `source`, `version`, `day`, then the point's own blobs in the catalog's order
+    (and `country` for `install`), the doubles in the catalog's order, and as its index (Analytics Engine's sampling
+    key) the SHA-256 of those blobs and doubles in hex, so that equal data points share an index and no others do:
+    Analytics Engine keeps only some of the rows one index gets in a burst, each standing for several, and the day's
+    flush is such a burst. The index holds nothing the blobs and doubles do not, so it names no install, batch or
+    moment. Until 2026-12-06 the index was `<point>:<source>`, under which a kept row stood for points of other games,
+    results and versions: in the rows written with it, a figure split by a field is a sample, and only the sum over a
+    whole point and source is one Analytics Engine calls accurate. Limits: ten batches a minute for a client
     address (IPv4 whole, IPv6 by its /64, a limiter key never stored: a home's phones and computer share one), 600
     batches a minute for all together, per Cloudflare location. Analytics Engine stamps each data point with the moment
     it is written, which a Worker cannot set, so the batch's data points wait in the Worker's Durable Object

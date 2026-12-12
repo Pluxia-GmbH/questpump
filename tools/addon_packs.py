@@ -66,13 +66,15 @@ def sha256(data):
 
 
 def toc(pack):
-    """The pack's TOC as committed: the stores' project ids are the release's, never the file's."""
+    """The pack's TOC as committed: the stores' project ids are the release's, never the file's, and WoWInterface,
+    whose id QuestPump's own TOC names, hosts no pack (its limit is 100 MB a file)."""
     with open(os.path.join(ROOT, pack, f"{pack}.toc"), "rb") as fh:
         data = fh.read()
-    for name in ("X-Curse-Project-ID", "X-Wago-ID"):
+    for name in ("X-Curse-Project-ID", "X-Wago-ID", "X-WoWI-ID"):
         if f"## {name}:".encode() in data:
-            fail(f"{pack}/{pack}.toc names ## {name}: the release passes the project to the packager "
-                 "(addon-release.yml), so the pack's content is the same whatever project takes it")
+            fail(f"{pack}/{pack}.toc names ## {name}: a pack's TOC names no store project (the release passes "
+                 "CurseForge's and Wago's to the packager, addon-release.yml, and WoWInterface hosts no pack), so "
+                 "the pack's content is the same whatever project takes it")
     return data
 
 

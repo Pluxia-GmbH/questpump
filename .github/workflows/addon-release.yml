@@ -17,9 +17,11 @@ name: Addon release
 #            the job ends green with a warning and tries that store again only for other content or when asked;
 #   release  QuestPump's own zip, one store a step, each only once that store holds both packs at this tag's digests
 #            (Wago: holds it, refused it, or has no project for it) and has not taken this tag yet
-#            (addon-stores.json): CurseForge (Forever and retail, from the TOC's two interfaces), where it names the
+#            (addon-stores.json): CurseForge (Forever and retail, from the TOC's interfaces), where it names the
 #            packs as required dependencies, then Wago, then this repository's release of the tag with release.json,
-#            which takes Latest (the helper's releases never do), and the packs' zips beside it;
+#            which takes Latest (the helper's releases never do), and the packs' zips beside it, then WoWInterface
+#            (the id QuestPump.toc names as ## X-WoWI-ID), which takes that same zip of QuestPump and no pack: its
+#            limit is 100 MB a file, and each pack is larger;
 #   feed     addon-v2.json for that release's three zips joined into QuestPump-addon-v2.zip (tools/addon_feed.py),
 #            signed with the updater's key like the desktop app's own updates (addon-v2.json.sig), all three uploaded
 #            to helper-updater, where QuestPump on this computer reads them to install and update the add-on and its
@@ -235,7 +237,7 @@ jobs:
       && (needs.plan.outputs.mode == 'packs'
         || (needs.plan.outputs.mode == 'release' && needs.check.result == 'success'))
     # CF_API_KEY and WAGO_API_TOKEN live in the environment addon-release, which admits v* tags, and main for a
-    # packs run from the Actions tab
+    # packs run from the Actions tab. No step here reads WOWI_API_TOKEN: WoWInterface hosts no pack (release).
     environment: addon-release
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -429,7 +431,7 @@ jobs:
     if: >-
       !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.mode == 'release'
       && needs.check.result == 'success'
-    # CF_API_KEY and WAGO_API_TOKEN live in the environment addon-release
+    # CF_API_KEY, WAGO_API_TOKEN and WOWI_API_TOKEN live in the environment addon-release
     environment: addon-release
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -439,14 +441,33 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      # without a token or an id the packager skips that store with no error: every one is required here
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      # without a token or an id the packager skips that store with no error: every one is required here, before
+      # anything is sent. WoWInterface's id is the TOC's own line, which the add-on managers read: a TOC that names
+      # one needs its token as the other stores need theirs.
       - name: The store tokens and project ids are set
+        id: stores
         env:
           HAS_CF_API_KEY: ${{ secrets.CF_API_KEY != '' }}
           HAS_WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN != '' }}
+          HAS_WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN != '' }}
           CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
           WAGO_PROJECT_ID: ${{ vars.WAGO_PROJECT_ID }}
         run: |
+          wowi_id="$(tr -d '\r' < QuestPump.toc | sed -n 's/^## X-WoWI-ID: *//p')"
+          if [ -n "$wowi_id" ] && ! [[ "$wowi_id" =~ ^[0-9]+$ ]]; then
+            echo "::error::QuestPump.toc's ## X-WoWI-ID is '$wowi_id', which is no WoWInterface id"; exit 1
+          fi
+          failed=""
+          if [ -n "$wowi_id" ] && [ "$HAS_WOWI_API_TOKEN" != true ]; then
+            echo "::error::QuestPump.toc names a WoWInterface id (## X-WoWI-ID) and the environment addon-release" \
+              "has no WOWI_API_TOKEN (helper/README.md, Releasing)"
+            failed=true
+          fi
           missing=""
           [ "$HAS_CF_API_KEY" = true ] || missing="$missing CF_API_KEY"
           [ "$HAS_WAGO_API_TOKEN" = true ] || missing="$missing WAGO_API_TOKEN"
@@ -455,20 +476,19 @@ jobs:
           if [ -n "$missing" ]; then
             echo "::error::not set, or not an id, in the environment addon-release:$missing (helper/README.md," \
               "Releasing)"
-            exit 1
+            failed=true
           fi
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
-          persist-credentials: false
+          [ -z "$failed" ] || exit 1
+          echo "wowi_id=$wowi_id" >> "$GITHUB_OUTPUT"
       # a store is ready once it holds both packs at this commit's digests; Wago also where it refused a pack as too
-      # large or has no project for it. A store that took this tag already is not sent it again.
+      # large or has no project for it. A store that took this tag already is not sent it again. WoWInterface hosts
+      # no pack, so nothing there waits for one: it takes the zip of the tag's release on GitHub, made below.
       - name: Which stores are ready for QuestPump
         id: ready
         env:
           WAGO_VOICE: ${{ vars.WAGO_VOICE_PROJECT_ID }}
           WAGO_FIGURES: ${{ vars.WAGO_FIGURES_PROJECT_ID }}
+          WOWI_ID: ${{ steps.stores.outputs.wowi_id }}
         run: |
           . tools/release-state.sh
           mkdir state
@@ -502,6 +522,14 @@ jobs:
               echo "$store=wait" >> "$GITHUB_OUTPUT"
             fi
           done
+          if [ -z "$WOWI_ID" ]; then
+            echo "wowinterface=none" >> "$GITHUB_OUTPUT"
+          elif [ "$(jq -r '.wowinterface // ""' state/addon-stores.json)" = "$TAG" ]; then
+            echo "wowinterface took $TAG already"
+            echo "wowinterface=took" >> "$GITHUB_OUTPUT"
+          else
+            echo "wowinterface=send" >> "$GITHUB_OUTPUT"
+          fi
           echo "zips=$zips" >> "$GITHUB_OUTPUT"
       # CurseForge's relation of the add-on to each pack, a required dependency: its app and WowUp install a required
       # dependency with the add-on (an optional one they only list), and the game loads QuestPump without either pack.
@@ -584,19 +612,110 @@ jobs:
       - name: Package check (the add-on's zip)
         if: steps.github.outcome == 'success'
         run: sh tools/package-check.sh QuestPump
+      # WoWInterface, by this step's own call of the site's update API (its forum's "WoWInterface AddOn update API":
+      # the token as x-api-token, the file's id, a version, the game versions, the notes and the zip; 202 is "update
+      # accepted") and not by the packager: release.sh at the pinned commit leaves Forever out of the game versions it
+      # sends there (upload_wowinterface: "forever" is "not supported, ignoring"), so its upload would name the retail
+      # versions alone and the file would lose Forever's, which the site lists. The zip is the one the GitHub step
+      # built, published and the step above checked; the version is the tag, as that zip's TOC names it.
+      - name: To WoWInterface
+        id: wowinterface
+        if: steps.ready.outputs.wowinterface == 'send' && steps.github.outcome == 'success'
+        continue-on-error: true
+        env:
+          WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
+          WOWI_ID: ${{ steps.stores.outputs.wowi_id }}
+        run: |
+          zips=(.release/QuestPump-*.zip)
+          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then
+            echo "::error::the packager left ${#zips[@]} zips of the add-on in .release/, not one"; exit 1
+          fi
+          # The game versions: each interface the TOC names, as the site's own list names it. One the list lacks (a
+          # patch the site has not added yet) goes as the newest listed version of its game below it, which is what
+          # the packager does for the games it sends; a game with no version at all stops the upload, since the
+          # file would lose that game.
+          if ! listed="$(curl -fsS --retry 3 --retry-delay 10 --max-time 60 \
+            https://api.wowinterface.com/addons/compatible.json)"; then
+            echo "::error::WoWInterface's list of game versions did not download"; exit 1
+          fi
+          IFS=', ' read -ra interfaces <<< "$(tr -d '\r' < QuestPump.toc | sed -n 's/^## Interface: *//p')"
+          compatible=""
+          for i in "${interfaces[@]}"; do
+            case "$i" in
+              16[0-9][0-9][0-9]) game=Forever ;;
+              [1-9][0-9][0-9][0-9][0-9][0-9]) game=Retail ;;
+              *) echo "::error::QuestPump.toc's interface $i is neither Forever's nor retail's"; exit 1 ;;
+            esac
+            found="$(jq -r --arg g "$game" --argjson i "$i" '
+              [.[] | select(.game == $g) | (.interface | tostring) as $n | select($n | test("^[0-9]+$"))
+                | select(($n | tonumber) <= $i) | {id, n: ($n | tonumber)}]
+              | max_by(.n) | if . == null then "" else "\(.id) \(.n)" end' <<< "$listed")"
+            if [ -z "$found" ]; then
+              echo "::error::WoWInterface lists no $game version for interface $i"; exit 1
+            fi
+            read -r version at <<< "$found"
+            [ "$at" = "$i" ] ||
+              echo "::warning::WoWInterface does not list interface $i yet: it goes as $version ($at)"
+            case ",$compatible," in
+              *",$version,"*) ;;
+              *) compatible="${compatible:+$compatible,}$version" ;;
+            esac
+          done
+          if [ -z "$compatible" ]; then
+            echo "::error::QuestPump.toc names no interface"; exit 1
+          fi
+          # The notes: CHANGELOG.md in the site's BBCode, each version a heading, each of its sections a bold line
+          # and that section's items a list (the file is in Keep a Changelog's format, an item going on in lines
+          # indented by two spaces)
+          awk '
+            function item_out() { if (item != "") print "[*]" item; item = "" }
+            function list_end() { item_out(); if (in_list) print "[/LIST]"; in_list = 0 }
+            { sub(/\r$/, "") }
+            /^## / {
+              list_end(); title = substr($0, 4); gsub(/\[|\]/, "", title)
+              print "[SIZE=4][B]" title "[/B][/SIZE]"; print ""; next
+            }
+            /^### / { list_end(); print "[B]" substr($0, 5) "[/B]"; print "[LIST]"; in_list = 1; next }
+            /^- / { item_out(); item = substr($0, 3); next }
+            /^  [^ ]/ { sub(/^ +/, ""); if (item != "") item = item " " $0; next }
+            END { list_end() }
+          ' CHANGELOG.md > "$RUNNER_TEMP/wowinterface-notes.txt"
+          echo "QuestPump $TAG for $compatible to https://www.wowinterface.com/downloads/info$WOWI_ID"
+          if ! code="$(curl -sS --retry 3 --retry-delay 10 --max-time 300 -o "$RUNNER_TEMP/wowinterface.json" \
+            -w '%{http_code}' -H "x-api-token: $WOWI_API_TOKEN" --form-string "id=$WOWI_ID" \
+            --form-string "version=$TAG" --form-string "compatible=$compatible" \
+            -F "changelog=<$RUNNER_TEMP/wowinterface-notes.txt" -F "updatefile=@${zips[0]}" \
+            https://api.wowinterface.com/addons/update)"; then
+            echo "::error::WoWInterface's update API did not answer"; exit 1
+          fi
+          if [ "$code" != 202 ]; then
+            echo "::error::WoWInterface answered $code, not 202: $(head -c 400 "$RUNNER_TEMP/wowinterface.json")"
+            exit 1
+          fi
+      - name: WoWInterface took it
+        if: steps.wowinterface.outcome == 'success'
+        run: |
+          . tools/release-state.sh
+          jq --arg t "$TAG" '.wowinterface = $t' state/addon-stores.json > state/next.json
+          mv state/next.json state/addon-stores.json
+          state_put addon-stores.json state/addon-stores.json
       - name: The verdict
         if: always() && steps.ready.outcome == 'success'
         env:
           READY_CURSEFORGE: ${{ steps.ready.outputs.curseforge }}
           READY_WAGO: ${{ steps.ready.outputs.wago }}
+          READY_WOWINTERFACE: ${{ steps.ready.outputs.wowinterface }}
           CURSEFORGE: ${{ steps.curseforge.outcome }}
           WAGO: ${{ steps.wago.outcome }}
+          WOWINTERFACE: ${{ steps.wowinterface.outcome }}
           ZIPS: ${{ steps.ready.outputs.zips }}
         run: |
           open=""
           if [ "$READY_CURSEFORGE" = wait ] || [ "$CURSEFORGE" = failure ]; then open="$open CurseForge"; fi
           if [ "$READY_WAGO" = wait ] || [ "$WAGO" = failure ]; then open="$open Wago"; fi
           [ "$ZIPS" = true ] || open="$open GitHub"
+          # WoWInterface takes the zip the GitHub step made: skipped with it, it is as open as after a failure
+          if [ "$READY_WOWINTERFACE" = send ] && [ "$WOWINTERFACE" != success ]; then open="$open WoWInterface"; fi
           if [ -n "$open" ]; then
             echo "::error::QuestPump $TAG did not reach:$open. Run the failed jobs again: a store that took it is" \
               "written down and is not sent it twice."
@@ -692,7 +811,7 @@ jobs:
             --phone-apps "$PHONE_APPS" --repo "$GITHUB_REPOSITORY" --merged feed/QuestPump-addon-v2.zip \
             --out feed/addon-v2.json
       - name: The Tauri CLI, pinned to the tauri crate's version
-        run: npm install -g @tauri-apps/cli@2.12.5
+        run: npm install -g @tauri-apps/cli@2.13.0
       - name: Signed with the updater's key
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

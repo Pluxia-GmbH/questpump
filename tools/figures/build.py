@@ -19,7 +19,9 @@ the old ones):
 then the variants' tables, the manifest and pack.json, the icon sheet, the films, the contact sheets, the review page
 and contract/fixtures/figure-steps.json. A gear variant (`<move>.<gear>`, motion.py) builds as a move of its own, the
 gear variant of a timing variant as a timing variant of its reference's; the icon sheet holds library moves alone, so a
-gear variant's key pose stays its move's icon.
+gear variant's key pose stays its move's icon. A build of some moves writes only theirs: the pack keeps every other
+entry as it stands and the icon sheets every other cell (write_icons), read from the committed files, never from the
+build folder, which holds only what this machine rendered.
 
 The phones' film (write_loop; slice 29) is the same split at the film's size: each stored frame's five grey levels
 composited at publish.SIDE px for the 192 px box and split as the sheets are, the base on the card over the tint on
@@ -438,22 +440,88 @@ def icon(d, key, track):
     return (out * 255).round().astype(np.uint8)
 
 
-def write_icons(cells, ids):
+def icon_cells(ids):
+    """{move: its key-pose icon's cell} as FigureIcons.lua stands (the lines write_icons wrote), for the library's
+    moves (`ids`, moves_json)."""
+    if not os.path.exists(ICONS_LUA):
+        return {}
+    key = {i: m for m, i in ids.items()}
+    with open(ICONS_LUA) as fh:
+        lines = re.findall(r"^\t\[(\d+)\] = (\d+),", fh.read(), re.M)
+    return {key[int(i)]: int(k) for i, k in lines if int(i) in key}
+
+
+def icon_sheet(path):
+    """An icon sheet as it stands: (each pixel's palette index, the palette as RGBA rows); None without the file."""
+    if not os.path.exists(path):
+        return None
+    with Image.open(path) as im:
+        im.apply_transparency()                        # the tRNS chunk's alphas into the palette
+        return np.array(im), np.array(im.getpalette("RGBA"), np.uint8).reshape(-1, 4)
+
+
+def to_palette(cell, pal):
+    """An RGBA cell as indices into `pal` (RGBA rows): each pixel its nearest colour, the colours weighed by their
+    alpha, so what a clear pixel hides counts for nothing. No dither: measured on 48 icons against their renders
+    (2026-11-26), the nearest colours of their own sheet's palette lie closer to the render than pngquant's dithered
+    cell (0.63 against 0.75 levels a channel on average, the worst pixel 47 against 227), another sheet's as close."""
+    def weighed(c):
+        c = c.astype(np.float32)
+        return np.concatenate([c[..., :3] * c[..., 3:] / 255, c[..., 3:]], -1)
+    return ((weighed(cell)[:, :, None] - weighed(pal)) ** 2).sum(-1).argmin(-1).astype(np.uint8)
+
+
+def write_icons(cells, kept, ids):
     """Media/MoveIcons.png and, past 256 cells, Media/MoveIcons2.png, past 512 Media/MoveIcons3.png (16 x 16 cells of
     64 px each, a 256-colour palette PNG) and FigureIcons.lua, the cell of each move id, its index running on from one
-    sheet into the next (generated, never hand-edited)."""
-    order = sorted(cells, key=lambda m: ids[m])
+    sheet into the next (generated, never hand-edited): `cells`, this build's ({move: its RGBA cell}), and `kept`,
+    every other move's as the sheets stand ({move: its cell there}), never read from the build folder, which holds
+    only the moves this machine rendered.
+
+    A sheet that holds a kept cell keeps its palette, and a kept cell where it stands every pixel: the build's cells,
+    and a kept cell whose index moved (a move before it left the library), are written into the sheet as that
+    palette's nearest colours (to_palette, exact for a cell of the same sheet), so no kept cell is quantised again and
+    a sheet nothing changed in is not written at all. Only a sheet of this build's cells alone (a build of the whole
+    library, a new sheet) is composed and quantised whole by pngquant, whose versions give different bytes."""
+    order = sorted(set(cells) | set(kept), key=lambda m: ids[m])
     per = ICON_GRID * ICON_GRID
     if len(order) > per * len(ICONS_PNG):
         raise SystemExit(f"{len(order)} key-pose icons: the sheets hold {per * len(ICONS_PNG)} (build.py ICONS_PNG)")
+    old = [icon_sheet(path) for path in ICONS_PNG]
+
+    def box(k):
+        r, q = divmod(k % per, ICON_GRID)
+        return slice(r * ICON_CELL, (r + 1) * ICON_CELL), slice(q * ICON_CELL, (q + 1) * ICON_CELL)
+
+    def cell(m):
+        if m in cells:
+            return cells[m]
+        index, pal = old[kept[m] // per]
+        return pal[index[box(kept[m])]]
+
     for n, path in enumerate(ICONS_PNG):
         part = order[n * per:(n + 1) * per]
         if not part:
             break
+        if old[n] and any(m in kept for m in part):
+            index, pal = old[n]
+            sheet = index.copy()
+            for k, m in enumerate(part):
+                if kept.get(m) != n * per + k:                 # this build's, or a kept cell from another place
+                    sheet[box(k)] = to_palette(cell(m), pal)
+            clear = to_palette(np.zeros((1, 1, 4), np.uint8), pal)
+            for k in range(len(part), per):                    # past the last cell: clear, whatever stood there
+                sheet[box(k)] = clear
+            if np.array_equal(sheet, index):
+                continue
+            out = Image.frombytes("P", sheet.shape[::-1], sheet.tobytes())
+            out.putpalette(pal.tobytes(), "RGBA")
+            out.save(path)
+            P.sh("oxipng", "-q", "-o", "4", "--nx", "--strip", "all", path)       # --nx: the palette as it is
+            continue
         sheet = np.zeros((ICON_GRID * ICON_CELL, ICON_GRID * ICON_CELL, 4), np.uint8)
         for k, m in enumerate(part):
-            r, q = divmod(k, ICON_GRID)
-            sheet[r * ICON_CELL:(r + 1) * ICON_CELL, q * ICON_CELL:(q + 1) * ICON_CELL] = cells[m]
+            sheet[box(k)] = cell(m)
         raw = os.path.join(BUILD, f"icons_rgba{n + 1}.png")
         Image.fromarray(sheet, "RGBA").save(raw)
         P.sh("pngquant", "--force", "--speed", "1", "256", "--output", path, raw)
@@ -914,17 +982,11 @@ def run(moves=None, films=False):
         if m in entries and m not in files and "file" in e:
             entries[m]["file"], entries[m]["tint"] = e["file"], e["tint"]
     data = write_pack(entries, files)
-    icons_dir = os.path.join(BUILD, "icons")
-    os.makedirs(icons_dir, exist_ok=True)
-    for m, out in results.items():
-        Image.fromarray(out["icon"], "RGBA").save(os.path.join(icons_dir, f"{m}.png"))
-    cells = {}
-    for m in sorted(ref_of):                              # a library move's icon is its sheet owner's
-        p = os.path.join(icons_dir, f"{ref_of[m] or m}.png")
-        if m in ids and os.path.exists(p):
-            cells[m] = np.asarray(Image.open(p).convert("RGBA"))
+    # a library move's icon is its sheet owner's; the sheets keep the cell of every move this run did not rebuild
+    cells = {m: results[ref_of[m] or m]["icon"] for m in ref_of if m in ids and (ref_of[m] or m) in results}
+    kept = {m: k for m, k in icon_cells(ids).items() if m in ref_of and m not in cells}
     NEW_FILES.extend(os.path.relpath(p, ROOT) for p in ICONS_PNG if not os.path.exists(p))
-    write_icons(cells, ids)
+    write_icons(cells, kept, ids)
     for m, out in results.items():
         try:
             write_loop(m, out, data["moves"][m])

@@ -385,7 +385,7 @@ tag. Both tags may sit on the same commit.
    GitHub sign-in; the tags are his).
 3. **Rehearse the helper:** run Helper release from the public repository's Actions tab (rehearse ticked). It runs
    `check`, a draft named `helper-rehearsal-<run id>` with no tag, `build`, `sbom` and `verify` on the exported commit,
-   then `cleanup` deletes the draft; nothing is published, and the tap, winget and `helper-updater` stay as they are.
+   then `cleanup` deletes the draft; nothing is published, and the tap and `helper-updater` stay as they are.
 4. **Tag the helper** `helper-vX.Y.Z` on the exported commit and push the tag. The jobs run in this order: `check` (the
    tag equals both versions, the updater's public key and feed are set, every secret and variable below is set, Google
    Play's licensing key is in `contract/store.json`, `cargo deny`), `draft` (a draft release for the tag), `build`
@@ -405,7 +405,8 @@ tag. Both tags may sit on the same commit.
    `helper-updater` release the first time, puts the films' `figures-<digest>.zip` there once for each new set, and
    then `latest.json` and the three installers under fixed names, `QuestPump-mac-apple-silicon.dmg`,
    `QuestPump-mac-intel.dmg` and `QuestPump-windows-setup.exe`, that the updater and the site's download links read
-   through the report Worker's `/get/` redirects, `contract/get-api.yaml`), then `cask` and `winget`.
+   through the report Worker's `/get/` redirects, `contract/get-api.yaml`), then `cask`. winget's pull request is
+   no job: a session opens it once the release is published ("winget" below).
 5. **Tag the add-on** `vX.Y.Z` on the same commit and push the tag, once the helper's release made `helper-updater`.
    The add-on is three zips and three store projects since slice 71 (QuestPump with the quests' lines, the voice
    pack, the figure pack), and a store never gets a QuestPump that needs packs it does not have. The jobs:
@@ -417,7 +418,8 @@ tag. Both tags may sit on the same commit.
    (QuestPump's own zip by the packager, BigWigsMods/packager pinned to a commit, in the environment `addon-release`,
    one store a step and each only once that store holds both packs: CurseForge for Forever and retail with the packs
    as required dependencies, Wago, then this repository's release of the tag with its `release.json`, which takes
-   Latest, and the packs' zips beside it), then `feed` (`tools/addon_feed.py` joins the release's three zips into
+   Latest, and the packs' zips beside it, then WoWInterface, which takes that zip of QuestPump and no pack), then
+   `feed` (`tools/addon_feed.py` joins the release's three zips into
    `QuestPump-addon-v2.zip` and writes `addon-v2.json` for it, `tauri signer sign` signs it with the updater's key into
    `addon-v2.json.sig`, its key id is checked against `plugins.updater.pubkey`, and the zip, the signature and
    `addon-v2.json` go to `helper-updater`, from which QuestPump on this computer installs and updates the add-on and
@@ -432,6 +434,19 @@ tag. Both tags may sit on the same commit.
      (`tools/release-state.sh`): `pack-<name>.json` (the version, the digest, the digest each store holds, the one
      Wago refused), `addon-stores.json` (the tag each store took of QuestPump) and each pack's zip as
      `<pack>-v<version>.zip`.
+   - **WoWInterface** (the file `QuestPump.toc` names as `## X-WoWI-ID`, 27331, which the add-on managers read too)
+     takes QuestPump alone: its limit is 100 MB a file and each pack's zip is larger, so it hosts no pack and
+     nothing there waits for one. The `release` job's own step sends it, not the packager: at the pinned commit
+     `release.sh` leaves Forever out of the game versions it sends to WoWInterface (`upload_wowinterface` prints
+     "forever" as "not supported, ignoring"), and an upload that names the retail versions alone would take Forever's
+     off the file. The step calls the site's update API (`https://api.wowinterface.com/addons/update`, the token as
+     `x-api-token`; 202 is "update accepted") with the zip the GitHub step built, the tag as the version,
+     `CHANGELOG.md` in the site's BBCode as the notes, and the game versions the site's own list
+     (`https://api.wowinterface.com/addons/compatible.json`) gives for the TOC's interfaces: 1.60.1, 12.1.5 and
+     12.1.7 for `16001, 120105, 120107`. An interface that list lacks goes as the newest listed version of its game
+     below it, with a warning; a game with no listed version stops the step. What WoWInterface took is
+     `addon-stores.json`'s `wowinterface`. The packager's own step can take the upload over once the pinned
+     `release.sh` sends Forever's version there.
 6. **The day the phone apps can be installed:** set the variable `PHONE_APPS` to `true`, then run Addon release from
    the Actions tab (feed_only ticked): it signs `addon-v2.json` again for the newest `vX.Y.Z` release with the new
    `phone_apps` and no new version.
@@ -440,8 +455,11 @@ tag. Both tags may sit on the same commit.
    says `latest.json` lacks a platform (two build jobs wrote it at once), re-run that platform's build job. The
    add-on's jobs read the state first, so a store is never sent a pack or QuestPump twice and the run goes on from
    where it stopped: `plan` red means a variable is missing (set it, then run all jobs again); `release` red with
-   "does not hold both packs" means a `Pack` job failed, which the same rerun makes first; `feed` red is made again
-   by the rerun or by feed_only.
+   "does not hold both packs" means a `Pack` job failed, which the same rerun makes first; `release` red at its
+   first step names the token or id the environment `addon-release` lacks (set it, then the rerun), before any store
+   got QuestPump; `release` red with "did not reach: WoWInterface" means the other stores and the GitHub release hold
+   the tag and the "To WoWInterface" step's log says what the site answered, and the rerun sends WoWInterface alone;
+   `feed` red is made again by the rerun or by feed_only.
 8. **From the Actions tab, on `main` alone** (no release of QuestPump): feed_only, as in step 6; and packs
    (`gh workflow run addon-release.yml -R Pluxia-GmbH/questpump --ref main -f packs=true`), which sends the packs of
    `main`'s commit to the stores that lack them and nothing else: a new CurseForge project's first file, which it
@@ -474,8 +492,8 @@ What the releases need, set up once in Pluxia-GmbH/questpump (each marked set or
   copy kept away from the Mac. Never make another: installed helpers trust only this key, and the `publish` job and the
   add-on's `feed` job fail when a file was signed with any other.
 - **Secrets**, in the environment `release-signing`, whose deployment rules admit the tags `helper-v*` and `v*` and
-  the branch `main` (the rehearsal and the feed's hand run) alone, and which the helper's `check`, `build`, `cask` and
-  `winget` and the add-on's `check` and `feed` name (all set but `WINGET_TOKEN`; repository secrets until
+  the branch `main` (the rehearsal and the feed's hand run) alone, and which the helper's `check`, `build` and `cask`
+  and the add-on's `check` and `feed` name (all set; repository secrets until
   2026-10-31, which those jobs read too until they are deleted after the first run from the environment):
   - `TAURI_SIGNING_PRIVATE_KEY`, `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the updater's minisign key, which signs the
     helper's updates and the add-on's feed.
@@ -488,17 +506,20 @@ What the releases need, set up once in Pluxia-GmbH/questpump (each marked set or
     Certificate Profile Signer" on the Artifact Signing account (`artifact-signing-cli` logs in with a client secret).
   - `HOMEBREW_TAP_DEPLOY_KEY`: the private half of a deploy key with write access on Pluxia-GmbH/homebrew-tap, which
     reaches that repository only.
-  - `WINGET_TOKEN`: a classic token with the `public_repo` scope, of an account with no rights in Pluxia-GmbH;
-    `wingetcreate` forks microsoft/winget-pkgs under its owner. Without it the `winget` job skips with a notice.
 - **Variables** (repository variables): `AZURE_ARTIFACT_SIGNING_ACCOUNT` (the Artifact Signing account's name) and
   `AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE` (the certificate profile's name), which
   `tauri.release-windows.conf.json`'s sign command reads (both set); `PHONE_APPS`, `true` once the phone apps can be
   installed from the stores, `false` or unset before (not set, so `false`).
 - **The environment `addon-release`** (made 2026-10-31), with a deployment rule that admits tags `v*` alone: the secrets
-  `CF_API_KEY` (a CurseForge API token, from the author's account settings) and `WAGO_API_TOKEN` (a Wago Addons API
-  token), and the variables `CURSEFORGE_PROJECT_ID` (the project's number, 1776368, which `QuestPump.toc` names for
+  `CF_API_KEY` (a CurseForge API token, from the author's account settings), `WAGO_API_TOKEN` (a Wago Addons API
+  token) and `WOWI_API_TOKEN` (a WoWInterface API token of the account that owns the file, from its API token page,
+  `https://www.wowinterface.com/downloads/filecpl.php?action=apitokens`; not set as of 2026-11-28:
+  `gh secret set WOWI_API_TOKEN -R Pluxia-GmbH/questpump --env addon-release`, which asks for the token at a prompt),
+  and the variables `CURSEFORGE_PROJECT_ID` (the project's number, 1776368, which `QuestPump.toc` names for
   add-on managers as `## X-Curse-Project-ID`) and `WAGO_PROJECT_ID` (the project's id, aNerod62, which it names as
-  `## X-Wago-ID`). Without any of the four the add-on's `release` job stops before it uploads.
+  `## X-Wago-ID`). WoWInterface's id has no variable: it is the TOC's `## X-WoWI-ID` alone, which the `release` job
+  reads. Without any of the four the add-on's `release` job stops before it uploads, and so it does without
+  `WOWI_API_TOKEN` while the TOC names a WoWInterface id. No step of the packs' ever reads that token.
 - **The tap:** a public repository Pluxia-GmbH/homebrew-tap; the `cask` job writes `Casks/questpump.rb` there from
   `helper/packaging/homebrew/questpump.rb` (change the template here, never the tap's copy).
 - **The repository's settings:** private vulnerability reporting on (`.github/SECURITY.md` names it; on), and
@@ -507,11 +528,28 @@ What the releases need, set up once in Pluxia-GmbH/questpump (each marked set or
   a day, and the build job gives up after 3 hours, so one Developer ID build went through by hand first (`cargo tauri
   build --bundles app` with `APPLE_SIGNING_IDENTITY`, `APPLE_API_KEY`, `APPLE_API_ISSUER` and `APPLE_API_KEY_PATH`
   set, as the build job does it); Apple accepted it within minutes.
-- **winget, after the first release:** `wingetcreate update` only updates a package winget-pkgs already has, so the
-  first version is submitted by hand from `helper/packaging/winget/`: fill in `@VERSION@`, `@URL@` (the release's
-  `QuestPump_<version>_x64-setup.exe`) and `@SHA256@` (its SHA-256 in upper case, `Get-FileHash`), check the
-  folder with `winget validate --manifest <folder>` (and `winget install --manifest <folder>` after
-  `winget settings --enable LocalManifestFiles`), then open a pull request that adds the three files under
-  `manifests/p/Pluxia/QuestPump/<version>/` in microsoft/winget-pkgs (or `wingetcreate submit <folder>`), and
-  sign Microsoft's CLA when its bot asks. Once it is merged, set `WINGET_TOKEN` and turn on `WINGET` in
-  `site/src/launch.ts`, which shows the winget line on `/helper` and `/start`.
+- **winget:** each desktop version reaches winget as a pull request at microsoft/winget-pkgs that adds three files
+  under `manifests/p/Pluxia/QuestPump/<version>/`. The `questpump-release` skill's `scripts/winget-pr.mjs send
+  <version>` opens it once the version is published: it fills `helper/packaging/winget/`'s `@VERSION@`, `@URL@` (the
+  release's `QuestPump_<version>_x64-setup.exe`) and `@SHA256@` (that file's digest on the release, in upper case),
+  stops when the three files no longer name the manifest schema winget-pkgs' pull request template asks for (1.28.0
+  on 2026-12-11), and commits them onto a branch of the fork that the login `gh` holds owns.
+  - **That login is a person's own, and no release job holds a token for it.** GitHub's terms let only a human make
+    an account, and Microsoft's contributor agreement is given by the pull request's author in person, once, as the
+    reply its bot asks for on that login's first pull request (winget-pkgs' `doc/FirstContribution.md`). So there is
+    no `winget` job and no `WINGET_TOKEN`: a classic token would also open every public repository its owner can
+    write.
+  - **A change to the templates' fields is checked on Windows before its version is sent:** `winget-pr.mjs plan
+    <version> --out <folder>` writes the three files; then `winget validate --manifest <folder>`, `winget install
+    --manifest <folder>` after `winget settings --enable LocalManifestFiles`, the entry Windows lists (name,
+    version, publisher) against the files, and `winget uninstall --manifest <folder>`. A hosted `windows-2025` runner does it once its own winget, 1.11, which does not know the
+    1.28 files, is replaced (`Install-Module Microsoft.WinGet.Client`, then `Repair-WinGetPackageManager -Latest
+    -Force`). The first version, 1.4.0, passed that on 2026-12-11 with winget 1.30.
+  - **`winget uninstall` runs the installer's quiet command, from the version after 1.4.0.** Tauri's NSIS template
+    writes Windows an `UninstallString` alone, so `src-tauri/windows/hooks.nsh` adds `QuietUninstallString`
+    (`uninstall.exe /S`) after an install; with it `winget uninstall --silent` removed the app within 3 s (an
+    unsigned build on a hosted runner, 2026-12-11). 1.4.0 and older have none: winget starts `uninstall.exe`
+    without `/S`, its window opens, and winget reports success as soon as it started, also with `--silent`. A
+    check that uninstalls waits for Windows' entry to go: NSIS's uninstaller finishes in a temporary copy of itself.
+  - Once winget-pkgs holds a version, turn on `WINGET` in `site/src/launch.ts`, which shows the winget line on
+    `/helper` and `/start`.

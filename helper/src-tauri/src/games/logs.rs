@@ -7,9 +7,10 @@
 //! questpump-core's reader for the game (`feeds::Lines`), which looks at its own tokens alone; no line is kept. Later
 //! that day NARAKA: BLADEPOINT's and Fall Guys' Unity `Player.log` (in the user's `LocalLow`), Dead by Daylight's
 //! `DeadByDaylight.log` and VALORANT's `ShooterGame.log` (in the local application data) and Hunt: Showdown 1896's
-//! `USER\Game.log` in its Steam library. Windows for all of them; macOS for Path of Exile alone (the only one with a
-//! Mac build, 2026-10-29), whose log goes into `~/Library/Caches/com.GGG.PathOfExile/Logs` there (one guide on the
-//! game's forum, unverified until it runs on a Mac).
+//! `USER\Game.log` in its Steam library. Windows for all of them; macOS for Path of Exile alone, whose log goes into
+//! `~/Library/Caches/com.GGG.PathOfExile/Logs` there (one guide on the game's forum, unverified until it runs on a
+//! Mac). Path of Exile 2 runs on a Mac too since 2026-12-11, with a log folder nothing read tells, so none of its own
+//! is here.
 
 use std::path::PathBuf;
 

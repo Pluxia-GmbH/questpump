@@ -15,7 +15,8 @@ info:
 
     The files of the contract:
 
-    - this file: the two routes, the targets and their addresses, what a click writes, what is never kept;
+    - this file: the two routes, the targets and their addresses, the page a source's link may land on, what a click
+      writes, what is never kept;
     - `site/report/src/index.js` and `site/report/wrangler.toml`: the routes `/get/*` and `/from/*` on the report
       Worker (beside the coach report's, the feedback button's and the waitlist's), on `questpump.com` (the pages link
       them by a relative path; `www.questpump.com` sends every address to the apex with a 301), its Analytics Engine
@@ -25,10 +26,12 @@ info:
     - `site/public/speculation-rules.json`: never prerenders `/get/*` or `/from/*`, since a prerender would count a
       click nobody made;
     - `site/src/pages/privacy.astro`: what is counted, in the page's words;
-    - `.github/workflows/site.yml`: after each deploy, on both hosts, `HEAD /get/mac-arm` must meet the Worker's 302
-      to the Apple silicon installer, `HEAD /get/zip` its 302 to the add-on's zip and `HEAD /from/test` its 302 to the
-      home page (a HEAD counts nothing; the host's own answer to an address it lacks is never a 302): a probe for each
-      target that has an address of its own, but for the two other installers, which share the probed one's release;
+    - `.github/workflows/site.yml`: after each deploy, on the apex, `HEAD /get/mac-arm` must meet the Worker's 302
+      to the Apple silicon installer, `HEAD /get/zip` its 302 to the add-on's zip, `HEAD /from/test` its 302 to the
+      home page and `HEAD /from/test?to=/ladders/push` its 302 to that page (a HEAD counts nothing; the host's own
+      answer to an address it lacks is never a 302): a probe for each target that has an address of its own, but for
+      the two other installers, which share the probed one's release; `www.questpump.com` is asked once, for the
+      zone's 301 to the apex;
     - `.github/workflows/helper-release.yml`: the installers' fixed names, which the three installer targets name; the
       add-on's release puts one zip of the add-on with both media packs on the same release as
       `QuestPump-addon-v2.zip` (`addon-release.yml`'s `feed` job, `tools/addon_feed.py`), which the `zip` target
@@ -42,7 +45,9 @@ info:
     Play's, `https://play.google.com/store/apps/details?id=ai.pluxia.questpump` (since 2026-11-23, once both stores
     offered the phone apps: the site's `PHONES` switch, `site/src/launch.ts`), `curseforge` to the add-on's CurseForge page,
     `https://www.curseforge.com/wow/addons/questpump` (since 2026-11-06, its `CURSEFORGE` switch), `wago` to its
-    Wago page, `https://addons.wago.io/addons/questpump` (since 2026-11-12, its `WAGO` switch), and
+    Wago page, `https://addons.wago.io/addons/questpump` (since 2026-11-12, its `WAGO` switch), `wowinterface` to
+    its WoWInterface page, `https://www.wowinterface.com/downloads/info27331` (since 2026-11-29; no switch, the file
+    was public there before the site named it), and
     `discord` none until the community opens (the public release, docs/tasks.md); each goes to
     `https://questpump.com/start` until it has one. `phone` is
     the one button for either phone: once both stores have an address it reads the request's `User-Agent` only to pick
@@ -51,10 +56,27 @@ info:
     63), counted as any other click on it. Any other target is a 404, counted nowhere.
 
     **The sources.** `/from/<source>` takes a source of 1 to 40 lower-case letters, digits and hyphens (`reddit`,
-    `yt-launch`), counts it and sends the browser to the home page; any other path is a 404, counted nowhere. `play`
-    is play.questpump.com's own (docs/plan.md slice 63, the funnel of 2026-11-06): its "Get QuestPump for your computer"
-    opens `/from/play`, so the browser's last step counts as a source and lands on the home page, whose gold primary is
-    the visitor's own download.
+    `yt-launch`), counts it and sends the browser to the home page, or to the page of the site the link names (the
+    landing page, below); any other path is a 404, counted nowhere. `play` is play.questpump.com's own (docs/plan.md
+    slice 63, the funnel of 2026-11-06): its "Get QuestPump for your computer" opens `/from/play`, so the browser's
+    last step counts as a source and lands on the home page, whose gold primary is the visitor's own download.
+
+    **The landing page** (2026-12-11). A link whose words promise one page of the site names it in `to`:
+    `/from/long-push?to=/ladders/push` counts the source `long-push` exactly as `/from/long-push` does and sends the
+    browser to `https://questpump.com/ladders/push`. The first such link is the video kit's, in a long video's
+    description (`docs/marketing/clips/queue.mjs`, `longDescription`). `to` can only be a path of questpump.com, so
+    the route never sends anyone to another host: the Worker reads it once, as the URL's own decoding gives it, and
+    takes it only when it stands once and is at most 100 characters of segments of lower-case letters, digits and
+    hyphens, each after one slash (`/start`, `/ladders/push`; no trailing slash, since no page's address has one),
+    and its first segment is one the site's own pages answer: not `get`, `from` or `api`, the routes that count or
+    post, and not `play`, which the questpump-play Worker sends on to play.questpump.com (`web/worker.js`). So it
+    holds no scheme, host, second slash in a row, backslash, `@`, dot, `%` or control character, and the answer is
+    always `https://questpump.com` with that path after it. A `to` the Worker does not take (another site's address
+    in any spelling, an encoded form left after the one decoding, a longer path, a second `to`) is no error: the
+    click is counted and lands on the home page, as a link without `to`. Any other query parameter, such as one a
+    platform adds to a link, is ignored and not passed on. The Worker does not know the site's pages: a path that
+    fits and names no page meets the site's own 404 page. The landing page is never written: a click's data point
+    is the same with and without it.
 
     **What a click writes.** For a GET, one data point in Cloudflare Workers Analytics Engine, the dataset
     `questpump_clicks`: its index the target or the source (Analytics Engine's sampling key), and five blobs in this
@@ -88,7 +110,7 @@ paths:
         required: true
         schema:
           type: string
-          enum: [mac-arm, mac-intel, windows, ios, android, phone, curseforge, wago, zip, discord]
+          enum: [mac-arm, mac-intel, windows, ios, android, phone, curseforge, wago, wowinterface, zip, discord]
     get:
       operationId: getTarget
       summary: Counts a download or store click and sends the browser to the target's address
@@ -123,16 +145,27 @@ paths:
         in: path
         required: true
         schema: { type: string, pattern: "^[a-z0-9-]{1,40}$" }
+      - name: to
+        in: query
+        required: false
+        description: |
+          The landing page (above): a path of questpump.com to send the browser to after the count, its slashes
+          plain or percent-encoded once. One the schema does not allow, one under `/get`, `/from`, `/api` or
+          `/play`, or a second `to` is not refused: the answer is then the home page's.
+        allowReserved: true
+        schema: { type: string, maxLength: 100, pattern: "^(/[a-z0-9-]+)+$" }
     get:
       operationId: fromSource
-      summary: Counts a visit from a link Pluxia placed and sends the browser to the home page
+      summary: Counts a visit from a link Pluxia placed and sends the browser to the home page or its landing page
       responses:
         "302":
-          description: To `https://questpump.com/`, never kept in a cache.
+          description: |
+            To `https://questpump.com/`, or to the landing page `to` names, always on `https://questpump.com`; never
+            kept in a cache.
           headers:
             Location:
               required: true
-              schema: { type: string, const: "https://questpump.com/" }
+              schema: { type: string, maxLength: 121, pattern: "^https://questpump\\.com(/|(/[a-z0-9-]+)+)$" }
             Cache-Control:
               required: true
               schema: { type: string, const: no-store }

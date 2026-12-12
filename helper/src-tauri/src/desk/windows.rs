@@ -9,8 +9,9 @@
 //! goes to the page as the `shell` topic's `focused` (Rust's `WindowEvent::Focused`, never the page's blur, which a
 //! click inside `WebView2` can fake). A pump's end leaves the window open on the page under it, whoever started the
 //! pump (the card's and the tray's handed the focus back and closed it until 2026-10-25). On Windows the web view's own
-//! browser keys (find, print, reload, zoom, the keyboard's browser keys) are off in every window of the page
-//! (`browser_keys_off`).
+//! browser keys (find with Ctrl-F and F3, print, reload, its zoom, the keyboard's Back, Forward and Search keys; the
+//! editing keys stay) are off in every window of the page from its first navigation (tauri.conf.json's
+//! `browserAcceleratorKeys`, which `WebView2` alone reads).
 
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
@@ -101,7 +102,6 @@ pub(crate) fn open_main(app: &AppHandle, landing: Landing) {
 			return;
 		}
 	};
-	browser_keys_off(&window);
 	// the place once the window's frame is known, before it shows: the size first, since macOS keeps a window's bottom
 	// edge as its size changes and its top-left corner as it moves
 	let chrome = super::place::chrome(&window).unwrap_or_default();
@@ -387,35 +387,6 @@ fn on_event(app: &AppHandle, event: &WindowEvent) {
 			}
 		}
 		_ => {}
-	}
-}
-
-/// Windows: the web view's own browser keys off (find with Ctrl-F and F3, print, reload, its zoom, the keyboard's
-/// Back, Forward and Search keys; the editing keys stay), which `WebView2` leaves on and Tauri never turns off. Every
-/// window of the page calls it once it is built, before it shows (the main window here, the card in `card.rs`).
-/// Microsoft's sample says the change holds from the next navigation, so the page's own key guard (`lib/keys.js`)
-/// blocks the same keys too.
-#[cfg_attr(not(windows), expect(unused_variables, reason = "only WebView2 has browser keys of its own"))]
-pub(crate) fn browser_keys_off(window: &WebviewWindow) {
-	#[cfg(windows)]
-	{
-		use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Settings3;
-		use windows::core::Interface as _;
-		let done = window.with_webview(|webview| {
-			// SAFETY: the web view's controller, its core and its settings, on the main thread that owns them;
-			// ICoreWebView2Settings3 is WebView2 1.0.864 and later.
-			let off = unsafe {
-				webview.controller().CoreWebView2().and_then(|core| core.Settings()).and_then(|settings| {
-					settings.cast::<ICoreWebView2Settings3>()?.SetAreBrowserAcceleratorKeysEnabled(false)
-				})
-			};
-			if let Err(e) = off {
-				log::warn!("window: the browser keys stay on: {e}");
-			}
-		});
-		if let Err(e) = done {
-			log::warn!("window: the browser keys stay on: {e}");
-		}
 	}
 }
 

@@ -21,6 +21,7 @@
 ## X-Website: https://questpump.com
 ## X-Curse-Project-ID: 1776368
 ## X-Wago-ID: aNerod62
+## X-WoWI-ID: 27331
 
 Libs\LibStub\LibStub.lua
 Libs\LibEditMode\embed.xml

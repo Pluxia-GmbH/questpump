@@ -159,7 +159,7 @@ pub(crate) fn restore<R: Runtime>(app: &AppHandle<R>, saved: Option<&Place>, chr
 	Frame { width, height, position: Some(position(x, y)), maximized: false }
 }
 
-/// The screen under the pointer, where the player just clicked the tray, the Dock or the Start menu. tao 0.37.2 gives
+/// The screen under the pointer, where the player just clicked the tray, the Dock or the Start menu. tao 0.38.0 gives
 /// the pointer in physical pixels, on macOS the desktop's points times the main screen's scale
 /// (`util::cursor_position`), and finds a screen by a point in the desktop's units (`monitor::from_point`:
 /// `CGDisplayBounds`, in points, on macOS; `MonitorFromPoint`, in pixels, on Windows).

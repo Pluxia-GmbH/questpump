@@ -559,9 +559,10 @@ impl Watched {
 	/// StarCraft II's `SC2.app` under its `Versions`, MTG Arena's `MTGA.app`, Hearthstone's `Hearthstone.app`, Dota 2's
 	/// binary under its Steam folder (`is_dota_path`), Mechabellum's app under its Steam folder (`is_mechabellum_path`,
 	/// unverified on a Mac), Path of Exile's `Path of Exile.app` (its own launcher's copy in Application Support and
-	/// Steam's, unverified on a Mac; Path of Exile 2 has no Mac build yet), since 2026-10-29 Stardew Valley's under its
-	/// Steam folder (`in_steam_bundle`) and Warcraft III's `Warcraft III.app` (both unverified on a Mac), Teamfight
-	/// Tactics' own app's executable (`TFT_APP`); the others run on Windows alone.
+	/// Steam's, unverified on a Mac; Path of Exile 2 runs on a Mac too since 2026-12-11, under a process name nothing
+	/// read tells, so none of its own is here), since 2026-10-29 Stardew Valley's under its Steam folder
+	/// (`in_steam_bundle`) and Warcraft III's `Warcraft III.app` (both unverified on a Mac), Teamfight Tactics' own
+	/// app's executable (`TFT_APP`); the others run on Windows alone.
 	#[must_use]
 	pub fn is_mac_image(&self, path: &Path) -> bool {
 		match self {

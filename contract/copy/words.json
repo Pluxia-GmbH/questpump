@@ -29,7 +29,10 @@
    "id": "glossary",
    "why": "Player text says pump, move and unfinished, never bout, station or debt, and the start is never character creation (the glossary; David, 2026-09-23 and 2026-09-30).",
    "words": ["bout", "station", "debt", "character creation"],
-   "sources": ["addon", "copy", "store", "site"]
+   "sources": ["addon", "copy", "store", "site"],
+   "allow": {
+    "site": ["Death Debt"]
+   }
   },
   {
    "id": "owed",
@@ -72,7 +75,7 @@
   },
   {
    "id": "blizzard",
-   "why": "No lore noun, Blizzard name or WoW-style claim outside the game (docs/ui.md, the distance test). The site names the game the add-on is for, World of Warcraft (with Forever), carries the trademark line in its footer (components/Trademark, which the waitlist's pages leave out) and names Blizzard's game servers in its privacy policy; the desktop app's Screen Recording usage string on the Mac (desk.plist.screen, its Info.plist) names the game whose window it reads; the phones' card that adds the add-on names the game it is for, as the site does (pump.addon.title), and so does the row of the Menu's Your QuestPump card that stands for it (menu.yours.game, 2026-10-09), whose words also name the game among Pump home's recent games on the desktop app (2026-10-27); the desktop app's Games tab names Hearthstone, a game it hears through its own log (links.name.hearthstone, slice 48), and Warcraft III: Reforged, heard by its replays (links.name.warcraft, 2026-10-29); the desktop app's What it does on Windows names the Battle.net installs its detector reads (desk.menu.does.detect.windows, slice 48's double-check); the addon says Azeroth and Blizzard inside the game and is not bound.",
+   "why": "No lore noun, Blizzard name or WoW-style claim outside the game (docs/ui.md, the distance test). The site names the game the add-on is for, World of Warcraft (with Forever), carries the trademark line in its footer (components/Trademark, which the waitlist's pages leave out) and names Blizzard's game servers in its privacy policy; the desktop app's Screen Recording usage string on the Mac (desk.plist.screen, its Info.plist) names the game whose window it reads; the phones' card that adds the add-on names the game it is for, as the site does (pump.addon.title), and so does the row of the Menu's Your QuestPump card that stands for it (menu.yours.game, 2026-10-09), whose words also name the game among Pump home's recent games on the desktop app (2026-10-27); the desktop app's Games tab names Hearthstone, a game it hears through its own log (links.name.hearthstone, slice 48), and Warcraft III: Reforged, heard by its replays (links.name.warcraft, 2026-10-29); the desktop app's What it does on Windows names the Battle.net installs its detector reads (desk.menu.does.detect.windows, slice 48's double-check); a comparison page of the site names other add-ons by their own names, three of which hold the game's short name (allow.site; David, 2026-11-28: \"yes\"; the marketing-copy skill's channels.md, \"A comparison page\"); the addon says Azeroth and Blizzard inside the game and is not bound.",
    "words": ["WoW Token", "WoW-style", "Warcraft-inspired", "World of Warcraft UI", "World of Warcraft", "Warcraft", "WoW", "Blizzard", "Battle.net", "Azeroth", "Horde", "Alliance", "Hearthstone", "Soulbound", "Inn"],
    "cased": ["WoW", "Blizzard", "Horde", "Alliance", "Inn"],
    "sources": ["copy", "store", "site"],
@@ -85,7 +88,10 @@
     "site": [
      "World of Warcraft",
      "World of Warcraft is a trademark of Blizzard Entertainment, Inc. QuestPump is not affiliated with or endorsed by Blizzard Entertainment.",
-     "Blizzard's game servers"
+     "Blizzard's game servers",
+     "WoW Forever Fitness",
+     "WoW Fitness",
+     "Get Active! WoW"
     ]
    }
   },

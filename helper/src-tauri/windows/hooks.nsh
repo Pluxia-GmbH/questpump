@@ -14,6 +14,13 @@
 ; (games/files.rs: UTF-16LE with a BOM, one path a line); a file the player's account may not delete stays, and an
 ; update keeps them all, since the new helper goes on using them.
 
+; Tauri's template writes Windows an UninstallString alone. A package manager uninstalls through QuietUninstallString:
+; without it `winget uninstall` starts the uninstaller's window, also when asked to be silent, and reports success as
+; soon as the window is up. /S is the uninstaller's own silent run; Windows' settings go on using UninstallString.
+!macro NSIS_HOOK_POSTINSTALL
+	WriteRegStr SHCTX "${UNINSTKEY}" "QuietUninstallString" "$\"$INSTDIR\uninstall.exe$\" /S"
+!macroend
+
 !macro NSIS_HOOK_POSTUNINSTALL
 	${If} $UpdateMode <> 1
 	${AndIf} $EXEDIR != $INSTDIR

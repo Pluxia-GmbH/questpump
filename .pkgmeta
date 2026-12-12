@@ -7,14 +7,16 @@ manual-changelog:
   markup-type: markdown
 # The libraries the TOC loads first (docs/plan.md slice 15: the HUD in Edit Mode). LibStub's home is CurseForge's
 # Subversion repository (the packager action installs svn on CI; a local dry run needs it too), LibEditMode's is git.
-# `make libs` fetches the same tags into the gitignored Libs/ of a checkout.
+# LibEditMode stands at the one commit after its tag 19, which draws the position box's arrow buttons from atlases
+# Forever has (tag 19 names ones the client lacks); it goes back to a `tag:` with the first tag that holds the commit.
+# `make libs` fetches the same pins into the gitignored Libs/ of a checkout.
 externals:
   Libs/LibStub:
     url: https://repos.curseforge.com/wow/libstub/trunk
     tag: 1.0.3
   Libs/LibEditMode:
     url: https://github.com/p3lim-wow/LibEditMode
-    tag: 18
+    commit: adfa353adce0aacba122b28809abd9110c4c9b96
 # the quests' flavour lines: a second top-level load-on-demand folder in the same zip (docs/plan.md slice 4)
 move-folders:
   QuestPump/QuestPump_Lines: QuestPump_Lines

@@ -1591,6 +1591,9 @@ components:
           after the go runs the move from the go, one told after `expires_at` (30 s after the go) drops it
           (contract/fixtures/countdown.json). A device already counting or running the pump's slot from a go within
           250 ms of this one keeps what it runs: a helper that restarted mid-count joined the same Start again. A
+          phone keeps the Start's `go_at` with a move it keeps across its app's end and compares that first (since
+          2026-11-27): its own go of the kept move and of the Start handed again come through two runs' clock
+          offsets and may lie further apart, which would read as the move's other side or as a new move. A
           second `countdown` for a slot whose first side ran (a side move, `side` in contract/moves.json; since
           2026-10-01) is that move's other side, never a new move: its first side ended at `start_at` less the 0.5-s
           lead (the game starts the switch's countdown as it starts every countdown, the lead before the digits).
@@ -1621,25 +1624,35 @@ components:
           hears the offer after a watch took it still calls it. From then every `pump_offered` of that pump the helper
           hands out carries `earlier`: true, the first one still waiting, one sent again, a pump composed again and a
           mirror's alike, and so does one of an older pump still waiting once the game offered another; until then
-          none does, and the phone that hears it calls it, so no offer is left with no call. A device calls no pump
-          whose offer says `earlier`. A pump such an offer brings onto a device's screen stands there as the offer
-          leaves it, at its Ready with the moves alone, and that is not the helper's word of where the game has the
-          pump now: an iPhone never writes it, or the following in its place once the phone let it go at the offer's
-          expiry, over a pushed state on its Live Activity, which stays until a command places the pump on that phone
-          (a `countdown` it takes, the `move_end` of a move it ran, the `pump_done`, the game's `session_end`; a
-          `move_end`, `move_counted` or `verdict` of a move it never saw start places nothing) or the next push
-          (contract/sync-api.yaml, "Two writers"). On a pump the device shows already, `earlier` changes nothing. A
-          device from before the field ignores it and calls as before; a helper from before it sends none.
+          none does, and the phone that hears it calls it, so no offer is left with no call: a phone on which the
+          offer ended a pump of its own, whose card stays in front of the game's pump until the game's Start, calls
+          it from behind that card with the offer's first move (since 2026-11-27), until the offer's `expires_at`.
+          A device calls no pump whose offer says `earlier`. A pump such an offer brings onto a device's screen
+          stands there as the offer leaves it, at its Ready with the moves alone, and that is not the helper's word
+          of where the game has the pump now: an iPhone never writes it over a pushed state on its Live Activity,
+          which stays until a command places the pump on that phone (a `countdown` it takes, the `move_end` of a
+          move it ran, the `pump_done`, the game's `session_end`; a `move_end`, `move_counted` or `verdict` of a move
+          it never saw start places nothing) or the next push (contract/sync-api.yaml, "Two writers"). Nor does a
+          phone let such a pump go at the offer's `expires_at` (since 2026-11-27): the game may run the pump, as one
+          the phone joined after its Start, and the helper stamps each offer it hands again anew, so that moment
+          says nothing of the pump, which stays at its Ready until a command of it, the game's quit or a link gone
+          quiet; a pump whose offer the phone took without `earlier` lapses there with no Start, as ever. On a pump
+          the device shows already, `earlier` changes nothing. A device from before the field ignores it and calls
+          as before; a helper from before it sends none.
         - `move_end`: one move of the pump ended (`pump_id`, `slot`). With `cancelled` the game went back to that
           move's Ready (Escape, a popup, the game menu, combat, its Back) and the move never counts: a device drops it,
           counting down or running, and since 2026-10-05 also after a `move_end` without `cancelled`, when the game's
           Back left the move's result view before its count was saved: the device drops the move it ended (its card,
           its segment and its summary go; nothing of it counts) and waits for that slot's next `countdown`. A cancel
-          for a slot whose next slot's `countdown` came is ignored. Without it the move was done (its count being
-          typed, or the game went on to the next move: a timed move that ran its time does) or cut by a `/reload` or a
-          logout: a device cancels its countdown or finishes its running move at the command's `sent_at`. Every move
-          of a pump has its own `countdown` (a side move two, one a side), and a Start again after a cancel is a new
-          one, on its first side.
+          for a slot whose next slot's `countdown` came is ignored, and on a phone so is the end without `cancelled`
+          of a slot it ended before the move it counts down or runs now (since 2026-11-27: a command handed again
+          after the app's end, which ended the move under way where it began). A phone that let the pump go while
+          its link was quiet takes the cancel of a move that pump holds too (since 2026-11-27): the pump comes back
+          from under its card, as at the game's next Start, and the move goes. Without `cancelled` the move was done
+          (its count being typed, or the game went on to the next move: a timed move that ran its time does) or cut
+          by a `/reload` or a logout: a device cancels its countdown or finishes its running move at the command's
+          `sent_at`. Every move of a pump has its own `countdown` (a side move two, one a side), and a Start again
+          after a cancel is a new one, on its first side.
         - `pump_done`: the game's pump ended; a device ends its view of it, by `ended` (slice 29): `done` shows the
           pump's result; `banked` (Bank all, Bank the rest before a move of it was done, its moves gone owed: they
           come back in a later pump), `paused` (the pump's Pause), `unwell` ("I feel unwell") and `skipped` (it

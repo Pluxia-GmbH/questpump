@@ -7,6 +7,8 @@ targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-pc-windows-msv
 
 [advisories]
 yanked = "deny"
+# every crate of the graph, which cargo-deny 0.22.0 narrowed to the workspace's own dependencies by default
+unmaintained = "all"
 
 [licenses]
 # permissive licences, and MPL-2.0 (file-level copyleft: using an unmodified crate asks nothing of this code)

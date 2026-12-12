@@ -24,11 +24,12 @@ name: Helper release
 #            add-on's feed beside them (addon-v2.json, its signature, QuestPump-addon-v2.zip, each pack's
 #            pack-<name>.json, and the first feed's addon.json, its signature and QuestPump-addon.zip) is
 #            addon-release.yml's and stays;
-#   cask     Casks/questpump.rb in the tap Pluxia-GmbH/homebrew-tap;
-#   winget   the winget-pkgs pull request (skipped with a notice without WINGET_TOKEN).
+#   cask     Casks/questpump.rb in the tap Pluxia-GmbH/homebrew-tap.
+# winget's pull request is no job here: it needs a person's own GitHub login, so a session opens it after publish
+# (helper/README.md, "winget").
 # Run from the Actions tab (rehearse), it rehearses a release of the commit it runs on, at the version its files name:
 # check, a draft named helper-rehearsal-<run id> with no tag, build, sbom and verify as above, and then the draft is
-# deleted; nothing is published, and the tap, winget and helper-updater stay as they are. A helper tag and the addon's
+# deleted; nothing is published, and the tap and helper-updater stay as they are. A helper tag and the addon's
 # vX.Y.Z may sit on the same commit: the packager takes the tag it was pushed for.
 # It runs only in the public repository Pluxia-GmbH/questpump: the updater cannot read a private repository's release
 # files, so in any other repository every job is skipped. Every action is pinned to a commit with its version beside
@@ -136,8 +137,7 @@ jobs:
           HAS_AZURE_ARTIFACT_SIGNING_ACCOUNT: ${{ vars.AZURE_ARTIFACT_SIGNING_ACCOUNT != '' }}
           HAS_AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ vars.AZURE_ARTIFACT_SIGNING_CERTIFICATE_PROFILE != '' }}
           HAS_HOMEBREW_TAP_DEPLOY_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY != '' }}
-        # TAURI_SIGNING_PRIVATE_KEY_PASSWORD may be empty (a key made without one); WINGET_TOKEN only adds the winget
-        # job
+        # TAURI_SIGNING_PRIVATE_KEY_PASSWORD may be empty (a key made without one)
         run: |
           missing=""
           for name in TAURI_SIGNING_PRIVATE_KEY APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_API_KEY \
@@ -155,7 +155,7 @@ jobs:
         # the cargo-deny action's image carries an older Rust: cargo-deny runs on the toolchain file's channel
         run: echo "channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' helper/rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
       - name: Licences, advisories, bans and sources (cargo deny)
-        uses: EmbarkStudios/cargo-deny-action@70f81531115945ba6eb6b941ec9d39d063438eb9 # v2.1.2
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: helper/Cargo.toml
           rust-version: ${{ steps.rust.outputs.channel }}
@@ -204,7 +204,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # the xcode-27 image (macOS 27, a preview): macos-26's Xcode 26 actool throws on icons/AppIcon.icon, which
+          # the xcode-27 image (macOS 27): macos-26's Xcode 26 actool throws on icons/AppIcon.icon, which
           # Icon Composer of Xcode 27 wrote ("attempt to insert nil object", rehearsal 41721307414, 2026-11-03)
           - os: xcode-27
             target: aarch64-apple-darwin
@@ -230,14 +230,15 @@ jobs:
       # no rust-cache here: a release builds from a clean cache, so nothing cached reaches a signed build
       # a commit of master, which takes the toolchain as its input (a version branch's commit has no such input); the
       # input equals helper/rust-toolchain.toml's channel, so the matrix target lands in the toolchain cargo runs
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10-16
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
           targets: ${{ matrix.target }}
       # the Xcode that builds the installed app on David's Mac; actool, codesign and notarytool all follow DEVELOPER_DIR.
-      # The bundler runs `actool` from PATH with the CLI's own stdin, which tauri-action leaves closed, and Xcode 27.2's
-      # actool then fails on any .icon ("Bad file descriptor ... Failed to create a catalog from the Icon Studio
-      # document", rehearsal 41729242334, 2026-11-03): the shim ahead on PATH gives it /dev/null instead.
+      # Xcode 27.2's actool fails on any .icon when its stdin is closed, as tauri-action leaves the CLI's ("Bad file
+      # descriptor ... Failed to create a catalog from the Icon Studio document", rehearsal 41729242334, 2026-11-03): the
+      # shim ahead on PATH gives it /dev/null. tauri-bundler gives actool a null stdin itself since 2.10.6 (the CLI's
+      # 2.12.6), so the shim goes once a rehearsal has built both Mac rows without it.
       # The bundler's script runs `hdiutil create` from PATH too, and macOS's XProtect can hold the new image meanwhile:
       # "create failed - Resource busy" or "No such file or directory" took 2 of 8 Mac builds, each after notarisation
       # (rehearsals 41734549784, 41753812933, 2026-11-03 and 04). runner-images#7522's maintainer says to retry, so the
@@ -266,7 +267,7 @@ jobs:
           DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer "$shims/actool" --version \
             --output-format human-readable-text <&-
       - name: The Tauri CLI, pinned to the tauri crate's version
-        run: npm install -g @tauri-apps/cli@2.12.5
+        run: npm install -g @tauri-apps/cli@2.13.0
       - name: The notarisation key file
         if: runner.os == 'macOS'
         env:
@@ -348,10 +349,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master, 2026-10-16
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12-10
         with:
-          toolchain: 1.100.0
-      - uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+          toolchain: 1.100.1
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
         with:
           tool: cargo-cyclonedx@0.5.10
       - name: One CycloneDX SBOM per shipped target (every dependency, JSON, spec 1.5)
@@ -498,7 +499,10 @@ jobs:
           fi
           # the films before the feed: an updated app finds its set; a set already there (named by its digest) stays
           films="$(python3 -B tools/figures/publish.py --zip "$RUNNER_TEMP/films")"
-          if gh release view helper-updater --json assets --jq '.assets[].name' | grep -qxF "$(basename "$films")"; then
+          # the list first, then the search: under pipefail a grep that stops at its match can fail gh's write, and
+          # a set already there would be uploaded again, which gh refuses
+          held="$(gh release view helper-updater --json assets --jq '.assets[].name')"
+          if grep -qxF "$(basename "$films")" <<< "$held"; then
             echo "helper-updater already holds $(basename "$films")"
           else
             gh release upload helper-updater "$films"
@@ -559,49 +563,6 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "questpump $V"
           git push origin HEAD
-
-  winget:
-    if: github.repository == 'Pluxia-GmbH/questpump' && github.event_name == 'push'
-    needs: [check, publish]
-    environment: release-signing
-    runs-on: windows-2025
-    timeout-minutes: 20
-    permissions: {}
-    defaults:
-      run:
-        shell: bash
-    env:
-      HAS_TOKEN: ${{ secrets.WINGET_TOKEN != '' }}
-    steps:
-      - name: Skipped without WINGET_TOKEN
-        if: env.HAS_TOKEN != 'true'
-        run: echo "::notice::WINGET_TOKEN is not set, so no winget pull request was opened (helper/README.md)."
-      - name: The winget-pkgs pull request
-        if: env.HAS_TOKEN == 'true'
-        env:
-          # a classic token with public_repo of an account with no rights in Pluxia-GmbH: wingetcreate forks
-          # microsoft/winget-pkgs under its owner
-          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
-          V: ${{ needs.check.outputs.version }}
-          # wingetcreate 1.28.1.0 (2026-11-11), checked by its SHA-256 before it runs with the token
-          WINGETCREATE_URL: https://github.com/microsoft/winget-create/releases/download/v1.28.1.0/wingetcreate.exe
-          WINGETCREATE_SHA256: 63d980ba79e97042395bd6eb5992c2db9e01e9e7a8a22958a95c288f27310413
-        run: |
-          # wingetcreate update needs the package in winget-pkgs: its first version goes in by hand
-          # (helper/packaging/winget)
-          code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $WINGET_CREATE_GITHUB_TOKEN" \
-            https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/p/Pluxia/QuestPump)"
-          case "$code" in
-            200) ;;
-            404) echo "::notice::Pluxia.QuestPump is not in winget-pkgs yet: submit its first version by hand" \
-                   "from helper/packaging/winget."
-                 exit 0 ;;
-            *) echo "::error::GitHub answered $code for the winget-pkgs manifests"; exit 1 ;;
-          esac
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/QuestPump_${V}_x64-setup.exe"
-          curl -fsSL -o wingetcreate.exe "$WINGETCREATE_URL"
-          echo "$WINGETCREATE_SHA256  wingetcreate.exe" | sha256sum --check --strict
-          ./wingetcreate.exe update Pluxia.QuestPump --version "$V" --urls "$url|x64" --submit --no-open
 
   # a rehearsal's end, whatever came of it: its draft goes once the draft job made it
   cleanup:

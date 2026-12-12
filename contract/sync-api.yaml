@@ -362,9 +362,13 @@ info:
       takes that for no word of the game's state (as a pump it kept) and never writes it over a pushed state (it opens
       none, so any is the account's newer word), with the ask at the account or after its take-back, until a command
       of its link places the pump: a Start it takes, the end of a move it ran, the pump's end or the game's quit. The
-      end or the count of a move the phone never saw start leaves the pump at that Ready and says nothing; where the
-      phone lets the pump go at that offer's expiry, the following in its place stays unwritten over a pushed state
-      too. The offer is called once, and the desktop app keeps whether it was (`alert` above; `earlier`): by the phone
+      end or the count of a move the phone never saw start leaves the pump at that Ready and says nothing, and that
+      offer's expiry lets no such pump go (since 2026-11-27; contract/companion-api.yaml, `pump_offered`). Since
+      2026-11-27 the same holds for every state of the game the phone's link does not say, with the ask taken back
+      too: a pump it kept from before it took up its link, the following in the place of one it let go, the
+      following before its held request was answered. A pushed state still showing then stays until the link says
+      the game's state or the next push; the phone's own pumps and the watch's own are its word as ever. The offer is
+      called once, and the desktop app keeps whether it was (`alert` above; `earlier`): by the phone
       that takes the offer, else by the push. So an offer made while no device held the link, which a phone then hears
       waiting for it, alerts by the push alone (the phone hears it with `earlier`); and one made within the 25 s after
       the last held request of a phone that has gone to sleep alerts by the push 3 s later. What is left: a phone that

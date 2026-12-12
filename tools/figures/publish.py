@@ -104,11 +104,13 @@ Pillow, ffmpeg, pngquant, oxipng): a film, pair or extra's still of this build (
 `build/films/<owner>.mp4`, `build/stills/<owner>.key.png`, `.fault.png` and their `.t.png` tints,
 `build/stills/<extra>.png` with its tint) replaces the committed one, a move or extra the build did not render keeps
 its committed files (after a build only the moves it rendered:
-the build folder is a cache other trees and runs share), every still, its tint and every owner's numbers are cut
-afresh from the films (the same film gives the same bytes), a file the table no longer names is deleted (git keeps the
-history), player.js is copied again to the site and the desktop app, and then the watches' pack is brought up to the
-game's (write_watch, as `--watch` does). Names carry no hash but the watches' sheets: the app version is the cache
-key, and an unchanged file keeps its blob.
+the build folder is a cache other trees and runs share), an owner's still, its tint and its numbers are cut from its
+film only where the committed ones are not that film's (the table names another film, key second, crimson, layout or
+VERSION for them, or a still file is not the table's: pngquant's versions give one picture different bytes, so a cut
+of every still at every run would have each machine rewrite the other's), a file the table no longer names is deleted
+(git keeps the history), player.js is copied again to the site and the desktop app, and then the watches' pack is
+brought up to the game's (write_watch, as `--watch` does). Names carry no hash but the watches' sheets: the app
+version is the cache key, and an unchanged file keeps its blob.
 
     python3 -B tools/figures/publish.py --check   stdlib (`make check`, CI): fails when a library move
                                                   (contract/moves.json) has no entry, film (both encodings), still or
@@ -164,6 +166,9 @@ ART = os.path.join(ROOT, "contract", "art")          # the motion files: an extr
 TOKENS = os.path.join(ROOT, "contract", "design", "tokens.json")
 OUT = os.path.join(ROOT, "contract", "figures")
 TABLE = "figures.json"
+# The table's version. Raise it with the table's form and with any change to how a still is cut or an owner's numbers
+# are read (cut_still, write_still, owner_numbers and their constants): publish keeps a still cut under the same
+# VERSION, so without a new one no committed still or number follows the change
 VERSION = 6
 LOOPS, FILMS, STILLS, PAIRS = "loops", "films", "stills", "pairs"
 # Each film folder's codec, as its MP4's sample entry names it: the phones' HEVC, the desktop app's H.264 (slice 35)
@@ -571,14 +576,19 @@ def publish(built=None):
     """Brings the build's films (both encodings) and pairs into contract/figures, every owner's, or with `built` (the
     moves a build filmed) only theirs, the other owners keeping their committed files (the build folder is a cache
     that may hold renders of other trees and runs); a timing variant's pair is its reference move's build stills under
-    its own name (drawn_from). Then cuts every owner's still, its tint and its numbers from its film, reads its loop
-    off the film, writes the table and copies player.js again (players()). An extra's still and tint come from the build
-    as a film does (`built` naming it, or every extra), and its numbers are read off its still."""
+    its own name (drawn_from). Then cuts an owner's still, its tint and its numbers from its film and reads its loop
+    off the film, but keeps the committed ones where they stand (`stands`: cut from this film at this key second, in
+    this crimson and layout, by this VERSION), since the same picture comes out of pngquant 2.18 and 3.0.3 as different
+    bytes and each machine would rewrite the other's stills; writes the table and copies player.js again (players()).
+    An extra's still and tint come from the build as a film does (`built` naming it, or every extra), and its numbers
+    are read off its still."""
     import pack as P
     pack = load(PACK)
     moves = entries(pack)
     owners = sorted({e["owner"] for e in shown(moves)})
     extra = extras()
+    path = os.path.join(OUT, TABLE)
+    old = load(path) if os.path.exists(path) else {}       # the table as it stands, the committed stills' record
     fresh = set(owners) | set(extra) if built is None else set(built)
     colour = crimson()
     files, missing = {}, []
@@ -615,6 +625,22 @@ def publish(built=None):
     if missing:
         sys.exit(f"publish: {len(missing)} files neither built nor committed (make figures MOVES=...): {missing}")
     key_of = {e["owner"]: e["key"] for e in shown(moves)}
+    film = {"side": SIDE, "tint": TINT}
+    was_key = {e["owner"]: e["key"] for e in shown(old.get("moves", {}))}
+    had, was = old.get("owners", {}), old.get("files", {})
+    # what every still is cut by, besides its own film and key second
+    same = (old.get("version"), old.get("crimson"), old.get("film")) == (VERSION, colour, film)
+
+    def stands(owner):
+        """Whether the owner's committed still, tint and numbers are the ones cut from its film as it now stands: the
+        table as it was names this film (its sha256) and this key second for it, and both files carry the table's
+        sha256."""
+        loop, stills = f"{LOOPS}/{owner}.mp4", (f"{STILLS}/{owner}.png", f"{STILLS}/{owner}{TINTED}")
+        return (same and owner in had and was_key.get(owner) == key_of[owner] and was.get(loop) == files[loop]
+                and all(os.path.isfile(os.path.join(OUT, n)) and sha256(os.path.join(OUT, n)) == was.get(n)
+                        for n in stills))
+
+    numbers = {owner: had[owner] for owner in owners if stands(owner)}
     # the stills as cut, before they replace the committed ones: a folder of this run's own, since the build folder is
     # shared by every tree and two runs at once would take each other's cuts
     os.makedirs(BUILD, exist_ok=True)
@@ -622,15 +648,16 @@ def publish(built=None):
 
     def one(owner):
         cut = os.path.join(tmp, owner + ".png")
-        numbers = cut_still(owner, key_of[owner], pack["hz"], cut, colour)
-        numbers["loop"] = round(film_track(os.path.join(OUT, LOOPS, owner + ".mp4"))[4], PLACES)
+        found = cut_still(owner, key_of[owner], pack["hz"], cut, colour)
+        found["loop"] = round(film_track(os.path.join(OUT, LOOPS, owner + ".mp4"))[4], PLACES)
         for name in (owner + ".png", owner + TINTED):
             take(os.path.join(tmp, name), os.path.join(OUT, STILLS, name))
-        return owner, numbers
+        return owner, found
 
+    todo = [owner for owner in owners if owner not in numbers]
     try:
         with ThreadPoolExecutor(max(2, (os.cpu_count() or 8) - 2)) as pool:
-            numbers = dict(pool.map(one, owners))
+            numbers.update(pool.map(one, todo))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for owner in owners:
@@ -643,10 +670,10 @@ def publish(built=None):
                 os.remove(os.path.join(OUT, folder, name))
                 pruned.append(f"{folder}/{name}")
     table = {"about": ABOUT, "version": VERSION, "card": P.BG_HEX, "crimson": colour,
-             "film": {"side": SIDE, "tint": TINT}, "moves": moves, "owners": numbers,
+             "film": film, "moves": moves, "owners": numbers,
              "extras": {name: still_numbers(os.path.join(OUT, STILLS, name + ".png"), P.BG_HEX) for name in extra},
              "files": files, "films_digest": films_digest(files)}
-    with open(os.path.join(OUT, TABLE), "w") as fh:
+    with open(path, "w") as fh:
         json.dump(table, fh, indent=1, sort_keys=True, ensure_ascii=False)
         fh.write("\n")
     players()
@@ -655,7 +682,7 @@ def publish(built=None):
     tints = sum(os.path.getsize(os.path.join(OUT, n)) for n in files if n.endswith(TINTED))
     print(json.dumps({"moves": len(moves), "owners": len(owners), "extras": len(extra), "film_bytes": size[LOOPS],
                       "desktop_film_bytes": size[FILMS], "still_bytes": size[STILLS], "pair_bytes": size[PAIRS],
-                      "tint_still_bytes": tints, "pruned": pruned}))
+                      "tint_still_bytes": tints, "stills_cut": len(todo), "pruned": pruned}))
     write_watch()
     return table
 

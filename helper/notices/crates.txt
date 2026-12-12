@@ -2,7 +2,7 @@ QuestPump on this computer builds in these Rust crates (Cargo.lock; the macOS an
 
 ========================================
 
-335 crates: addr2line 0.27.1, adler2 2.0.1, aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, aho-corasick 1.1.5, anyhow 1.0.104, apple-cf 0.11.7, apple-metal 0.10.4, arrayvec 0.7.8, async-trait 0.1.92, atomic-waker 1.1.2, axum 0.8.9, axum-core 0.5.6, backtrace 0.3.77, base16ct 1.0.0, base64 0.21.7, base64 0.23.1, base64ct 1.8.3, bit-set 0.8.0, bit-vec 0.8.0, bitflags 1.3.2, bitflags 2.13.2, block-buffer 0.12.1, brotli 9.1.3, bs58 0.5.1, bstr 1.13.1, byteorder 1.5.0, byteorder-lite 0.1.0, bytes 1.12.1, camino 1.2.6, cargo-platform 0.1.9, cargo_metadata 0.19.2, cfb 0.14.0, cfg-if 1.0.5, chacha20 0.10.2, cipher 0.5.2, cmov 0.5.4, const-oid 0.10.3, cookie 0.18.3, core-foundation 0.9.4, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, core_detect 1.0.0, coreaudio-rs 0.14.2, cpubits 0.1.1, cpufeatures 0.3.1, crc32fast 1.5.5, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-bigint 0.7.11, crypto-common 0.2.2, ctor 1.0.14, ctr 0.10.1, ctutils 0.4.8, darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1, dashmap 6.2.1, data-encoding 2.11.1, der 0.8.3, der_derive 0.8.0, deranged 0.5.9, derive_more 2.1.1, derive_more-impl 2.1.1, digest 0.11.3, dirs 7.0.0, dirs-sys 0.5.0, displaydoc 0.2.7, doom-fish-utils 0.4.3, dtoa 1.0.11, dyn-clone 1.0.20, ecdsa 0.17.0, either 1.19.0, elliptic-curve 0.14.3, embed_plist 1.2.2, encoding_rs 0.8.44, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, fastrand 2.5.0, fdeflate 0.3.7, fern 0.7.1, ff 0.14.0, filetime 0.2.30, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures 0.3.34, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.3, ghash 0.6.0, gimli 0.34.0, glob 0.3.4, group 0.14.0, h2 0.4.20, half 2.7.1, hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.1, heck 0.5.0, hex 0.4.3, hkdf 0.13.0, hmac 0.13.0, html5ever 0.39.0, http 1.5.0, http-body 1.1.0, http-body-util 0.1.5, http-range 0.1.6, httparse 1.10.1, httpdate 1.0.3, hybrid-array 0.4.15, hyper 1.12.0, hyper-tls 0.6.0, hyper-util 0.1.21, iana-time-zone 0.1.65, ico 0.6.0, ident_case 1.0.1, idna 1.1.0, idna_adapter 1.2.2, if-addrs 0.15.0, image 0.25.10, indexmap 1.9.3, indexmap 2.14.2, infer 0.22.0, inout 0.2.6, ipnet 2.12.2, itertools 0.15.0, itoa 1.0.19, jiff 0.2.46, jiff-core 0.1.8, jiff-tzdb 0.1.10, jiff-tzdb-platform 0.1.3, json-patch 4.2.0, jsonptr 0.7.1, keyboard-types 0.8.3, lazy_static 1.5.1, libc 0.2.191, libproc 0.15.0, lock_api 0.4.14, log 0.4.35, mach2 0.6.0, markup5ever 0.39.0, matchit 0.8.4, memchr 2.8.3, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, mio 1.2.5, mlua 0.12.2, muda 0.20.0, multiversion_no_op 1.0.0, native-tls 0.2.18, new_debug_unreachable 1.0.6, num-bigint 0.4.8, num-conv 0.2.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, num_threads 0.1.8, object 0.40.0, once_cell 1.21.4, ordered-float 2.10.1, osakit 0.3.1, p256 0.14.0, p384 0.14.0, parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, phf 0.13.1, phf_generator 0.13.1, phf_macros 0.13.1, phf_shared 0.13.1, pin-project-lite 0.2.17, plist 1.10.4, png 0.18.1, polyval 0.7.3, powerfmt 0.2.1, precomputed-hash 0.1.1, primefield 0.14.0, primeorder 0.14.0, proc-macro2 1.0.107, qrcode 0.14.1, quick-xml 0.42.0, quote 1.0.47, rand 0.10.4, rand_core 0.10.1, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.1, regex-automata 0.4.18, regex-syntax 0.8.11, reqwest 0.13.5, rfc6979 0.6.0, rfd 0.17.2, rodio 0.23.0, rustc-demangle 0.1.28, rustc-hash 2.1.3, rustix 1.1.6, rustls-pki-types 1.16.0, same-file 1.0.6, schannel 0.1.30, schemars 0.8.22, schemars 0.9.0, schemars 1.2.3, schemars_derive 0.8.22, scopeguard 1.2.0, screencapturekit 11.1.2, sec1 0.8.1, security-framework 3.7.0, security-framework-sys 2.17.0, semver 1.0.28, serde 1.0.229, serde-untagged 0.1.9, serde-value 0.7.0, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.29.1, serde_json 1.0.154, serde_path_to_error 0.1.20, serde_repr 0.1.21, serde_spanned 1.1.3, serde_urlencoded 0.7.1, serde_with 3.24.0, serde_with_macros 3.24.0, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.4.3, sha1 0.11.0, sha2 0.11.1, signal-hook-registry 1.4.8, signature 3.0.0, simd-adler32 0.3.10, simdutf8 0.1.5, siphasher 1.0.4, slab 0.4.12, smallvec 1.16.5, socket2 0.6.5, softbuffer 0.4.8, spki 0.8.1, stable_deref_trait 1.2.1, static_assertions 1.1.0, string_cache 0.9.0, strsim 0.11.1, swift-rs 1.0.9, syn 2.0.119, syn 3.0.10, synstructure 0.14.0, system-configuration 0.7.0, system-configuration-sys 0.6.0, tar 0.4.46, tauri 2.12.6, tauri-codegen 2.7.5, tauri-macros 2.7.5, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1, tauri-runtime 2.12.3, tauri-runtime-wry 2.12.4, tauri-utils 2.10.3, tempfile 3.27.0, tendril 0.5.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, tokio 1.54.1, tokio-macros 2.7.2, tokio-native-tls 0.3.1, tokio-stream 0.1.19, tokio-tungstenite 0.30.0, tokio-util 0.7.20, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tower 0.5.3, tower-http 0.6.11, tower-layer 0.3.3, tower-service 0.3.3, tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36, tray-icon 0.25.1, try-lock 0.2.5, tungstenite 0.30.0, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.13.3, universal-hash 0.6.1, url 2.5.9, urlpattern 0.6.0, utf8_iter 1.1.0, utf_types 1.0.0, uuid 1.29.3, walkdir 2.5.0, want 0.3.2, web-time 1.1.0, web_atoms 0.2.6, widestring 1.2.1, winapi-util 0.1.11, window-vibrancy 0.8.1, windows-capture 2.0.1, winnow 1.0.5, wnaf 0.14.1, wry 0.57.2, x509-cert 0.3.0, xattr 1.7.0, zerocopy 0.8.63, zerocopy-derive 0.8.63, zeroize 1.9.2, zmij 1.0.23
+340 crates: addr2line 0.27.1, adler2 2.0.1, aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, aho-corasick 1.1.5, anyhow 1.0.105, apple-cf 0.12.0, apple-metal 0.10.4, arrayvec 0.7.9, async-trait 0.1.92, atomic-waker 1.1.2, axum 0.8.9, axum-core 0.5.6, backtrace 0.3.77, base16ct 1.0.0, base64 0.21.7, base64 0.23.1, base64ct 1.8.3, bit-set 0.11.1, bit-vec 0.10.2, bitflags 1.3.2, bitflags 2.13.2, block-buffer 0.12.2, brotli 9.1.5, bs58 0.5.1, bstr 1.14.0, byteorder 1.5.1, byteorder-lite 0.1.0, bytes 1.12.2, camino 1.2.6, cargo-platform 0.3.3, cargo_metadata 0.23.1, cfb 0.14.0, cfg-if 1.0.5, chacha20 0.10.2, cipher 0.5.2, cmov 0.5.4, const-oid 0.10.3, cookie 0.18.3, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, core_detect 1.0.0, coreaudio-rs 0.14.2, cpubits 0.1.1, cpufeatures 0.3.2, crc32fast 1.5.6, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-bigint 0.7.12, crypto-common 0.2.2, ctor 1.0.14, ctr 0.10.1, ctutils 0.4.9, darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1, dashmap 6.2.1, data-encoding 2.11.1, der 0.8.3, der_derive 0.8.0, deranged 0.5.9, derive_more 2.1.1, derive_more-impl 2.1.1, digest 0.11.3, dirs 7.0.0, dirs-sys 0.5.0, displaydoc 0.2.7, doom-fish-utils 0.4.3, doom-fish-utils 0.5.0, dtoa 1.0.11, dyn-clone 1.0.20, ecdsa 0.17.1, either 1.19.0, elliptic-curve 0.14.3, embed_plist 1.2.2, encoding_rs 0.8.44, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, fastrand 2.5.0, fdeflate 0.3.7, fern 0.7.1, ff 0.14.0, filetime 0.2.30, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures 0.3.34, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.4, ghash 0.6.0, gimli 0.34.0, glob 0.3.4, group 0.14.0, h2 0.4.21, half 2.7.1, hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.2, heck 0.5.0, hex 0.4.3, hkdf 0.13.0, hmac 0.13.0, html5ever 0.40.1, http 1.6.0, http-body 1.1.0, http-body-util 0.1.5, http-range 0.1.6, httparse 1.10.1, httpdate 1.0.3, hybrid-array 0.4.16, hyper 1.13.1, hyper-tls 0.6.0, hyper-util 0.1.22, iana-time-zone 0.1.65, ico 0.6.0, ident_case 1.0.1, idna 1.1.0, idna_adapter 1.2.2, if-addrs 0.16.0, image 0.25.10, indexmap 1.9.3, indexmap 2.14.2, infer 0.22.0, inout 0.2.6, ipnet 2.12.3, itertools 0.15.0, itoa 1.0.19, jiff 0.2.46, jiff 1.1.1, jiff-core 0.1.8, jiff-core 1.1.1, jiff-tzdb 0.1.10, jiff-tzdb 1.0.0, jiff-tzdb-platform 0.1.3, jiff-tzdb-platform 1.0.0, json-patch 5.0.0, jsonptr 0.8.2, keyboard-types 0.8.3, lazy_static 1.5.1, libc 0.2.191, libproc 0.15.0, lock_api 0.4.14, log 0.4.35, mach2 0.6.0, markup5ever 0.40.0, matchit 0.8.4, maybe-dangling 0.1.2, memchr 2.8.4, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, mio 1.2.5, mlua 0.12.3, muda 0.22.2, multiversion_no_op 1.0.0, native-tls 0.2.18, new_debug_unreachable 1.0.6, num-bigint 0.4.8, num-conv 0.2.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, num_threads 0.1.8, object 0.40.0, once_cell 1.21.4, ordered-float 2.10.1, osakit 0.3.1, p256 0.14.0, p384 0.14.0, parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, phf 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0, pin-project-lite 0.2.19, plist 1.10.5, png 0.18.1, polyval 0.7.3, powerfmt 0.2.1, precomputed-hash 0.1.1, primefield 0.14.0, primeorder 0.14.0, proc-macro2 1.0.107, qrcode 0.15.0, quick-xml 0.42.0, quote 1.0.47, rand 0.10.5, rand_core 0.10.1, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12, reqwest 0.13.5, rfc6979 0.6.0, rfd 0.18.0, rodio 0.23.0, rustc-demangle 0.1.28, rustc-hash 2.1.4, rustix 1.1.6, rustls-pki-types 1.16.0, same-file 1.0.6, schannel 0.1.31, schemars 0.8.22, schemars 0.9.0, schemars 1.2.3, schemars_derive 0.8.22, scopeguard 1.2.0, screencapturekit 12.0.2, sec1 0.8.1, security-framework 3.7.0, security-framework-sys 2.17.0, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde-value 0.7.0, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_path_to_error 0.1.20, serde_repr 0.1.21, serde_spanned 1.1.3, serde_urlencoded 0.7.1, serde_with 3.25.0, serde_with_macros 3.25.0, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.5.0, sha1 0.11.0, sha2 0.11.3, signal-hook-registry 1.4.9, signature 3.0.0, simd-adler32 0.3.10, simdutf8 0.1.5, siphasher 1.0.4, slab 0.4.12, smallvec 1.16.6, socket2 0.6.5, softbuffer 0.4.8, spki 0.8.1, stable_deref_trait 1.2.1, static_assertions 1.1.0, string_cache 0.11.0, strsim 0.11.1, swift-rs 1.0.9, syn 2.0.119, syn 3.0.10, synstructure 0.14.0, system-configuration 0.8.0, system-configuration-sys 0.6.0, tar 0.4.46, tauri 2.13.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0, tempfile 3.27.0, tendril 0.5.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, tokio 1.54.1, tokio-macros 2.7.2, tokio-native-tls 0.3.1, tokio-stream 0.1.19, tokio-tungstenite 0.30.0, tokio-util 0.7.20, toml 1.2.3+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tower 0.5.3, tower-http 0.6.11, tower-layer 0.3.3, tower-service 0.3.3, tracing 0.1.44, tracing-attributes 0.1.31, tracing-core 0.1.36, tray-icon 0.27.0, try-lock 0.2.5, tungstenite 0.30.0, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.14.0, universal-hash 0.6.1, url 2.5.9, urlpattern 0.6.0, utf8_iter 1.1.0, utf_types 1.0.0, uuid 1.29.3, walkdir 2.5.1, want 0.3.2, web-time 1.1.0, web_atoms 0.3.0, widestring 1.2.1, winapi-util 0.1.11, window-vibrancy 0.8.1, windows-capture 2.0.1, winnow 1.0.5, wnaf 0.14.1, wry 0.58.2, x509-cert 0.3.1, xattr 1.7.0, zerocopy 0.8.66, zerocopy-derive 0.8.66, zeroize 1.9.2, zmij 1.0.23
 
 -- addr2line 0.27.1
 Copyright (c) 2016-2018 The gimli Developers
@@ -18,17 +18,17 @@ Copyright (c) 2018 Artyom Pavlov
 -- aes-gcm 0.11.1, chacha20 0.10.2, ghash 0.6.0, polyval 0.7.3
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 
--- aho-corasick 1.1.5, byteorder 1.5.0, byteorder-lite 0.1.0, jiff 0.2.46, jiff-core 0.1.8, jiff-tzdb 0.1.10, jiff-tzdb-platform 0.1.3, memchr 2.8.3, walkdir 2.5.0
+-- aho-corasick 1.1.5, byteorder 1.5.1, byteorder-lite 0.1.0, jiff 0.2.46, jiff 1.1.1, jiff-core 0.1.8, jiff-core 1.1.1, jiff-tzdb 0.1.10, jiff-tzdb 1.0.0, jiff-tzdb-platform 0.1.3, jiff-tzdb-platform 1.0.0, memchr 2.8.4, walkdir 2.5.1
 The MIT License (MIT)
 
 Copyright (c) 2015 Andrew Gallant
 
--- apple-cf 0.11.7, apple-metal 0.10.4, doom-fish-utils 0.4.3
+-- apple-cf 0.12.0, apple-metal 0.10.4, doom-fish-utils 0.4.3, doom-fish-utils 0.5.0
 MIT License
 
 Copyright (c) 2026 Per Johansson
 
--- arrayvec 0.7.8
+-- arrayvec 0.7.9
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
 
 -- atomic-waker 1.1.2
@@ -83,28 +83,28 @@ Copyright (c) 2025 Alice Maz, Marshall Pierce
 Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
 Copyright (c) 2021-2025 The RustCrypto Project Developers
 
--- bit-set 0.8.0, bit-vec 0.8.0
+-- bit-set 0.11.1, bit-vec 0.10.2
 Copyright (c) 2023 The Rust Project Developers
 
--- bitflags 1.3.2, bitflags 2.13.2, glob 0.3.4, log 0.4.35, num-bigint 0.4.8, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, regex 1.13.1, regex-automata 0.4.18, regex-syntax 0.8.11
+-- bitflags 1.3.2, bitflags 2.13.2, glob 0.3.4, log 0.4.35, num-bigint 0.4.8, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12
 Copyright (c) 2014 The Rust Project Developers
 
--- block-buffer 0.12.1
+-- block-buffer 0.12.2
 Copyright (c) 2018-2025 The RustCrypto Project Developers
 
--- brotli 9.1.3
+-- brotli 9.1.5
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
 
 -- bs58 0.5.1
 MIT License
 Copyright (c) 2016 The roaring-rs developers.
 
--- bstr 1.13.1
+-- bstr 1.14.0
 The MIT License (MIT)
 
 Copyright (c) 2018-2019 Andrew Gallant
 
--- bytes 1.12.1
+-- bytes 1.12.2
 Copyright (c) 2018 Carl Lerche
 
 -- cfb 0.14.0
@@ -115,29 +115,29 @@ Copyright (c) 2017 Matthew D. Steele
 -- cipher 0.5.2
 Copyright (c) 2016-2025 RustCrypto Developers
 
--- cmov 0.5.4, hybrid-array 0.4.15
+-- cmov 0.5.4, hybrid-array 0.4.16
 Copyright (c) 2022-2026 The RustCrypto Project Developers
 
--- const-oid 0.10.3, cpufeatures 0.3.1, der 0.8.3
+-- const-oid 0.10.3, cpufeatures 0.3.2, der 0.8.3
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
 -- cookie 0.18.3
 Copyright (c) 2017 Sergio Benitez
 Copyright (c) 2014 Alex Crichton
 
--- core-foundation 0.9.4, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, string_cache 0.9.0
+-- core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, string_cache 0.11.0
 Copyright (c) 2012-2013 Mozilla Foundation
 
 -- core_detect 1.0.0
 Copyright (c) 2017-2020 The Rust Project Developers
 
--- coreaudio-rs 0.14.2, either 1.19.0, itertools 0.15.0, serde_with 3.24.0, serde_with_macros 3.24.0
+-- coreaudio-rs 0.14.2, either 1.19.0, itertools 0.15.0, serde_with 3.25.0, serde_with_macros 3.25.0
 Copyright (c) 2015
 
 -- cpubits 0.1.1
 Copyright (c) 2023-2026 The RustCrypto Project Developers
 
--- crc32fast 1.5.5
+-- crc32fast 1.5.6
 MIT License
 
 Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
@@ -147,7 +147,7 @@ The MIT License (MIT)
 
 Copyright (c) 2019 The Crossbeam Project Developers
 
--- crypto-bigint 0.7.11, sec1 0.8.1, spki 0.8.1
+-- crypto-bigint 0.7.12, sec1 0.8.1, spki 0.8.1
 Copyright (c) 2021-2026 The RustCrypto Project Developers
 
 -- crypto-common 0.2.2
@@ -157,7 +157,7 @@ Copyright (c) 2021-2026 RustCrypto Developers
 Copyright (c) 2018-2022 RustCrypto Developers
 Copyright (c) 2018 Artyom Pavlov
 
--- ctutils 0.4.8
+-- ctutils 0.4.9
 Copyright (c) 2025-2026 The RustCrypto Project Developers
 
 -- darling 0.24.1, darling_core 0.24.1, darling_macro 0.24.1
@@ -194,7 +194,7 @@ Copyright (c) 2017 Artyom Pavlov
 -- dirs 7.0.0, dirs-sys 0.5.0
 Copyright (c) 2018-2019 dirs-rs contributors
 
--- ecdsa 0.17.0, rfc6979 0.6.0, signature 3.0.0
+-- ecdsa 0.17.1, rfc6979 0.6.0, signature 3.0.0
 Copyright (c) 2018-2026 RustCrypto Developers
 
 -- elliptic-curve 0.14.3, p256 0.14.0
@@ -245,17 +245,17 @@ Copyright (c) 2017 The Tokio Authors
 Copyright (c) 2018-2025 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
 
--- getrandom 0.4.3
+-- getrandom 0.4.4
 Copyright (c) 2018-2026 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
 
--- gimli 0.34.0, heck 0.5.0, unicode-segmentation 1.13.3
+-- gimli 0.34.0, heck 0.5.0, unicode-segmentation 1.14.0
 Copyright (c) 2015 The Rust Project Developers
 
--- h2 0.4.20
+-- h2 0.4.21
 Copyright (c) 2017 h2 authors
 
--- hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.1
+-- hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.2
 Copyright (c) 2016 Amanieu d'Antras
 
 -- hex 0.4.3
@@ -269,10 +269,10 @@ Copyright (c) 2018-2021 RustCrypto Developers
 -- hmac 0.13.0
 Copyright (c) 2017 Artyom Pavlov
 
--- html5ever 0.39.0, markup5ever 0.39.0, web_atoms 0.2.6
+-- html5ever 0.40.1, markup5ever 0.40.0, web_atoms 0.3.0
 Copyright (c) 2014 The html5ever Project Developers
 
--- http 1.5.0
+-- http 1.6.0
 Copyright (c) 2017 http-rs authors
 
 -- http-body 1.1.0, http-body-util 0.1.5
@@ -289,13 +289,13 @@ Copyright (c) 2015-2025 Sean McArthur
 -- httpdate 1.0.3
 Copyright (c) 2016 Pyfisch
 
--- hyper 1.12.0
+-- hyper 1.13.1
 Copyright (c) 2014-2026 Sean McArthur
 
 -- hyper-tls 0.6.0
 Copyright (c) 2017 Sean McArthur
 
--- hyper-util 0.1.21
+-- hyper-util 0.1.22
 Copyright (c) 2023-2025 Sean McArthur
 
 -- iana-time-zone 0.1.65
@@ -312,7 +312,7 @@ Copyright (c) 2013-2025 The rust-url developers
 -- idna_adapter 1.2.2
 Copyright (c) The rust-url developers
 
--- if-addrs 0.15.0
+-- if-addrs 0.16.0
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
 
@@ -328,15 +328,15 @@ Copyright (c) 2019 Bojan
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
 
--- ipnet 2.12.2
+-- ipnet 2.12.3
 Copyright 2017 Juniper Networks, Inc.
 
--- json-patch 4.2.0
+-- json-patch 5.0.0
 MIT License
 
 Copyright (c) 2017 Ivan Dubrov
 
--- jsonptr 0.7.1
+-- jsonptr 0.8.2
 MIT License
 
 Copyright (c) 2022 Chance Dinkins
@@ -363,6 +363,11 @@ MIT License
 
 Copyright (c) 2022 Ibraheem Ahmed
 
+-- maybe-dangling 0.1.2
+MIT License
+
+Copyright (c) 2023 Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>
+
 -- mime 0.3.18
 Copyright (c) 2014 Sean McArthur
 
@@ -377,7 +382,7 @@ Copyright (c) 2017-2024 oyvindln
 -- mio 1.2.5
 Copyright (c) 2014 Carl Lerche and other MIO contributors
 
--- mlua 0.12.2
+-- mlua 0.12.3
 Both mlua and rlua are distributed under the MIT license, which is reproduced
 below:
 
@@ -386,7 +391,7 @@ MIT License
 Copyright (c) 2019-2021 A. Orlenko
 Copyright (c) 2017 rlua
 
--- muda 0.20.0, tray-icon 0.25.1
+-- muda 0.22.2, tray-icon 0.27.0
 MIT License
 
 Copyright (c) 2022-2022 Tauri Programme within The Commons Conservancy
@@ -412,12 +417,12 @@ Copyright (c) 2024 Marat Dulin
 -- p384 0.14.0
 Copyright (c) 2020-2021 RustCrypto Developers
 
--- phf 0.13.1, phf_generator 0.13.1, phf_macros 0.13.1, phf_shared 0.13.1
+-- phf 0.14.0, phf_generator 0.14.0, phf_macros 0.14.0, phf_shared 0.14.0
 The MIT License (MIT)
 
 Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
 
--- plist 1.10.4
+-- plist 1.10.5
 Copyright (c) 2015 Edward Barnard
 
 -- png 0.18.1
@@ -437,7 +442,7 @@ Copyright (c) 2024-2026 RustCrypto Developers
 -- primeorder 0.14.0
 Copyright (c) 2020-2023 RustCrypto Developers
 
--- qrcode 0.14.1
+-- qrcode 0.15.0
 Copyright (c) 2016 kennytm
 
 -- quick-xml 0.42.0
@@ -445,7 +450,7 @@ The MIT License (MIT)
 
 Copyright (c) 2016 Johann Tuffe
 
--- rand 0.10.4
+-- rand 0.10.5
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
 
@@ -463,7 +468,7 @@ Copyright (c) 2010 The Rust Project Developers
 -- reqwest 0.13.5
 Copyright (c) 2016-2026 Sean McArthur
 
--- rfd 0.17.2
+-- rfd 0.18.0
 MIT License
 
 Copyright (c) 2022 Bartłomiej Maryńczak
@@ -479,8 +484,9 @@ The MIT License (MIT)
 
 Copyright (c) 2017 Andrew Gallant
 
--- schannel 0.1.30
+-- schannel 0.1.31
 Copyright (c) 2015 steffengy
+Portions of `src/link.rs` copyright (c) Microsoft Corporation.
 
 -- schemars 0.8.22, schemars 0.9.0, schemars 1.2.3, schemars_derive 0.8.22
 MIT License
@@ -490,7 +496,7 @@ Copyright (c) 2019 Graham Esau
 -- scopeguard 1.2.0
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
 
--- screencapturekit 11.1.2
+-- screencapturekit 12.0.2
 The MIT License (MIT)
 
 Copyright (c) 2023 Per Johansson, Svt Labs
@@ -503,7 +509,7 @@ Copyright (c) 2015 Steven Fackler
 -- serde-value 0.7.0
 Copyright (c) 2016 arcnmx
 
--- serde_spanned 1.1.3, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
+-- serde_spanned 1.1.3, toml 1.2.3+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
 Copyright (c) Individual contributors
 
 -- serde_urlencoded 0.7.1
@@ -514,13 +520,13 @@ MIT License
 
 Copyright (c) 2021 Chip Reed
 
--- sha1 0.11.0, sha2 0.11.1
+-- sha1 0.11.0, sha2 0.11.3
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
 Copyright (c) 2009-2013 Mozilla Foundation
 Copyright (c) 2006-2009 Graydon Hoare
 
--- signal-hook-registry 1.4.8
+-- signal-hook-registry 1.4.9
 Copyright (c) 2017 tokio-jsonrpc developers
 
 -- simd-adler32 0.3.10
@@ -531,7 +537,7 @@ Copyright (c) [2021] [Marvin Countryman]
 -- slab 0.4.12
 Copyright (c) 2019 Carl Lerche
 
--- smallvec 1.16.5
+-- smallvec 1.16.6
 Copyright (c) 2018 The Servo Project Developers
 
 -- softbuffer 0.4.8
@@ -558,13 +564,13 @@ Copyright (c) 2023 The swift-rs Developers
 -- synstructure 0.14.0
 Copyright 2016 Nika Layzell
 
--- system-configuration 0.7.0, system-configuration-sys 0.6.0
+-- system-configuration 0.8.0, system-configuration-sys 0.6.0
 Copyright (c) 2024 Mullvad VPN AB
 
 -- tar 0.4.46
 Copyright (c) The tar-rs Project Contributors
 
--- tauri 2.12.6, tauri-codegen 2.7.5, tauri-macros 2.7.5, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-updater 2.14.1, tauri-runtime 2.12.3, tauri-runtime-wry 2.12.4, tauri-utils 2.10.3
+-- tauri 2.13.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-updater 2.14.1, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0
 MIT License
 
 Copyright (c) 2017 - Present Tauri Apps Contributors
@@ -654,15 +660,15 @@ Copyright (c) 2023 NiiightmareXD
 Copyright (c) 2026 RustCrypto Developers
 Copyright (c) 2018-2025 `group` crate developers
 
--- wry 0.57.2
+-- wry 0.58.2
 MIT License
 
 Copyright (c) 2020-2023 Ngo Iok Ui & Tauri Programme within The Commons Conservancy
 
--- x509-cert 0.3.0
+-- x509-cert 0.3.1
 Copyright (c) 2021-2025 The RustCrypto Project Developers
 
--- zerocopy 0.8.63, zerocopy-derive 0.8.63
+-- zerocopy 0.8.66, zerocopy-derive 0.8.66
 Copyright 2023 The Fuchsia Authors
 
 -- zeroize 1.9.2
@@ -694,7 +700,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================
 
-286 crates: addr2line 0.27.1, adler2 2.0.1, aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, anyhow 1.0.104, apple-cf 0.11.7, apple-metal 0.10.4, arrayvec 0.7.8, async-trait 0.1.92, atomic-waker 1.1.2, backtrace 0.3.77, base16ct 1.0.0, base64 0.21.7, base64 0.23.1, base64ct 1.8.3, bit-set 0.8.0, bit-vec 0.8.0, bitflags 1.3.2, bitflags 2.13.2, block-buffer 0.12.1, bs58 0.5.1, bstr 1.13.1, btleplug 0.13.5, bytemuck 1.25.2, camino 1.2.6, cargo-platform 0.1.9, cfg-if 1.0.5, chacha20 0.10.2, chrono 0.4.45, ciborium 0.2.2, ciborium-io 0.2.2, ciborium-ll 0.2.2, cipher 0.5.2, cmov 0.5.4, const-oid 0.10.3, cookie 0.18.3, core-foundation 0.9.4, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, core_detect 1.0.0, coreaudio-rs 0.14.2, cpal 0.18.2, cpubits 0.1.1, cpufeatures 0.3.1, crc32fast 1.5.5, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-bigint 0.7.11, crypto-common 0.2.2, ctor 1.0.14, ctr 0.10.1, ctutils 0.4.8, der 0.8.3, der_derive 0.8.0, deranged 0.5.9, digest 0.11.3, displaydoc 0.2.7, doom-fish-utils 0.4.3, dpi 0.1.2, dtoa 1.0.11, dyn-clone 1.0.20, ecdsa 0.17.0, either 1.19.0, elliptic-curve 0.14.3, embed_plist 1.2.2, encoding_rs 0.8.44, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, fastrand 2.5.0, fdeflate 0.3.7, ff 0.14.0, filetime 0.2.30, flagset 0.4.7, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures 0.3.34, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.3, ghash 0.6.0, gimli 0.34.0, glob 0.3.4, group 0.14.0, half 2.7.1, hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.1, heck 0.5.0, hex 0.4.3, hkdf 0.13.0, hmac 0.13.0, html5ever 0.39.0, http 1.5.0, httparse 1.10.1, httpdate 1.0.3, hybrid-array 0.4.15, hyper-tls 0.6.0, iana-time-zone 0.1.65, idna 1.1.0, idna_adapter 1.2.2, image 0.25.10, indexmap 1.9.3, indexmap 2.14.2, inout 0.2.6, interprocess 2.4.8, ipnet 2.12.2, itertools 0.15.0, itoa 1.0.19, json-patch 4.2.0, jsonptr 0.7.1, keyboard-types 0.8.3, lazy_static 1.5.1, libc 0.2.191, lock_api 0.4.14, log 0.4.35, mach2 0.6.0, markup5ever 0.39.0, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, moxcms 0.8.1, muda 0.20.0, multiversion_no_op 1.0.0, native-tls 0.2.18, num-bigint 0.4.8, num-conv 0.2.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, num_threads 0.1.8, object 0.40.0, once_cell 1.21.4, osakit 0.3.1, p256 0.14.0, p384 0.14.0, parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, pin-project-lite 0.2.17, png 0.18.1, polyval 0.7.3, powerfmt 0.2.1, primefield 0.14.0, primeorder 0.14.0, proc-macro2 1.0.107, prost 0.14.6, prost-derive 0.14.6, pxfm 0.1.30, qrcode 0.14.1, quote 1.0.47, rand 0.10.4, rand_core 0.10.1, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.1, regex-automata 0.4.18, regex-syntax 0.8.11, reqwest 0.13.5, rfc6979 0.6.0, rodio 0.23.0, rustc-demangle 0.1.28, rustc-hash 2.1.3, rustix 1.1.6, rustls-pki-types 1.16.0, ryu 1.0.23, scopeguard 1.2.0, screencapturekit 11.1.2, sec1 0.8.1, security-framework 3.7.0, security-framework-sys 2.17.0, semver 1.0.28, serde 1.0.229, serde-untagged 0.1.9, serde_core 1.0.229, serde_derive 1.0.229, serde_derive_internals 0.29.1, serde_json 1.0.154, serde_path_to_error 0.1.20, serde_repr 0.1.21, serde_spanned 1.1.3, serde_urlencoded 0.7.1, serde_with 3.24.0, serde_with_macros 3.24.0, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.4.3, sha1 0.11.0, sha2 0.11.1, signal-hook-registry 1.4.8, signature 3.0.0, simdutf8 0.1.5, siphasher 1.0.4, smallvec 1.16.5, socket2 0.6.5, softbuffer 0.4.8, spki 0.8.1, stable_deref_trait 1.2.1, static_assertions 1.1.0, string_cache 0.9.0, swift-rs 1.0.9, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.2, system-configuration 0.7.0, system-configuration-sys 0.6.0, tao 0.37.2, tar 0.4.46, tauri 2.12.6, tauri-codegen 2.7.5, tauri-macros 2.7.5, tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1, tauri-runtime 2.12.3, tauri-runtime-wry 2.12.4, tauri-utils 2.10.3, tempfile 3.27.0, tendril 0.5.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tray-icon 0.25.1, tungstenite 0.30.0, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.13.3, universal-hash 0.6.1, url 2.5.9, utf8_iter 1.1.0, utf_types 1.0.0, uuid 1.29.3, web-time 1.1.0, web_atoms 0.2.6, widestring 1.2.1, window-vibrancy 0.8.1, windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7, wnaf 0.14.1, wry 0.57.2, x509-cert 0.3.0, xattr 1.7.0, zerocopy 0.8.63, zerocopy-derive 0.8.63, zeroize 1.9.2
+291 crates: addr2line 0.27.1, adler2 2.0.1, aead 0.6.1, aes 0.9.4, aes-gcm 0.11.1, anyhow 1.0.105, apple-cf 0.12.0, apple-metal 0.10.4, arrayvec 0.7.9, async-trait 0.1.92, atomic-waker 1.1.2, backtrace 0.3.77, base16ct 1.0.0, base64 0.21.7, base64 0.23.1, base64ct 1.8.3, bit-set 0.11.1, bit-vec 0.10.2, bitflags 1.3.2, bitflags 2.13.2, block-buffer 0.12.2, bs58 0.5.1, bstr 1.14.0, btleplug 0.13.5, bytemuck 1.25.2, camino 1.2.6, cargo-platform 0.3.3, cfg-if 1.0.5, chacha20 0.10.2, chrono 0.4.45, ciborium 0.2.2, ciborium-io 0.2.2, ciborium-ll 0.2.2, cipher 0.5.2, cmov 0.5.4, const-oid 0.10.3, cookie 0.18.3, core-foundation 0.10.1, core-foundation-sys 0.8.7, core-graphics 0.25.0, core-graphics-types 0.2.0, core_detect 1.0.0, coreaudio-rs 0.14.2, cpal 0.18.2, cpubits 0.1.1, cpufeatures 0.3.2, crc32fast 1.5.6, crossbeam-channel 0.5.17, crossbeam-deque 0.8.8, crossbeam-epoch 0.9.21, crossbeam-utils 0.8.23, crypto-bigint 0.7.12, crypto-common 0.2.2, ctor 1.0.14, ctr 0.10.1, ctutils 0.4.9, der 0.8.3, der_derive 0.8.0, deranged 0.5.9, digest 0.11.3, displaydoc 0.2.7, doom-fish-utils 0.4.3, doom-fish-utils 0.5.0, dpi 0.1.2, dtoa 1.0.11, dyn-clone 1.0.20, ecdsa 0.17.1, either 1.19.0, elliptic-curve 0.14.3, embed_plist 1.2.2, encoding_rs 0.8.44, equivalent 1.0.3, erased-serde 0.4.11, errno 0.3.15, fastrand 2.5.0, fdeflate 0.3.7, ff 0.14.0, filetime 0.2.30, flagset 0.4.7, flate2 1.1.11, fnv 1.0.7, foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, form_urlencoded 1.2.3, futures 0.3.34, futures-channel 0.3.34, futures-core 0.3.34, futures-executor 0.3.34, futures-io 0.3.34, futures-macro 0.3.34, futures-sink 0.3.34, futures-task 0.3.34, futures-util 0.3.34, getrandom 0.3.4, getrandom 0.4.4, ghash 0.6.0, gimli 0.34.0, glob 0.3.4, group 0.14.0, half 2.7.1, hashbrown 0.12.3, hashbrown 0.14.5, hashbrown 0.17.2, heck 0.5.0, hex 0.4.3, hkdf 0.13.0, hmac 0.13.0, html5ever 0.40.1, http 1.6.0, httparse 1.10.1, httpdate 1.0.3, hybrid-array 0.4.16, hyper-tls 0.6.0, iana-time-zone 0.1.65, idna 1.1.0, idna_adapter 1.2.2, image 0.25.10, indexmap 1.9.3, indexmap 2.14.2, inout 0.2.6, interprocess 2.4.11, ipnet 2.12.3, itertools 0.15.0, itoa 1.0.19, json-patch 5.0.0, jsonptr 0.8.2, keyboard-types 0.8.3, lazy_static 1.5.1, libc 0.2.191, lock_api 0.4.14, log 0.4.35, mach2 0.6.0, markup5ever 0.40.0, maybe-dangling 0.1.2, mime 0.3.18, miniz_oxide 0.8.9, miniz_oxide 0.9.1, moxcms 0.8.1, muda 0.22.2, multiversion_no_op 1.0.0, native-tls 0.2.18, num-bigint 0.4.8, num-conv 0.2.2, num-integer 0.1.47, num-rational 0.4.2, num-traits 0.2.19, num_threads 0.1.8, object 0.40.0, once_cell 1.21.4, osakit 0.3.1, p256 0.14.0, p384 0.14.0, parking_lot 0.12.5, parking_lot_core 0.9.12, percent-encoding 2.3.2, pin-project-lite 0.2.19, png 0.18.1, polyval 0.7.3, powerfmt 0.2.1, primefield 0.14.0, primeorder 0.14.0, proc-macro2 1.0.107, prost 0.14.6, prost-derive 0.14.6, pxfm 0.1.30, qrcode 0.15.0, quote 1.0.47, rand 0.10.5, rand_core 0.10.1, raw-window-handle 0.6.2, rayon 1.12.0, rayon-core 1.13.0, ref-cast 1.0.27, ref-cast-impl 1.0.27, regex 1.13.2, regex-automata 0.4.19, regex-syntax 0.8.12, reqwest 0.13.5, rfc6979 0.6.0, rodio 0.23.0, rustc-demangle 0.1.28, rustc-hash 2.1.4, rustix 1.1.6, rustls-pki-types 1.16.0, ryu 1.0.23, scopeguard 1.2.0, screencapturekit 12.0.2, sec1 0.8.1, security-framework 3.7.0, security-framework-sys 2.17.0, semver 1.0.28, serde 1.0.230, serde-untagged 0.1.9, serde_core 1.0.230, serde_derive 1.0.230, serde_derive_internals 0.29.1, serde_json 1.0.157, serde_path_to_error 0.1.20, serde_repr 0.1.21, serde_spanned 1.1.3, serde_urlencoded 0.7.1, serde_with 3.25.0, serde_with_macros 3.25.0, serialize-to-javascript 0.1.2, serialize-to-javascript-impl 0.1.2, servo_arc 0.5.0, sha1 0.11.0, sha2 0.11.3, signal-hook-registry 1.4.9, signature 3.0.0, simdutf8 0.1.5, siphasher 1.0.4, smallvec 1.16.6, socket2 0.6.5, softbuffer 0.4.8, spki 0.8.1, stable_deref_trait 1.2.1, static_assertions 1.1.0, string_cache 0.11.0, swift-rs 1.0.9, syn 2.0.119, syn 3.0.10, sync_wrapper 1.0.3, system-configuration 0.8.0, system-configuration-sys 0.6.0, tao 0.38.0, tar 0.4.46, tauri 2.13.0, tauri-codegen 2.8.0, tauri-macros 2.8.0, tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1, tauri-runtime 2.13.0, tauri-runtime-wry 2.13.0, tauri-utils 2.11.0, tempfile 3.27.0, tendril 0.5.1, thiserror 2.0.21, thiserror-impl 2.0.21, time 0.3.55, time-core 0.1.9, time-macros 0.2.32, tinyvec 1.13.3, toml 1.2.3+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0, tray-icon 0.27.0, tungstenite 0.30.0, typeid 1.0.3, typenum 1.20.1, unicode-ident 1.0.27, unicode-segmentation 1.14.0, universal-hash 0.6.1, url 2.5.9, utf8_iter 1.1.0, utf_types 1.0.0, uuid 1.29.3, web-time 1.1.0, web_atoms 0.3.0, widestring 1.2.1, window-vibrancy 0.8.1, windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-link 0.101.0, windows-numerics 0.3.1, windows-registry 0.101.0, windows-result 0.4.1, windows-result 0.101.0, windows-strings 0.5.1, windows-strings 0.101.0, windows-sys 0.61.2, windows-sys 0.101.0, windows-threading 0.2.1, windows-version 0.1.7, wnaf 0.14.1, wry 0.58.2, x509-cert 0.3.1, xattr 1.7.0, zerocopy 0.8.66, zerocopy-derive 0.8.66, zeroize 1.9.2
 
 -- btleplug 0.13.5
 btleplug is covered under the following BSD-3-Clause license:
@@ -1259,7 +1265,7 @@ https://github.com/rust-lang/rust/blob/master/LICENSE-APACHE
    See the License for the specific language governing permissions and
    limitations under the License.
 
--- ecdsa 0.17.0, rfc6979 0.6.0
+-- ecdsa 0.17.1, rfc6979 0.6.0
 Copyright 2018-2022 RustCrypto Developers
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -1290,7 +1296,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
--- http 1.5.0
+-- http 1.6.0
 Copyright 2017 http-rs authors
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -1320,7 +1326,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
--- ipnet 2.12.2
+-- ipnet 2.12.3
    Copyright 2017 Juniper Networks, Inc.
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -1335,7 +1341,7 @@ limitations under the License.
    See the License for the specific language governing permissions and
    limitations under the License.
 
--- jsonptr 0.7.1
+-- jsonptr 0.8.2
 Copyright 2024 Chance Dinkins
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -1349,6 +1355,21 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
+-- maybe-dangling 0.1.2
+   Copyright 2023 Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
 
 -- moxcms 0.8.1, pxfm 0.1.30
    Copyright 2024 Radzivon Bartoshyk
@@ -1442,7 +1463,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
--- serde_spanned 1.1.3, toml 1.2.1+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.5+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
+-- serde_spanned 1.1.3, toml 1.2.3+spec-1.1.0, toml_datetime 1.1.3+spec-1.1.0, toml_parser 1.1.7+spec-1.1.0, toml_writer 1.2.0+spec-1.1.0
    Copyright Individual contributors
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -1517,7 +1538,7 @@ limitations under the License.
    See the License for the specific language governing permissions and
    limitations under the License.
 
--- windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
+-- windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-link 0.101.0, windows-numerics 0.3.1, windows-registry 0.101.0, windows-result 0.4.1, windows-result 0.101.0, windows-strings 0.5.1, windows-strings 0.101.0, windows-sys 0.61.2, windows-sys 0.101.0, windows-threading 0.2.1, windows-version 0.1.7
    Copyright (c) Microsoft Corporation.
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -1532,7 +1553,7 @@ limitations under the License.
    See the License for the specific language governing permissions and
    limitations under the License.
 
--- zerocopy 0.8.63, zerocopy-derive 0.8.63
+-- zerocopy 0.8.66, zerocopy-derive 0.8.66
    Copyright 2023 The Fuchsia Authors
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -1778,9 +1799,9 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 ========================================
 
-14 crates: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
+18 crates: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-link 0.101.0, windows-numerics 0.3.1, windows-registry 0.101.0, windows-result 0.4.1, windows-result 0.101.0, windows-strings 0.5.1, windows-strings 0.101.0, windows-sys 0.61.2, windows-sys 0.101.0, windows-threading 0.2.1, windows-version 0.1.7
 
--- windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-registry 0.6.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows-version 0.1.7
+-- windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-link 0.101.0, windows-numerics 0.3.1, windows-registry 0.101.0, windows-result 0.4.1, windows-result 0.101.0, windows-strings 0.5.1, windows-strings 0.101.0, windows-sys 0.61.2, windows-sys 0.101.0, windows-threading 0.2.1, windows-version 0.1.7
     MIT License
 
     Copyright (c) Microsoft Corporation.
@@ -1805,7 +1826,7 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 ========================================
 
-10 crates: aho-corasick 1.1.5, byteorder 1.5.0, jiff 0.2.46, jiff-core 0.1.8, jiff-tzdb 0.1.10, jiff-tzdb-platform 0.1.3, memchr 2.8.3, same-file 1.0.6, walkdir 2.5.0, winapi-util 0.1.11
+14 crates: aho-corasick 1.1.5, byteorder 1.5.1, jiff 0.2.46, jiff 1.1.1, jiff-core 0.1.8, jiff-core 1.1.1, jiff-tzdb 0.1.10, jiff-tzdb 1.0.0, jiff-tzdb-platform 0.1.3, jiff-tzdb-platform 1.0.0, memchr 2.8.4, same-file 1.0.6, walkdir 2.5.1, winapi-util 0.1.11
 
 This project is dual-licensed under the Unlicense and MIT licenses.
 
@@ -1813,7 +1834,7 @@ You may use this code under the terms of either license.
 
 ========================================
 
-5 crates: tauri-plugin-dialog 2.8.4, tauri-plugin-fs 2.7.1, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1
+5 crates: tauri-plugin-dialog 2.9.0, tauri-plugin-fs 2.8.0, tauri-plugin-log 2.10.2, tauri-plugin-single-instance 2.5.5, tauri-plugin-updater 2.14.1
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -1838,7 +1859,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ========================================
 
-3 crates: alloc-no-stdlib 3.0.0, brotli 9.1.3, brotli-decompressor 6.3.2
+3 crates: alloc-no-stdlib 3.0.0, brotli 9.1.5, brotli-decompressor 6.4.2
 
 Copyright (c) 2016 Dropbox, Inc.
 All rights reserved.
@@ -1855,7 +1876,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ========================================
 
-3 crates: cssparser 0.37.0, cssparser-macros 0.7.1, dtoa-short 0.3.5
+3 crates: cssparser 0.38.0, cssparser-macros 0.7.1, dtoa-short 0.3.5
 
 Mozilla Public License Version 2.0
 ==================================
@@ -2478,7 +2499,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================
 
-2 crates: zerocopy 0.8.63, zerocopy-derive 0.8.63
+2 crates: zerocopy 0.8.66, zerocopy-derive 0.8.66
 
 Copyright 2019 The Fuchsia Authors.
 
@@ -2524,7 +2545,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ========================================
 
-1 crate: bstr 1.13.1
+1 crate: bstr 1.14.0
 
 This project is licensed under either of
 
@@ -2571,9 +2592,9 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ========================================
 
-1 crate: dom_query 0.28.0
+1 crate: dom_query 0.30.0
 
--- dom_query 0.28.0
+-- dom_query 0.30.0
 MIT License
 
 Copyright (c) 2023 Mykola Humanov
@@ -2843,7 +2864,7 @@ the following restrictions:
 
 ========================================
 
-1 crate: if-addrs 0.15.0
+1 crate: if-addrs 0.16.0
 
 Copyright 2018 MaidSafe.net limited.
 Copyright 2020 messense
@@ -2860,7 +2881,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 ========================================
 
-1 crate: interprocess 2.4.8
+1 crate: interprocess 2.4.11
 
 BSD Zero Clause License
 
@@ -2941,6 +2962,30 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================
 
+1 crate: maybe-dangling 0.1.2
+
+zlib License
+
+(C) 2023 Daniel Henry-Mantilla <daniel.henry.mantilla@gmail.com>
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+========================================
+
 1 crate: minisign-verify 0.3.0
 
 -- minisign-verify 0.3.0
@@ -3006,7 +3051,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================
 
-1 crate: muda 0.20.0
+1 crate: muda 0.22.2
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -3518,7 +3563,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================
 
-1 crate: tao 0.37.2
+1 crate: tao 0.38.0
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -3541,7 +3586,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ========================================
 
-1 crate: tray-icon 0.25.1
+1 crate: tray-icon 0.27.0
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -3640,7 +3685,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ========================================
 
-1 crate: wry 0.57.2
+1 crate: wry 0.58.2
 
 SPDXVersion: SPDX-2.1
 DataLicense: CC0-1.0
@@ -3665,7 +3710,7 @@ Creator: Person: Daniel Thompson-Yvetot
 
 ========================================
 
-1 crate: zlib-rs 0.6.8
+1 crate: zlib-rs 0.6.9
 
 (C) 2024 Trifecta Tech Foundation
 
@@ -3693,7 +3738,7 @@ alloc-stdlib 0.3.0: BSD-3-Clause, https://github.com/dropbox/rust-alloc-no-stdli
 block2 0.6.2: MIT, https://github.com/madsmtm/objc2
 dasp_sample 0.11.0: MIT OR Apache-2.0, https://github.com/rustaudio/sample.git
 dispatch2 0.3.1: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
-mlua-sys 0.13.0: MIT, https://github.com/mlua-rs/mlua
+mlua-sys 0.14.0: MIT, https://github.com/mlua-rs/mlua
 objc2 0.6.5: MIT, https://github.com/madsmtm/objc2
 objc2-app-kit 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
 objc2-audio-toolbox 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
@@ -3715,8 +3760,9 @@ objc2-osa-kit 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
 objc2-quartz-core 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
 objc2-security 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
 objc2-service-management 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
+objc2-uniform-type-identifiers 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
 objc2-web-kit 0.3.2: Zlib OR Apache-2.0 OR MIT, https://github.com/madsmtm/objc2
-selectors 0.38.0: MPL-2.0, https://github.com/servo/stylo
+selectors 0.41.0: MPL-2.0, https://github.com/servo/stylo
 symphonia 0.5.5: MPL-2.0, https://github.com/pdeljanov/Symphonia
 symphonia-codec-vorbis 0.5.5: MPL-2.0, https://github.com/pdeljanov/Symphonia
 symphonia-core 0.5.5: MPL-2.0, https://github.com/pdeljanov/Symphonia
