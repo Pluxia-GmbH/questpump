@@ -31,7 +31,7 @@ ns.Lifecycle = Lc
 local party = { waiting = {} }
 local holdWhile -- the hold a popup, a cinematic or a movie puts on a pump (below, with the events that announce one)
 
-local Setup = { dismissed = false }
+local Setup = {}
 ns.Setup = Setup
 
 local PENDING = { settling = true, ready = true, card = true }
@@ -56,12 +56,11 @@ function Lc.TrialBegun()
 	return ns.meta ~= nil and (ns.meta.trialAt ~= nil or (ns.state ~= nil and ns.state.anyMove))
 end
 
--- Before setup (the first login, until the setup window is finished, or a paired player's Your setup answered; while
--- the setup asks for no phone, Setup.AsksPhone, any player's answered Your setup, as a paired one's) no pump runs and
--- a turn-in counts for nothing and owes nothing; after it the game starts at once (no question about pain comes
--- before a pump: lostNote).
+-- Before setup (the first login, until Your setup is answered: the window finished) no pump runs and a turn-in counts
+-- for nothing and owes nothing; after it the game starts at once (no question about pain comes before a pump:
+-- lostNote).
 function Setup.Blocks()
-	return not Lc.TrialBegun() and not ((ns.IsPaired() or not Setup.AsksPhone()) and Setup.Answered())
+	return not Lc.TrialBegun() and not Setup.Answered()
 end
 
 function Lc.Locked()
@@ -1763,11 +1762,9 @@ end)
 function Lc.Demand()
 	if not ns.db then return end
 	if Setup.Blocks() then
-		-- the window is what starts the game: shown again when nothing shows it (a pause, a page closed this session)
-		if not Setup.ShouldShow() then Setup.Open() end
-		ns.Print(Setup.Page() ~= "companions" and "ui.setup.first.yours"
-			or Setup.AsksPhone() and "ui.setup.first" or "ui.setup.first.one")
-		return
+		-- the window is what starts the game: shown again when nothing shows it (a pause)
+		if not Setup.ShouldShow() then Setup.Open(Setup.YOURS[1]) end
+		return ns.Print("ui.setup.first")
 	end
 	if Lc.Locked() then return ns.Print("chat.locked") end
 	if Lc.combat or InCombatLockdown() then return ns.Print("chat.combat") end
@@ -1816,6 +1813,15 @@ local function chosenOf(s)
 	return { move = s.move, allout = s.allout == true, rung = s.rung, ask = s.ask, haul = s.haul }
 end
 
+-- Pump `p`, new, opens with the one move of `choice` (ns.StartFor's start), started from `where` (the log's words).
+local function startChosen(p, choice, where)
+	p.chosen = chosenOf(choice)
+	Lc.pump = p
+	compose(p)
+	ns.Log("I", "pump %d: started %s from %s (%s)", p.id, ns.Library[choice.move].key, where, choice.as or "own")
+	ask(p)
+end
+
 -- The click on a card's Start: `choice` is ns.StartFor's start, `from` where it was started (the step whose card
 -- started it, for Tree.Return, and the target Lc.Cleared asks ns.StartFor about again). It checks Lc.StartBlock again
 -- and then the states no event reports (swimming, falling, a vehicle, a cinematic, the breath timer, a popup or a
@@ -1827,12 +1833,37 @@ function Lc.StartMove(choice, from)
 	local why = Lc.StartBlock() or Lc.Unsafe(true)
 	if why then return false, why end
 	local p = newPump("demand")
-	p.chosen = chosenOf(choice)
 	p.fromTree = from
-	Lc.pump = p
-	compose(p)
-	ns.Log("I", "pump %d: started %s from the Talents tab (%s)", p.id, ns.Library[choice.move].key, choice.as or "own")
-	ask(p)
+	startChosen(p, choice, "the Talents tab")
+	return true
+end
+
+-- The first move (2026-12-21): the last button of a new player's Your setup starts the game and opens it at once
+-- (Setup.Close), the Trial's next placement (ns.TrialNext) as a pump they asked for with that one move, on its Ready
+-- view, so its rows, its XP, its banner and its way out are any asked-for pump's, and nothing of it is ever owed.
+-- `p.first` is the step it was started at, as a card's `fromTree` is (Lc.Cleared), with no tree to return to. The
+-- start's chat line comes as it ends.
+-- Whether it opens now, which the button's words say (Panel.lua onwardKey): only before the start, on a save with no
+-- move of any source in it (a restored save, an app's pumps, another character's), and only where a turn-in's pump
+-- would open too: never with QuestPump off or paused, under the felt-unwell lock, where a turn-in is owed (an instance,
+-- a mixed party) or in a state Lc.Unsafe names (a fight, a death, water).
+function Lc.FirstMoveOpens()
+	local s = ns.state
+	return s ~= nil and not Lc.TrialBegun() and next(s.seen) == nil and next(s.owed) == nil and not Lc.pump
+		and not (asleep() or Lc.Locked() or Lc.OwingContext() or Lc.Unsafe(true))
+end
+
+-- Opens it, once the start's rows stand (Setup.BeginTrial: they place the ladder). False where the setup leaves the
+-- Trial no move.
+function Lc.FirstMove()
+	local s, now = ns.state, ns.now()
+	local l = ns.TrialNext(s, ns.FilterContext(ns.profile, s))
+	local target = l and { ladder = l, rung = ns.Rung(s, l) }
+	local choice = target and ns.StartFor(s, ns.profile, target, now)
+	if not choice then return false end
+	local p = newPump("demand")
+	p.first = target
+	startChosen(p, choice, "the setup window")
 	return true
 end
 
@@ -1933,33 +1964,27 @@ function Setup.SaveUnread()
 	return ns.IS_FOREVER and ns.svBroken == true
 end
 
--- The setup window's first page, the companions': until both steps are done (a paired player whose helper is not
--- running, or cannot see the game, is asked again: David, 2026-09-30, nothing told him to start it), as often as
--- Setup.Enter lets it come; /qp setup and the General page's Companions row show it at any time (Setup.Open).
-local function companionsDue()
-	if Setup.dismissed then return false end
-	local helper, phone = Setup.Steps()
-	return Setup.asked or not (helper and phone) and not paused()
-end
-
--- Your setup, the window's pages after the companions' (David, 2026-10-09: "We need a proper onboarding also for the
--- WoW addon. To check your equipment to say wether you have floor and room to move etc"): where the player trains
--- (Floor moves, Room to move, Quiet mode) with the Body switches, the equipment, then how hard (the strength training
--- so far, Setup.AsksExperience, the moves per quest, and the voice's "Count reps aloud", 2026-10-09). Each answer is
--- written at once through ns.Settings' writers, so the strip carries it to the helper's copy. Asked once per profile
--- (setupAnswered), after the companions' page and before the start, which waits for it (BeginTrial's start rows read
--- the setup and the experience); /qp setup and the Companions row ask it again. A save of a newer addon writes
--- nothing, so only those two show it there.
+-- Your setup, what a new player's window opens on (David, 2026-10-09: "We need a proper onboarding also for the WoW
+-- addon. To check your equipment to say wether you have floor and room to move etc"): where the player trains (Floor
+-- moves, Room to move, Quiet mode) with the Body switches, the equipment, then how hard (the strength training so far,
+-- Setup.AsksExperience, the moves per quest, and the voice's "Count reps aloud", 2026-10-09). Each answer is written at
+-- once through ns.Settings' writers, so the strip carries it to the helper's copy. Asked once per profile
+-- (setupAnswered), before the start, which waits for it (BeginTrial's start rows read the setup and the experience);
+-- /qp setup and the Companions row ask it again. A save of a newer addon writes nothing, so only those two show it
+-- there.
 Setup.YOURS = { "place", "gear", "hard" }
 
 function Setup.Answered()
 	return ns.readOnly or (ns.profile ~= nil and ns.profile.setupAnswered == true)
 end
 
--- The window's pages now, in order: the companions', then Your setup's.
+-- The window's pages now, in order. The companions' page comes by itself once, after the player's first finished pump
+-- (Setup.Offer: `offered`; David, 2026-12-21, "yes do whats best", to "May the add-on's screen that asks for the
+-- desktop and phone apps move to after the first finished pump, and show only once?"), and stands before Your setup's
+-- pages in the window the player opened (Setup.Open: `asked`).
 function Setup.Pages()
 	local pages = {}
-	if companionsDue() then pages[1] = "companions" end
+	if Setup.asked or Setup.offered then pages[1] = "companions" end
 	if Setup.asked or not Setup.Answered() and not paused() then
 		for _, page in ipairs(Setup.YOURS) do pages[#pages + 1] = page end
 	end
@@ -1967,7 +1992,7 @@ function Setup.Pages()
 end
 
 -- The page the window shows (the one Back or Next moved to while it is still among them, else the first), its place
--- among them and their count; nil while there is none.
+-- among them and their count (the footer's dots); nil while there is none.
 function Setup.Page()
 	if ns.db == nil then return nil end
 	local pages = Setup.Pages()
@@ -1977,28 +2002,16 @@ function Setup.Page()
 	return pages[1], 1, #pages
 end
 
--- The footer's step ("Step 2 of 4"), for the page Setup.Page gives: the companions' page counts while it is among the
--- pages and, once it showed in this load (Setup.seen), after Play without them closed it too, so the count never
--- starts again on Your setup's first page (2026-10-15). Nil while there is no page.
-function Setup.Step()
-	local page, at, of = Setup.Page()
-	if not page then return nil end
-	if page ~= "companions" and Setup.seen and not companionsDue() then return at + 1, of + 1 end
-	return at, of
-end
-
 function Setup.ShouldShow()
 	return Setup.Page() ~= nil
 end
 
 -- Whether the window asks for its Check again (the strip's setup word, Bridge.lua; 2026-10-13): its page is the
 -- companions' with a step still open, on screen or held back by a fight, a pump or a cinematic (Panel.RenderSetup),
--- since the button comes back with the window once that ends, so the phones go on naming it meanwhile. False before
--- this load's PLAYER_ENTERING_WORLD decides whether the window comes in this session (Setup.Enter), and once Play
--- without them or the window's end closes the page. Setup.Page's table is built only while that page is due with a
--- step open, never at a paint for a player set up or playing without them.
+-- since the button comes back with the window once that ends, so the phones go on naming it meanwhile. Setup.Page's
+-- table is built only while that page is among them with a step open, never at a paint for any other player.
 function Setup.CheckAgainDue()
-	if not (Lc.entered and companionsDue()) then return false end
+	if not (Setup.asked or Setup.offered) then return false end
 	local helper, phone = Setup.Steps()
 	return not (helper and phone) and Setup.Page() == "companions"
 end
@@ -2027,15 +2040,18 @@ local function gameStarted()
 	return false
 end
 
--- The start, once the setup window is finished (or a paired player's Your setup was answered before this load), and
--- again after /qp reset all: every turn-in is a pump from here, and no question about pain comes before the first
--- (David, 2026-10-04; lostNote). Your setup came first (David, 2026-10-09; until then no form came, 2026-09-30: "just
--- start the addon right away"), so the start rung rows read the player's experience and setup: one for each ladder
--- not placed yet, every ladder until the game has a start row (gameStarted), so a start the rows remember (the beta's
--- lost meta, the helper's mirror) places no ladder twice.
+-- The start, once the setup window is finished (or Your setup was answered before this load), and again after /qp reset
+-- all: every turn-in is a pump from here, and no question about pain comes before the first (David, 2026-10-04;
+-- lostNote). Your setup came first (David, 2026-10-09; until then no form came, 2026-09-30: "just start the addon right
+-- away"), so the start rung rows read the player's experience and setup: one for each ladder not placed yet, every
+-- ladder until the game has a start row (gameStarted), so a start the rows remember (the beta's lost meta, the helper's
+-- mirror) places no ladder twice. From here the companions' page waits for the first finished pump (`companionsDue`,
+-- Setup.Offer): a save that started before the page moved there has seen it at its logins and never carries the mark.
+-- The caller says the start (chat.trial).
 function Setup.BeginTrial()
 	Lc.trialThisSession = true
 	ns.SetMeta("trialAt", ns.now())
+	ns.SetMeta("companionsDue", true)
 	local wrote = false
 	if not ns.readOnly then
 		local p = ns.profile
@@ -2050,7 +2066,6 @@ function Setup.BeginTrial()
 		end
 	end
 	ns.Log("I", "start: %s", wrote and "the start rung rows written" or "the start rows were there already")
-	ns.Print("chat.trial")
 	ns.Emit("Trial")
 end
 
@@ -2085,11 +2100,14 @@ local function announcePhone()
 	ns.Print("status.paired")
 end
 
--- At every login (so every /reload): a paired phone, or a setup that asks for none, starts the game once Your setup is
--- answered (Setup.Blocks); until then, and without a phone, the setup window shows.
+-- At every login (so every /reload), and as the character changes its profile: the game starts where Your setup was
+-- answered already (Setup.Blocks); until then the setup window shows.
 function Setup.Evaluate()
 	announcePhone()
-	if not Lc.TrialBegun() and not Setup.Blocks() then Setup.BeginTrial() end
+	if not Lc.TrialBegun() and not Setup.Blocks() then
+		Setup.BeginTrial()
+		ns.Print("chat.trial")
+	end
 	ns.Emit("Setup")
 end
 
@@ -2097,105 +2115,82 @@ local function dayNumber(ts)
 	return ns.DayIndex(ns.day(ts))
 end
 
--- Whether the screen comes in this session (David, 2026-10-09: "slowly it should push you"): always before the game
--- starts; then at every login for C.setup_first_days game days after it first showed (meta.setupFirstAt), then at most
--- once in C.setup_every_days game days (meta.setupShownAt), and on every reload of a session it showed in (Check again)
--- until it is closed. A client that never reads its save back (the beta) forgets both stamps at every load, so there
--- it comes at every login, as it did before the cadence.
-local function setupDue()
-	if Setup.Blocks() then return true end
-	local m = ns.meta or {}
-	local first, shown = tonumber(m.setupFirstAt), tonumber(m.setupShownAt)
-	if not (first and shown) then return true end
-	if m.loginAt and shown >= m.loginAt then return true end
-	local today = dayNumber()
-	return today - dayNumber(first) < C.setup_first_days or today - dayNumber(shown) >= C.setup_every_days
-end
-
--- The screen's first appearance after a login or a reload, decided at PLAYER_ENTERING_WORLD, which knows which it is.
+-- The load's first PLAYER_ENTERING_WORLD, which knows a login from a /reload: the login's stamp (Lc.TellUpdate), the
+-- companions' page back where its Check again asked for this reload (Setup.CheckAgain), its steps ticked off, and the
+-- start.
 function Setup.Enter(isReloadingUi)
 	if not isReloadingUi then ns.SetMeta("loginAt", ns.now()) end -- a new login: a new session
-	if isReloadingUi and ns.meta and ns.meta.setupClosedAt and ns.meta.loginAt
-		and ns.meta.setupClosedAt >= ns.meta.loginAt then
-		Setup.dismissed = true
+	if ns.meta.checkAgain then
+		ns.SetMeta("checkAgain", nil)
+		Setup.offered = isReloadingUi or nil
 	end
-	if not setupDue() then Setup.dismissed = true end
 	Setup.Evaluate()
 	if Lc.CheckinDue() then ns.Emit("CheckinDue") end
 end
 
--- The screen showed (Panel.RenderSetup, as it opens): the stamps its cadence counts from, and this load's mark.
+-- Check again on the companions' page: the reload that reads the mirror, and the page after it (never on a client that
+-- does not read its save back, which forgets the mark with the rest).
+function Setup.CheckAgain()
+	ns.SetMeta("checkAgain", true)
+	C_UI.Reload()
+end
+
+-- The companions' page's one showing by itself, the first finished pump behind it (`offerDue`: the pump's "State",
+-- below), asked for as what that pump showed goes: its banner with the unlock and the level after it (Sheet.lua
+-- AfterBanner, which a fight's end calls too) and the sheet (its OnHide). It waits for the next pump's end while
+-- another pump is on its way, the character is paused or one of QuestPump's own windows stands (Sheet.ScreenTaken), and
+-- never comes to a player whose helper runs with a phone paired. The mark in the save goes as the page shows
+-- (Setup.Shown), so a logout before that leaves it to the next finished pump. A client that does not read its save back
+-- starts anew at every load, so there it comes after each load's first finished pump: the one client whose progress
+-- lasts only through the helper, which ends it by bringing the rows back.
+function Setup.Offer()
+	if not Setup.offerDue or Lc.pump or Lc.QueueBegins() or Lc.combat or InCombatLockdown() or paused()
+		or frameShown("QuestPumpSheet") or ns.Sheet.ScreenTaken() then
+		return
+	end
+	Setup.offerDue = nil
+	local helper, phone = Setup.Steps()
+	if helper and phone then return ns.SetMeta("companionsDue", nil) end
+	Setup.offered = true
+	ns.Emit("Setup")
+end
+
+-- The companions' page showed (Panel.RenderSetup, as it opens), by itself or on purpose: it never comes by itself
+-- again, and it said what the chat's nudges say, so the first of them waits its days (Setup.Nudge).
 function Setup.Shown()
-	Setup.seen = true
-	if not (ns.meta and ns.meta.setupFirstAt) then ns.SetMeta("setupFirstAt", ns.now()) end
-	ns.SetMeta("setupShownAt", ns.now())
+	ns.SetMeta("companionsDue", nil)
+	ns.SetMeta("nudgeAt", ns.now())
 end
 
--- "Play without them" on the companions' page: the page closes for the session (it comes again as Setup.Enter's
--- cadence lets it), and Your setup comes next while it is asked; with nothing after it the window is finished.
-function Setup.PlayWithout()
-	ns.Log("I", "setup: play without the companions")
-	Setup.dismissed = true
-	Setup.page = nil
-	Setup.Remember()
-	if Setup.ShouldShow() then return ns.Emit("Setup") end
-	Setup.Close()
-end
-
--- Back and Next between the window's pages (`step` -1 or 1); Next on the last page finishes the window, and Back on
--- Your setup's first page after Play without them, which Setup.Step counts behind it, opens the companions' page again
--- (the D-Setup2 board's Back on step 2), forgetting that this session played without them (Setup.Reopen).
-function Setup.Go(step)
+-- Back and Next between the window's pages (`step` -1 or 1); Next on the last page finishes the window, with the first
+-- move where the button said so (`first`).
+function Setup.Go(step, first)
 	local page, i, n = Setup.Page()
 	if not page then return end
-	if step > 0 and i >= n then return Setup.Close() end
-	if step < 0 and i == 1 and Setup.Step() > 1 then
-		Setup.page = "companions"
-		return Setup.Reopen()
-	end
+	if step > 0 and i >= n then return Setup.Close(first) end
 	Setup.page = Setup.Pages()[math.max(1, i + step)]
 	ns.Emit("Setup")
 end
 
--- Escape and the close button (David, 2026-10-03: closing it "should be the same as play without them"): on the
--- companions' page while Your setup is unanswered they are Play without them, which moves on to it, so no reflex skips
--- the questions; anywhere else they finish the window (Setup.Close). Two presses close it all: it never traps.
-function Setup.Dismiss()
-	if Setup.Page() == "companions" and not Setup.Answered() then return Setup.PlayWithout() end
-	Setup.Close()
-end
-
--- The window finished: the last page's Start (Done once the game has started), and Setup.Dismiss past the
--- companions' page. What the player set stays and the rest keeps its defaults: Your setup counts as answered, the
--- companions' page closes for the session (again as the cadence lets it), and the game starts unless it has.
-function Setup.Close()
+-- The window finished, by its last page's button or by Escape and the close button on any page: what the player set
+-- stays and the rest keeps its defaults, Your setup counts as answered, and the game starts unless it has. The button
+-- that said so (`first`) opens the first move (Lc.FirstMove) unless something came between since, and the chat line
+-- that says the start comes as that move ends; with none, and after Escape or the close button, it comes now.
+function Setup.Close(first)
 	ns.Log("I", "setup: finished on the %s page", Setup.Page() or "no")
-	Setup.dismissed = true
-	Setup.asked = nil
-	Setup.page = nil
-	Setup.Remember()
+	first = first and Lc.FirstMoveOpens()
+	local starts = not Lc.TrialBegun()
+	Setup.asked, Setup.offered, Setup.page = nil, nil, nil
 	if not Setup.Answered() then ns.Settings.Set("setupAnswered", true) end
-	if not Lc.TrialBegun() then Setup.BeginTrial() end
-	ns.Emit("Setup")
-end
-
--- The screen closes for the session, and a /reload is the same session: the choice is kept in the save and honoured
--- only on a reload (a new login shows the screen again; on the beta, which reads nothing back, every load is new).
-function Setup.Remember()
-	ns.SetMeta("setupClosedAt", ns.now())
-end
-
--- Reopened (/qp pump before setup): the close is forgotten too, so the reload Check again asks for shows it again.
-function Setup.Reopen()
-	Setup.dismissed = false
-	ns.SetMeta("setupClosedAt", nil)
-	ns.Emit("Setup")
+	if starts then Setup.BeginTrial() end
+	ns.Emit("Setup") -- the window goes before the pump comes
+	if starts and not (first and Lc.FirstMove()) then ns.Print("chat.trial") end
 end
 
 -- /qp setup and the General page's Companions row (David, 2026-10-09): the window at any time, from its first page,
--- the companions' (both steps done or not) and Your setup's, until it is finished; at Your setup's `page` (one of
+-- the companions' (both steps done or not), through Your setup's, until it is finished; at Your setup's `page` (one of
 -- Setup.YOURS) where one is named: a step's card on the Talents tab opens it at the rule that shuts the step (slice
--- 37).
+-- 37), and a pump asked for before the start at its first (Lc.Demand).
 function Setup.Open(page)
 	if not ns.db then return end
 	Setup.asked = true
@@ -2203,16 +2198,14 @@ function Setup.Open(page)
 	for _, key in ipairs(Setup.YOURS) do
 		if key == page then Setup.page = page end
 	end
-	Setup.Reopen()
+	ns.Emit("Setup")
 end
 
--- /qp reset all (Settings.lua): every row and the profiles went, so the start is a new one: the window asks from its
--- first page again (whatever the companions' cadence said), and the start waits for it to be finished.
+-- /qp reset all (Settings.lua): every row and the profiles went, so the start is a new one, as a new player's: Your
+-- setup asks again and the start waits for it.
 function Setup.Restart()
 	Lc.trialThisSession = false
-	Setup.dismissed = false
-	Setup.asked = nil
-	Setup.page = nil
+	Setup.asked, Setup.offered, Setup.offerDue, Setup.page = nil, nil, nil, nil
 	ns.Emit("Trial")
 	ns.Emit("Setup")
 end
@@ -2220,16 +2213,17 @@ ns.AddCommand("setup", function() Setup.Open() end, "cmd.setup.help") -- its fir
 
 -- A nudge toward the phone app at a moment it helps (David, 2026-10-09): one chat line after a pump the player
 -- finished or banked, the unfinished moves' when it left some, else the streak's at C.nudge_streak_days or more; at
--- most one in C.nudge_every_days game days (meta.nudgeAt), never while a fight or another pump is on, never in a
--- session the setup screen showed in (it said it all), none once the phone's step is done, and none with chat
--- messages off. The beta forgets meta.nudgeAt at every load, so there the cap holds for the session.
+-- most one in C.nudge_every_days game days (meta.nudgeAt, which the companions' page stamps too as it shows: it said it
+-- all), never while a fight or another pump is on, none while that page still waits for its moment, none once the
+-- phone's step is done, and none with chat messages off. The beta forgets meta.nudgeAt at every load, so there the cap
+-- holds for the session.
 local NUDGE_AFTER = { done = true, rest = true, banked = true }
 
 function Setup.Nudge(how)
 	if not (ns.db and NUDGE_AFTER[how]) or Lc.pump or Lc.QueueBegins() or Lc.combat or InCombatLockdown() then return end
 	if select(2, Setup.Steps()) then return end
 	local m = ns.meta
-	if not m or Setup.seen or (m.setupShownAt and m.loginAt and m.setupShownAt >= m.loginAt) then return end
+	if not m or m.companionsDue then return end
 	if m.nudgeAt and dayNumber() - dayNumber(m.nudgeAt) < C.nudge_every_days then return end
 	local key
 	if how ~= "done" and ns.OwedCount(ns.state) > select(2, ns.OwedAside(ns.state, ns.profile, ns.now())) then
@@ -2241,8 +2235,19 @@ function Setup.Nudge(how)
 	ns.SetMeta("nudgeAt", ns.now())
 	ns.Chat("nudge", L[key])
 end
+
+-- A pump's end: the first finished one (a move done in it, never /qp try) makes the companions' page due (Setup.Offer);
+-- the first move's end says the start (Setup.Close), unless the player paused or felt unwell there, or the save went.
+-- And the next pump on the screen ends that page where the player left it open: it had its one showing.
+local FINISHED = { done = true, rest = true }
+local UNSAID = { paused = true, unwell = true, reset = true }
+
 ns.On("State", function(p, how)
-	if p and p.state == "done" then Setup.Nudge(how) end
+	if Setup.offered and not ns.meta.companionsDue and Lc.Visible() then Setup.offered = nil end
+	if not (p and p.state == "done") then return end
+	if FINISHED[how] and p.kind ~= "practice" and next(p.results) and ns.meta.companionsDue then Setup.offerDue = true end
+	if p.first and not UNSAID[how] then ns.Print("chat.trial") end
+	Setup.Nudge(how)
 end)
 
 -- A newer addon (2026-10-31, the release's addon feed): the helper reads its signed feed and names the newest
@@ -2827,15 +2832,15 @@ end
 -- every move it took that has no result yet is dosed again where it stands (regoal: a max set). A pump not opened yet
 -- composes at its open anyway. A pump started from a step's card that has not started asks ns.StartFor again for the
 -- target the card started (`p.fromTree`; a Long Haul, `haul`, ns.HaulStart) after a ladder started over, opened or not,
--- so its one move is dosed at the
--- rung the ladder stands on now (a Find my step where the restart unplaced it); a target the restart refuses ends the
--- pump unwritten, nothing of it done, as a pump dropped before it shows, and the card says why at its next draw.
+-- so its one move is dosed at the rung the ladder stands on now (a Find my step where the restart unplaced it), the
+-- first move (`p.first`) alike; a target the restart refuses ends the pump unwritten, nothing of it done, as a pump
+-- dropped before it shows, and the card says why at its next draw.
 function Lc.Cleared(row)
 	if Lc.lastTyped and ns.ClearTakes(row, Lc.lastTyped.row.move) then Lc.lastTyped = nil end
 	local p = Lc.pump
 	if not p or p.kind == "practice" then return end
 	if row.reps == E.clear.ladder and p.chosen and not p.started then
-		local from = p.fromTree
+		local from = p.fromTree or p.first
 		local s
 		if from.haul then
 			s = ns.HaulStart(ns.state, ns.profile, ns.now())
@@ -2996,8 +3001,7 @@ ns.AddCommand("status", function()
 	end
 	local helperDone, phoneDone = Setup.Steps()
 	if Setup.Blocks() then
-		ns.Print((Setup.Page() or "companions") ~= "companions" and "cmd.status.setup.yours"
-			or asksPhone and "cmd.status.setup" or "cmd.status.setup.one")
+		ns.Print("cmd.status.setup")
 	elseif not (helperDone and phoneDone) then
 		ns.Print(asksPhone and "cmd.status.setup.how" or "cmd.status.setup.how.one")
 	end

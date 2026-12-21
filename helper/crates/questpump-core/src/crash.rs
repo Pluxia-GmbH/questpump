@@ -31,8 +31,14 @@ pub const OUTBOX_MAX: usize = 5;
 pub const OUTBOX_DAYS: i64 = 30;
 /// The crash reports' outbox (`<data dir>/crash-outbox/`): 400 and 413 drop a report; every other answer but 204
 /// keeps it.
-pub static OUTBOX: Rules =
-	Rules { route: ROUTE, folder: "crash-outbox", keep_days: OUTBOX_DAYS, keep_max: OUTBOX_MAX, refused: &[400, 413] };
+pub static OUTBOX: Rules = Rules {
+	route: ROUTE,
+	folder: "crash-outbox",
+	keep_days: OUTBOX_DAYS,
+	keep_max: OUTBOX_MAX,
+	refused: &[400, 413],
+	halves: None,
+};
 /// The panic hook's reports in the data folder, one file a panic (`p-<unix ms>-<n>.json`, a `Report`), kept until the
 /// switch or the player decides at the next start.
 pub const FOLDER: &str = "crashes";

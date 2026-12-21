@@ -21,9 +21,8 @@ ns.C = {
 	-- the helper's sign of life may be this old at a load and still say the helper runs: one that runs writes it every
 	-- 10 to 12 s while the game does, and the rest is room for a computer busy starting the game (2026-10-03)
 	helper_alive_slack_s = 30,
-	-- the setup screen's cadence (David, 2026-10-09): at every login for this many game days after it first showed,
-	-- then at most once in this many; a paired phone quiet this many days opens its step again
-	setup_first_days = 7, setup_every_days = 7, phone_quiet_days = 14,
+	-- a paired phone quiet this many game days opens its step of the companions' page again (David, 2026-10-09)
+	phone_quiet_days = 14,
 	-- the companions' chat nudges: at most one in this many game days, the streak's from a streak this long
 	nudge_every_days = 7, nudge_streak_days = 7,
 	xp_owed_paid = 5,

@@ -11,7 +11,7 @@ beside your desk. Do them, type your count, and next time the goal is just past 
 move is your first record.
 
 A small quest asks for one or two moves, a big one a circuit of three. Set Moves per quest to Light for one move a
-quest. There are more than 300 moves, and most need no gear. They sit on 23 ladders in 7 colours, from wall push-ups
+quest. There are more than 500 moves, and most need no gear. They sit on 23 ladders in 7 colours, from wall push-ups
 up.
 
 ## What you control
@@ -42,12 +42,15 @@ QuestPump on your computer and the phone app are free and strongly recommended. 
 
 With a watch, or a Bluetooth heart-rate strap on your computer, each pump gets a heart-rate check mark.
 
-At your first login the add-on shows a setup screen. Install QuestPump on your computer and open it, then scan the QR
-code in its window with the phone app. Press Check again, and each step gets its tick.
+At your first login the add-on asks where you play, what gear you have and how many moves you want per quest. Press "Do
+your first move" and you start with one move at your desk.
+
+After your first pump the add-on shows you the two apps, once. Install QuestPump on your computer and open it, then scan
+the QR code in its window with the phone app. Press Check again, and each step gets its tick.
 
 You can play without them. The add-on alone runs every pump, with records, XP and the sheet. QuestPump on your computer
 adds a copy of your progress and pumps on your screen when the game is closed. The phone app adds the countdown on your
-phone or wrist and catch-up pumps on the phone. Type /qp setup to see the setup screen again.
+phone or wrist and catch-up pumps on the phone. Type /qp setup to see that page again.
 
 ## Saving your progress on Forever
 
@@ -69,7 +72,7 @@ Type /qp help in the game for the full list. A few to start with:
 
 - /qp pump: do your unfinished moves now, or start a pump
 - /qp try: a practice move of 20 s, nothing stored
-- /qp setup: the setup screen at any time
+- /qp setup: the two apps and your setup at any time
 - /qp gear: your gear, your space, quiet mode and the Body switches
 - /qp safety: the safety note
 
@@ -94,7 +97,7 @@ Tauri.
 `contract/` holds the files the add-on and the two apps share. The workflows in `.github/workflows/` release each part
 from a tag of its own.
 
-Interface: 16001 (World of Warcraft: Forever), 120105 and 120107 (World of Warcraft 12.1.5 and 12.1.7).
+Interface: 16001 and 16002 (World of Warcraft: Forever 1.60.1 and 1.60.2), 120105 and 120107 (World of Warcraft 12.1.5 and 12.1.7).
 
 ## Licence, names and security
 

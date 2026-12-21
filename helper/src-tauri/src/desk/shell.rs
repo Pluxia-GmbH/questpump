@@ -65,6 +65,8 @@ pub(crate) enum Out {
 	TreeCard(Option<String>),
 	/// A Start from a step's card or a move's window composed its pump: the counts.
 	TreeStart(String),
+	/// Progress found ended the first five minutes: the counts.
+	ProgressFound,
 	/// An engine answer's part that is the loop's (the counts' weekly numbers).
 	Then(Box<dyn FnOnce(&mut runtime::Helper) + Send>),
 }
@@ -448,6 +450,10 @@ impl Platform for Shell {
 
 	fn tree_start(&mut self, kind: &str) {
 		self.out.push(Out::TreeStart(kind.to_owned()));
+	}
+
+	fn progress_found(&mut self) {
+		self.out.push(Out::ProgressFound);
 	}
 
 	fn pro_grants(&self, account: Option<&str>) -> bool {

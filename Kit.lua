@@ -1240,7 +1240,8 @@ function Footer:Secondary(label, onClick, width, rare)
 	local b = Kit.Secondary(self, label, width or t.BACK, onClick, t.BUTTON)
 	b:SetPoint("BOTTOMLEFT", t.BAR or t.IN, t.BOTTOM)
 	b.least, b.rare, b.folded = width or t.BACK, rare == true, false
-	self:Label(b, label)
+	b.barWidth = math.max(b.least, b:GetTextWidth() + 40)
+	b:SetWidth(b.barWidth)
 	-- a hide or a show of the window's own clears the fold's mark, so the fold never shows what the window hid
 	hooksecurefunc(b, "Hide", function() b.folded = false end)
 	hooksecurefunc(b, "SetShown", function() b.folded = false end)
@@ -1255,14 +1256,6 @@ function Footer:Primary(label, onClick, sound)
 	b:SetPoint("BOTTOMRIGHT", -(t.BAR or t.IN), t.BOTTOM)
 	self.right[#self.right + 1] = b
 	return b
-end
-
--- New words on a secondary of the bar (the setup's Play without, named by what the player goes without), its width
--- from them as Footer:Secondary sets it.
-function Footer:Label(b, label)
-	b:SetText(label)
-	b.barWidth = math.max(b.least, b:GetTextWidth() + 40)
-	b:SetWidth(b.barWidth)
 end
 
 -- The step's dots in the bar's middle, shown from two steps on.

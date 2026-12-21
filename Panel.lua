@@ -478,10 +478,11 @@ end
 -- The pump's name, on the banner that closes it (Sheet.lua) and on the card's title bar over its own move of no quest
 -- (cardTitle): a pump asked for is "Unfinished moves" when it carries one, else what it is; a move started from the
 -- Talents tab (`p.chosen`) is one asked for, the unfinished row it may pay included, and a stretch check started there
--- (its `ask`, slice 42) "Stretch check".
+-- (its `ask`, slice 42) "Stretch check"; a new player's first move (`p.first`, Lc.FirstMove) is that.
 function Panel.Title(p)
 	if p.kind == "practice" then return L["ui.panel.title.practice"] end
 	if p.kind == "standup" then return L["ui.panel.title.standup"] end
+	if p.first then return L["ui.panel.title.first"] end
 	if p.chosen then return L[p.chosen.ask and "ui.panel.title.check" or "ui.panel.title.asked"] end
 	if p.kind == "demand" then
 		for _, slot in ipairs(p.moves) do
@@ -1159,9 +1160,10 @@ local function answerRow(parent, w)
 	return row
 end
 
--- The red way on's width: its words + 40 and at least the tier's (Finish, "Back to your tree").
-local function primaryWidth(b)
-	return math.max(TM.PRIMARY, (ns.Readable(b:GetTextWidth()) or 0) + 40)
+-- The red way on's width: its words + 40 and at least the tier's, the panel's without one (Finish, "Back to your
+-- tree").
+local function primaryWidth(b, tier)
+	return math.max((tier or TM).PRIMARY, (ns.Readable(b:GetTextWidth()) or 0) + 40)
 end
 
 -- An answer row of a list (the whole move's, the goal pose's, the felt-unwell pause's, the check-in's), each a
@@ -4126,16 +4128,16 @@ ns.On("PartyAsk", function(asking)
 	if not ns.Dialog.Show("QUESTPUMP_PARTY") then Lc.PartyAnswer(nil) end
 end)
 
--- The setup window: the companions, strongly recommended, then Your setup ------------------------------------------
+-- The setup window: Your setup before the start, the companions, strongly recommended, after the first pump ----------
 
 -- Spoken's welcome window's lessons (2026-10-15; the Saga's D boards), built from the kit (Kit.lua) at its large tier
 -- (TL): one window in the game's own frame, each page's question as its title over the Options window's faded rule with
 -- no line under it, a picture and a name for every choice, gold only for what is chosen or done, the details in
--- tooltips, and one bottom bar: the way back (or Play without, named by what the player goes without) on the left, the
--- step's dots in the middle, and the way on in the red primary on the right. Each page lays itself out at its render
--- from its words' heights (they follow the client's Text Size), so a larger Text Size makes the window taller, never
--- its words overlap; 680 units fit a 768-unit screen at scale 1, and a taller window scales down to stay on the screen
--- (Kit.Fit). SU holds the setup's own content: its pictures, its pages and their renders.
+-- tooltips, and one bottom bar: the way back (and the companions' Check again) on the left, the step's dots in the
+-- middle, and the way on in the red primary on the right. Each page lays itself out at its render from its words'
+-- heights (they follow the client's Text Size), so a larger Text Size makes the window taller, never its words overlap;
+-- 680 units fit a 768-unit screen at scale 1, and a taller window scales down to stay on the screen (Kit.Fit). SU holds
+-- the setup's own content: its pictures, its pages and their renders.
 local TL = Kit.TIER.L
 local SU = {}
 
@@ -4146,14 +4148,16 @@ SU.PACE = { light = { "pushup" }, balanced = { "air_squat", "pushup" }, extreme 
 SU.EXPERIENCE = { none = "wall_pushup", some = "knee_pushup", training = "pushup" }
 SU.PHONE = "pushup"
 
--- The companions' page ("Strongly recommended companions", the legal minimum's words in its title): each companion's
--- card (its picture, its name, its state with the check or the cross, the state's words saying where to get it while
--- it was never set up, and under them the remedy for a state that has one; the details in its tooltip; gold edged once
--- done), what they give as four chips (the long words in their tooltip), and the bar's Check again and Play without.
--- The cards and the chips are no buttons: nothing on them answers a click (2026-10-15). While the setup asks for no
--- phone (Setup.AsksPhone: the helper's feed says the phone apps are not in the stores) the page is the helper's alone:
--- its card centred, the title and the chips' words in the singular, and only the chips the helper gives
--- (SU.RenderCompanions).
+-- The companions' page ("Strongly recommended companions", the legal minimum's words in its title), which comes by
+-- itself once, after the first finished pump (Events.lua Setup.Offer; David, 2026-12-21): each companion's card (its
+-- picture, its name, its state: in white where to get it while it was never set up, the green check once done and gold
+-- edged, the red cross only for one that was set up and stopped, with the remedy under it; the details in its
+-- tooltip), what they give as four chips (the long words in their tooltip), and the bar's way on in red (Keep playing
+-- where the page came alone, else Next) with Check again, the reload that ticks off what is set up, grey at the left:
+-- a player who has neither has nothing to check yet. The cards and the chips are no buttons: nothing on them answers a
+-- click (2026-10-15). While the setup asks for no phone (Setup.AsksPhone: the helper's feed says the phone apps are not
+-- in the stores) the page is the helper's alone: its card centred, the title and the chips' words in the singular, and
+-- only the chips the helper gives (SU.RenderCompanions).
 function SU.Companions(s)
 	local v = Kit.Page(s, L["ui.setup.welcome"])
 	local w = Kit.Grid(2, TL.TEXT)
@@ -4174,8 +4178,7 @@ function SU.Companions(s)
 		c.mark = c:CreateTexture(nil, "ARTWORK")
 		c.mark:SetSize(18, 18)
 		c.mark:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -9)
-		c.state = Kit.Text(c, "large", "LEFT", nil, w - 24 - 26)
-		c.state:SetPoint("TOPLEFT", c.mark, "TOPRIGHT", 8, -1)
+		c.state = Kit.Text(c, "large", "LEFT", nil, w - 24)
 		c.how = Kit.Text(c, "bodyWhite", "LEFT", Style.saga.note, w - 24)
 		v.cards[i] = c
 	end
@@ -4220,13 +4223,11 @@ function SU.Centred(v, row, i)
 	return (v.contentW - (#row * w + (#row - 1) * 10)) / 2 + (i - 1) * (w + 10)
 end
 
--- How each companion's step stands (Setup.Steps, ns.HelperState, ns.PhoneQuiet): its mark, its state's word in green
--- or red, and the remedy under it where the state has one (the helper stopped, blind, turned off or out of date; the
--- phone quiet since a date); both done: no Play without, no Check again, and Next on. Play without names what the
--- player goes without: the saved progress on a client that showed it does not read its save back while no helper
--- runs, the helper on a page that asks for it alone, the phone while the helper runs, else both. The cards and the
--- chips shown are centred in the content's width (all of it with every one). Returns whether the way on is Next and
--- the content's bottom.
+-- How each companion's step stands (Setup.Steps, ns.HelperState, ns.PhoneQuiet): never set up, done or stopped, its
+-- word in white, green or red, the two last with their mark, and the remedy under it where the state has one (the
+-- helper not running, blind, turned off or out of date; the phone quiet since a date). Check again shows while a step
+-- is open. The cards and the chips shown are centred in the content's width (all of it with every one). Returns the
+-- content's bottom.
 function SU.RenderCompanions(s, v)
 	local one = not Setup.AsksPhone()
 	v.title:SetText(L[one and "ui.setup.welcome.one" or "ui.setup.welcome"])
@@ -4236,22 +4237,27 @@ function SU.RenderCompanions(s, v)
 	local state, quiet = ns.HelperState(), ns.PhoneQuiet()
 	local done = { Setup.Steps() }
 	local words = {
-		{ state = L["ui.setup.step1.state." .. (state or "none")],
+		{ state = L["ui.setup.step1.state." .. (state or "none")], never = state == nil,
 			how = state and state ~= "on" and L["ui.setup.step1." .. state] or nil },
 		{ state = quiet and L["ui.setup.step2.state.quiet"] or L[done[2] and "ui.setup.step2.state.done"
-				or "ui.setup.step2.state.none"],
+				or "ui.setup.step2.state.none"], never = not (done[2] or quiet),
 			how = quiet and L["ui.setup.step2.quiet"]:format(ns.Sheet.ShortDate(quiet)) or nil },
 	}
 	local cards = one and { v.cards[1] } or v.cards
 	local y, cardH = Kit.Top(v), 0
 	for i, c in ipairs(cards) do
+		local how, never = words[i].how, words[i].never
 		Style.SetMark(c.mark, done[i])
+		c.mark:SetShown(not never)
+		-- beside its mark, or in the mark's place without one
+		local beside = never and 0 or 26
+		c.state:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", beside, -10)
+		c.state:SetWidth(c:GetWidth() - 24 - beside)
 		c.state:SetText(words[i].state)
-		c.state:SetTextColor((done[i] and GREEN_FONT_COLOR or RED_FONT_COLOR):GetRGB())
-		local how = words[i].how
+		c.state:SetTextColor((never and HIGHLIGHT_FONT_COLOR or done[i] and GREEN_FONT_COLOR or RED_FONT_COLOR):GetRGB())
 		c.how:SetText(how or "")
 		c.how:SetShown(how ~= nil)
-		-- the state wraps on a narrow card ("Pair it in QuestPump on this computer"): the remedy goes under its last line
+		-- the state wraps on a narrow card at a large Text Size: the remedy goes under its last line
 		c.how:SetPoint("TOPLEFT", c.mark, "BOTTOMLEFT", 0, -7 - math.max(0, c.state:GetStringHeight() - 18))
 		Kit.Choose(c, done[i])
 		c.name:SetTextColor((done[i] and NORMAL_FONT_COLOR or HIGHLIGHT_FONT_COLOR):GetRGB())
@@ -4282,15 +4288,8 @@ function SU.RenderCompanions(s, v)
 		tile:SetHeight(chipH)
 		Kit.At(tile, v, y, SU.Centred(v, chips, i))
 	end
-	local open = not (done[1] and done[2])
-	-- with the helper running its copy keeps the progress and a strap on it adds the check marks (neither needs the
-	-- screen): playing without the phone gives up neither
-	local helper = Setup.HelperRuns()
-	s.foot:Label(s.without, L[unread and not helper and "ui.setup.without.forever"
-		or one and "ui.setup.without.one" or helper and "ui.setup.without.helper" or "ui.setup.without"])
-	s.without:SetShown(open)
-	s.check:SetShown(open)
-	return not open, y + chipH
+	s.check:SetShown(not (done[1] and done[2]))
+	return y + chipH
 end
 
 -- Where do you play: the room's three tiles (Floor moves, Room to move, Quiet mode), each its key pose and its name
@@ -4356,7 +4355,7 @@ function SU.RenderPlace(_, v)
 	y = y + 26
 	local listH = ns.Settings.RenderSwitchRows(v.list)
 	Kit.At(v.list, v, y)
-	return true, y + listH
+	return y + listH
 end
 
 -- What you have at hand: the pieces with the pool they leave (ns.Settings.BuildGear, the Equipment page's too).
@@ -4369,7 +4368,7 @@ end
 
 function SU.RenderGear(_, v)
 	local y = Kit.Top(v)
-	return true, ns.Settings.RenderGear(v, y + SU.LayPool(v, y) + 10)
+	return ns.Settings.RenderGear(v, y + SU.LayPool(v, y) + 10)
 end
 
 -- How many moves per quest: the three paces as tiles (one, two or three key poses; the name with its count of moves),
@@ -4511,34 +4510,41 @@ function SU.RenderHard(_, v)
 		v.safety:SetPoint("TOP", v, "TOP", 0, -(y + 16))
 		y = y + 16 + v.safety:GetStringHeight()
 	end
-	return true, y
+	return y
 end
 
 SU.BUILD = { companions = SU.Companions, place = SU.Place, gear = SU.Gear, hard = SU.Hard }
 SU.RENDER = { companions = SU.RenderCompanions, place = SU.RenderPlace, gear = SU.RenderGear, hard = SU.RenderHard }
 
 function Panel.BuildSetup()
-	-- Escape is the close button (Setup.Dismiss; David, 2026-10-03), every other key goes on to the game: the window's
-	-- own Escape-only key frame, out of UISpecialFrames, whose CloseSpecialWindows would only hide it
+	-- Escape is the close button (Setup.Close; David, 2026-10-03), every other key goes on to the game: the window's own
+	-- Escape-only key frame, out of UISpecialFrames, whose CloseSpecialWindows would only hide it
 	local s = Kit.Window("QuestPumpSetup", TL, L["ui.setup.title"], { escape = "own",
-		onClose = function() Setup.Dismiss() end })
+		onClose = function() Setup.Close() end })
 	s.views = {}
 	for name, build in pairs(SU.BUILD) do
 		-- each page's title over the rule alone: no line under it (2026-10-22)
 		s.views[name] = build(s)
 		s.views[name].intro:Hide()
 	end
-	-- the bar: its rule, the step's dots in the middle; the companions' page's Play without and its Check again (the
-	-- reload that reads the mirror); Your setup's Back and Next (Start, or Done once the game has started)
+	-- the bar: its rule, the step's dots in the middle; at the left Back and the companions' page's Check again (the
+	-- reload that reads the mirror, after which the page is back: Setup.CheckAgain); the one way on in red
 	s.foot = Kit.Footer(s)
-	-- "Play without": small, secondary, never the default, named by what the player goes without (RenderCompanions);
-	-- one click chooses it (David, 2026-10-03: "generally to press 'play without them' is enough")
-	s.without = s.foot:Secondary(L["ui.setup.without"], function() Setup.PlayWithout() end, 150)
 	s.back = s.foot:Secondary(L["ui.setup.back"], function() Setup.Go(-1) end)
-	s.check = s.foot:Primary(L["ui.setup.check"], function() C_UI.Reload() end)
+	s.check = s.foot:Secondary(L["ui.setup.check"], function() Setup.CheckAgain() end)
 	Kit.Hover(s.check, Kit.Tip(L["ui.setup.check"], L["ui.setup.check.tip"]))
-	s.next = s.foot:Primary(L["ui.setup.next"], function() Setup.Go(1) end, "tab")
+	s.next = s.foot:Primary(L["ui.setup.next"], function() Setup.Go(1, s.onward == "ui.setup.firstMove") end, "tab")
 	F.setup = s
+end
+
+-- The way on in its words: Next while a page follows; on the last page Keep playing where the companions' page came by
+-- itself, Done once the game has started, and before that what the button does (Setup.Close): a new player's first move
+-- where it opens now (Lc.FirstMoveOpens), else the start alone.
+local function onwardKey(page, last)
+	if not last then return "ui.setup.next" end
+	if page == "companions" then return "ui.setup.play" end
+	if Lc.TrialBegun() then return "ui.setup.done" end
+	return Lc.FirstMoveOpens() and "ui.setup.firstMove" or "ui.setup.start"
 end
 
 function Panel.RenderSetup()
@@ -4548,7 +4554,7 @@ function Panel.RenderSetup()
 	local page, at, of = Setup.Page()
 	local show = page ~= nil and not Lc.combat and not InCombatLockdown() and not Lc.holds.cinematic
 		and not Lc.holds.movie and not InCinematic() and not Lc.Visible()
-	-- built the first time it shows (most players see it only on their first days), never at every login
+	-- built the first time it shows (most players see it only on their first day), never at every login
 	if show and not F.setup then Panel.BuildSetup() end
 	local s = F.setup
 	if not s then return end
@@ -4559,25 +4565,18 @@ function Panel.RenderSetup()
 			s.keys:SetPropagateKeyboardInput(true)
 			Style.Play("open")
 		end
-		-- the companions' cadence counts the showings of their page (Setup.Shown)
+		-- the companions' page had its one showing by itself (Setup.Shown)
 		if page == "companions" and (opening or s.page ~= page) then Setup.Shown() end
 		s.page = page
 		for name, v in pairs(s.views) do v:SetShown(name == page) end
-		-- the companions' page sets its own way out (RenderCompanions); Your setup's pages have none of it
-		local companions = page == "companions"
-		if not companions then
-			s.without:Hide()
-			s.check:Hide()
-		end
-		local onward, bottom = SU.RENDER[page](s, s.views[page])
-		-- every page counts, the companions' too (Setup.Step; the D boards' dots); a window of one page has no step;
-		-- Back on every page after the first, after Play without too (Setup.Go opens the companions' again)
-		local step, steps = Setup.Step()
-		s.back:SetShown(not companions and step > 1)
-		s.next:SetShown(onward)
-		s.next:SetText(L[at < of and "ui.setup.next" or Lc.TrialBegun() and "ui.setup.done" or "ui.setup.start"])
+		s.check:Hide() -- the companions' page's alone (RenderCompanions)
+		local bottom = SU.RENDER[page](s, s.views[page])
+		s.back:SetShown(at > 1)
+		s.onward = onwardKey(page, at == of) -- the click does what the words said
+		s.next:SetText(L[s.onward])
+		s.next:SetWidth(primaryWidth(s.next, TL))
 		s.next.sound = at < of and "tab" or "start"
-		s.foot:Step(step, steps)
+		s.foot:Step(at, of) -- the dots; a window of one page has none
 		-- the window as tall as its page and its bar, at least the tier's height, and scaled down to stay inside the
 		-- screen where a large Text Size outgrows it
 		Kit.Fit(s, bottom, s.foot)
@@ -4715,8 +4714,9 @@ ns.On("Voice", function()
 		end
 	end
 end)
--- the setup window redraws on its own changes, a pump's and Your setup's answers (Settings)
-for _, message in ipairs({ "Hold", "Setup", "State", "Settings" }) do ns.On(message, Panel.RenderSetup) end
+-- the setup window redraws on its own changes, a pump's and Your setup's answers (Settings), and where turn-ins begin
+-- or end being owed (Owed: an instance or a mixed party, where its last button opens no first move)
+for _, message in ipairs({ "Hold", "Setup", "State", "Settings", "Owed" }) do ns.On(message, Panel.RenderSetup) end
 -- the check-in on its own changes, a pump's, and the Body page's (a pain flag set or cleared there while it asks)
 for _, message in ipairs({ "CheckinDue", "Trial", "State", "Setup", "Settings" }) do
 	ns.On(message, Panel.RenderCheckin)

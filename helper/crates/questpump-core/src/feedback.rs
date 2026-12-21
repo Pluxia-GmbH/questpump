@@ -29,8 +29,14 @@ pub const KEEP_DAYS: i64 = 30;
 pub const KEEP_MAX: usize = 20;
 /// The outbox of the game's and the helper window's messages (`<data dir>/feedback/`): 400, 401 and 413 drop a message,
 /// since the route never takes it.
-pub static OUTBOX: Rules =
-	Rules { route: ROUTE, folder: "feedback", keep_days: KEEP_DAYS, keep_max: KEEP_MAX, refused: &[400, 401, 413] };
+pub static OUTBOX: Rules = Rules {
+	route: ROUTE,
+	folder: "feedback",
+	keep_days: KEEP_DAYS,
+	keep_max: KEEP_MAX,
+	refused: &[400, 401, 413],
+	halves: None,
+};
 const VERSION_MAX: usize = 32;
 const MOVE_MAX: usize = 48;
 const DIAGNOSTIC_MAX: usize = 64;

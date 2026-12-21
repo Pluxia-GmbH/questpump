@@ -446,7 +446,7 @@ function Settings_.UseProfile(name)
 	ns.profile = to
 	if ns.HUD and ns.HUD.frame then ns.HUD.Place(ns.HUD.frame) end
 	changed(from and { from } or nil) -- the profile left gave up its pact and duel
-	-- the setup window follows the profile, and a paired player's start comes with one whose Your setup is answered
+	-- the setup window follows the profile, and the start comes with one whose Your setup is answered
 	ns.Setup.Evaluate()
 end
 

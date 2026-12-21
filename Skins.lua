@@ -70,7 +70,7 @@ end
 -- One widget by its type and template: a tab of a TabSystemTemplate (the Talents tab's trees, Tree.lua: its
 -- TabSystemButtonMixin's GetTabID; it carries Left, Middle and Right too, so it is asked first, or it would be skinned
 -- as a push button), a panel button (UIPanelButtonTemplate's Left, Middle and Right) or a grey stretch button
--- (UIMenuButtonStretchTemplate's nine pieces, TopLeft to BottomRight: the setup window's Back and Play without them;
+-- (UIMenuButtonStretchTemplate's nine pieces, TopLeft to BottomRight: the setup window's Back and Check again;
 -- Gethe forever SharedUIPanelTemplates.xml, 70374), both of which ElvUI's HandleButton strips (S.Blizzard.Regions,
 -- ElvUI e7e5294), the red X, an edit box (a spinner's arrows with it), a scroll frame's bar (the old Slider of
 -- UIPanelScrollFrameTemplate or the new MinimalScrollBar of ScrollFrameTemplate). Anything else stays as it is: the
@@ -184,7 +184,7 @@ end
 -- ConsolePort's cursor finds every window in UIPanelWindows and UISpecialFrames (ConsolePort_Cursor Database.lua,
 -- env.FrameManagers, read 2026-10-05): the sheet, the card window, QuestPump's menu, the focus, import, QR and
 -- session-card windows join it by themselves. The pump panel is in neither (Escape must never close a pump), nor are
--- the kit's windows with an Escape of their own (Kit.cursor: the setup screen, closed only by its answers), the
+-- the kit's windows with an Escape of their own (Kit.cursor: the setup window, whose Escape starts the game), the
 -- check-in card and QuestPump's dialogs (kept out of the game's sweeps: Popups.lua), so they join by name through
 -- ConsolePort:AddInterfaceCursorFrame(frame), which waits for the load-on-demand cursor module itself
 -- (EventUtil.ContinueOnAddOnLoaded; ConsolePort API.lua, 3.3.8). An unnamed frame cannot join (its Stack keys frames

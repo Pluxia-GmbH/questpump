@@ -523,6 +523,9 @@ pub trait Platform: 'static {
 		let _ = kind;
 	}
 
+	/// The first five minutes ended because the player's progress was found: the anonymous counts.
+	fn progress_found(&mut self) {}
+
 	/// Any verified Pro grant stands now, a phone's or the account's (`account`).
 	fn pro_grants(&self, account: Option<&str>) -> bool {
 		let _ = account;

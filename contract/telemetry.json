@@ -703,6 +703,7 @@
     "doubles": {}
    },
    "first_pump": {
+    "about": "The install's first finished pump, once a source. On the desktop app the first of the computer's own and the game's, whichever came first (its surface says which); on the others the source's own. Its delay counts from the source's first run (the app's, or the game's first sight); before is a pump from before that: on the desktop app a player who had pumped in the game before the install (the add-on came first), so that install is no first session and tools/telemetry/counts.mjs takes it out of the installs it reads first pumps against. The desktop app's two sources alone send it, its own one only for an install that began with 2026-12-21's build or a later one.",
     "q": "activation",
     "fitness": true,
     "cadence": "once",
@@ -720,12 +721,34 @@
       "game"
      ],
      "delay": [
+      "before",
       "<5m",
       "5-30m",
       "30-120m",
       "2-24h",
       "1-7d",
       ">7d"
+     ]
+    },
+    "doubles": {}
+   },
+   "welcome_step": {
+    "about": "The desktop app's first five minutes (questpump-desk's welcome::Step), each step at most once an install as it first came on screen, over a restart too; only a new install's, only from the welcome on, and none of an install any more once a step came while the switch read off. welcome to done are the steps (pump the first pump asked for, hero the muscles it trained lit, so a pump that trained none has no hero); found is the flow ended after its welcome showed because progress came in from the game or a phone: a player who pumps elsewhere, who stopped at no step.",
+    "q": "activation",
+    "fitness": true,
+    "cadence": "once",
+    "sources": [
+     "desktop"
+    ],
+    "blobs": {
+     "step": [
+      "welcome",
+      "experience",
+      "place",
+      "pump",
+      "hero",
+      "done",
+      "found"
      ]
     },
     "doubles": {}

@@ -63,7 +63,8 @@ use crate::pump::Start;
 use crate::seams::{Came, Found};
 use crate::{Desk, Platform};
 
-/// Where the first five minutes stand.
+/// Where the first five minutes stand. The page says each step it shows to the anonymous counts by its name here, which
+/// contract/telemetry.json's `welcome_step` lists.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Step {
@@ -290,7 +291,10 @@ impl<P: Platform> Desk<P> {
 	fn onboarded(&mut self, found: Option<Came>) {
 		let at = self.settings.desk.welcome;
 		match found {
-			Some(came) => log::info!("welcome: found progress ({came:?}) at {at:?}, done"),
+			Some(came) => {
+				log::info!("welcome: found progress ({came:?}) at {at:?}, done");
+				self.p.progress_found();
+			}
 			None => log::info!("welcome: done at {at:?}"),
 		}
 		self.settings.desk.onboarded = true;

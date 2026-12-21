@@ -29,13 +29,15 @@ const BODY_MAX: usize = 16_384;
 pub const KEEP_DAYS: i64 = 7;
 /// The most batches the outbox keeps: two sources a game day for a week, each split at most once, with room.
 const KEEP_MAX: usize = 64;
-/// The counts' outbox (`<data dir>/counts-outbox/`): 400, 401 and 413 drop a batch, since the route never takes it.
+/// The counts' outbox (`<data dir>/counts-outbox/`): 400, 401 and 413 drop a batch, since the route never takes it; the
+/// points of one refused with a 400 go again in halves (`halves`), so a point the route does not know yet is lost alone.
 pub static OUTBOX: Rules = Rules {
 	route: ROUTE,
 	folder: "counts-outbox",
 	keep_days: KEEP_DAYS,
 	keep_max: KEEP_MAX,
 	refused: &[400, 401, 413],
+	halves: Some(halves),
 };
 /// The longest blob value the route takes.
 const BLOB_MAX: usize = 40;
@@ -206,6 +208,16 @@ pub fn bodies(source: Source, version: &str, day: &str, points: &[Point]) -> Vec
 		.collect()
 }
 
+/// A batch as two of the same day with half its points each (`OUTBOX`); none for a lone point.
+fn halves(body: &[u8]) -> Option<[Vec<u8>; 2]> {
+	let mut first: serde_json::Value = serde_json::from_slice(body).ok()?;
+	let points = first.get_mut("points")?.as_array_mut().filter(|p| p.len() > 1)?;
+	let rest = points.split_off(points.len() / 2);
+	let mut second = first.clone();
+	second["points"] = rest.into();
+	Some([serde_json::to_vec(&first).ok()?, serde_json::to_vec(&second).ok()?])
+}
+
 // The buckets ---------------------------------------------------------------------------------------------------------
 
 /// A local date (days since 1970-01-01) as a `time::Date`.
@@ -249,11 +261,13 @@ pub fn age(days: i64) -> &'static str {
 	}
 }
 
-/// `first_pump`'s `delay`: the seconds from the first run to the first pump.
+/// `first_pump`'s `delay`: the seconds from the source's first run to the first pump; before it, a player who came with
+/// a pump done.
 #[must_use]
 pub fn delay(seconds: i64) -> &'static str {
 	match seconds {
-		..300 => "<5m",
+		..0 => "before",
+		0..300 => "<5m",
 		300..1_800 => "5-30m",
 		1_800..7_200 => "30-120m",
 		7_200..86_400 => "2-24h",
@@ -490,6 +504,27 @@ impl TreeDay {
 /// One game day's facts.
 pub type Day = Both<Facts>;
 
+/// The steps of an install's first five minutes counted so far (`welcome_step`; contract/telemetry-api.yaml): each once,
+/// from the welcome on. A step that came while the switch read off ends it, and so does the switch turned off once a
+/// step was counted: an install's steps go whole up to where they stop, or no more of them go.
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
+#[serde(default)]
+pub struct Welcome {
+	pub steps: BTreeSet<String>,
+	pub ended: bool,
+}
+
+impl Welcome {
+	/// The first step, before which none counts (progress found before the welcome showed: no first session).
+	const FIRST: &str = "welcome";
+
+	/// `step` came, Usage statistics reading `on`: true when it counts.
+	pub fn step(&mut self, step: &str, on: bool) -> bool {
+		self.ended |= !on;
+		!self.ended && (step == Self::FIRST || !self.steps.is_empty()) && self.steps.insert(step.to_owned())
+	}
+}
+
 /// How far the counts have looked at the stores' rows (`Counts::seen`): the game's store and the app's rows.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[serde(default)]
@@ -502,7 +537,8 @@ pub struct Seen {
 /// sight (unix seconds: a cohort's week and an age, never sent as a time), whether each source's install waits to be
 /// counted (one that came while the switch read off counts on the first day it reads on), the last game day a batch
 /// went for, each source's last active day, the ISO week its weekly points last went, the sources whose first pump was
-/// counted, how far the stores' rows were looked at, and the facts of each game day not sent yet. The facts a later
+/// counted, the steps of the first five minutes counted (none for an install an earlier build counted), how far the
+/// stores' rows were looked at, and the facts of each game day not sent yet. The facts a later
 /// point reads (the first run, the game's first sight, the installs due, the last active days) are kept whatever Usage
 /// statistics says, and only the points wait for it (contract/telemetry-api.yaml); the days' facts are kept only while
 /// it reads on: turning it off empties them (and the outbox), and a day counted while it was off never goes.
@@ -516,6 +552,7 @@ pub struct Counts {
 	pub last_active: Both<Option<i64>>,
 	pub week_sent: Both<Option<String>>,
 	pub first_pump: Both<bool>,
+	pub welcome: Option<Welcome>,
 	pub seen: Seen,
 	pub days: BTreeMap<i64, Day>,
 }
@@ -564,9 +601,17 @@ impl Counts {
 		done.into_iter().filter_map(|d| self.days.remove(&d).map(|facts| (d, facts))).collect()
 	}
 
-	/// Usage statistics turned off: every day's facts go, so a day counted while it was off never goes.
-	pub fn clear(&mut self) {
-		self.days.clear();
+	/// Usage statistics turned off: every day's facts go, so a day counted while it was off never goes, and so do the
+	/// steps of a first five minutes begun, whose later ones would leave a gap (`Welcome`). True when anything changed.
+	pub fn clear(&mut self) -> bool {
+		let held = !std::mem::take(&mut self.days).is_empty();
+		match &mut self.welcome {
+			Some(w) if !w.ended && !w.steps.is_empty() => {
+				w.ended = true;
+				true
+			}
+			_ => held,
+		}
 	}
 }
 

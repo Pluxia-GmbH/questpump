@@ -633,6 +633,7 @@ impl Helper {
 					Out::ReminderOfferDue => self.reminder_offer_due(),
 					Out::TreeCard(refused) => self.counts_tree_card(refused.as_deref()),
 					Out::TreeStart(kind) => self.counts_tree_start(&kind),
+					Out::ProgressFound => self.counts_welcome("found"),
 					Out::Then(then) => then(self),
 				}
 			}
@@ -1140,8 +1141,8 @@ impl Helper {
 	}
 
 	/// A phone's Unpair (`POST /v1/unpair`, since 2026-10-09): every pairing ends on the computer, its watch's too (the
-	/// watch forgets the helper with its phone), so the game's setup screen asks again at its next load and the Phones
-	/// page shows the code; that phone's Pro grant goes. The pairing code stays (`renew_pairing` makes a new one).
+	/// watch forgets the helper with its phone), so the game's companions' page shows the phone unpaired from its next
+	/// load and the Phones page shows the code; that phone's Pro grant goes. The pairing code stays (`renew_pairing` makes a new one).
 	fn phone_unpaired(&mut self, device: Device, client: &str) {
 		log::info!("lan: the {} phone unpaired", device.name());
 		self.unpaired.insert(client.to_owned());
@@ -1202,9 +1203,9 @@ impl Helper {
 	}
 
 	/// The pairing's step on the Phones page, This computer and the welcome's Game row (the `menu.phones` topic's
-	/// `next`): while a phone is paired, or while the running game's load ran without QuestPump here (its setup screen
-	/// and, on a client that does not read its save back, its saved progress wait for one), and none when nothing is left; published only when
-	/// it changes.
+	/// `next`): while a phone is paired, or while the running game's load ran without QuestPump here (its companions'
+	/// page while it is open and, on a client that does not read its save back, its saved progress wait for one), and
+	/// none when nothing is left; published only when it changes.
 	fn show_next(&mut self, step: Step) {
 		let paired = self.desk.settings.pairing.phone.is_some();
 		let unseen = self.setup_word().is_some_and(|word| !word.helper_seen);
@@ -1555,9 +1556,9 @@ impl Helper {
 		self.advert.show(record);
 	}
 
-	/// The window's "New pairing code": a new key, every pairing ended (the game's setup screen asks again at the next
-	/// `/reload`) and every Pro grant with them, the LAN API's keys replaced on the listener it has (every open
-	/// connection refuses the old bearer from its next request on), and the new code in the window.
+	/// The window's "New pairing code": a new key, every pairing ended (the game's companions' page shows the phone
+	/// unpaired from the next `/reload`) and every Pro grant with them, the LAN API's keys replaced on the listener it
+	/// has (every open connection refuses the old bearer from its next request on), and the new code in the window.
 	fn renew_pairing(&mut self) {
 		if self.secrets_unread() {
 			log::info!("lan: no new pairing code while the secrets did not read at this start");

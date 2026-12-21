@@ -18,8 +18,9 @@ use crate::mirror;
 const SEEN_FOR_S: i64 = 86_400;
 
 /// One route's outbox: where it posts, the folder in the data folder that keeps its entries, its bounds (an entry kept
-/// at most `keep_days` days from its body's `at`, at most `keep_max` entries, the oldest dropped first) and the answers
-/// that drop an entry because the route never takes it.
+/// at most `keep_days` days from its body's `at`, at most `keep_max` entries, the oldest dropped first), the answers
+/// that drop an entry because the route never takes it, and how a body splits into halves where one part the route does
+/// not know has it refuse the whole (a counts batch: `telemetry::OUTBOX`; `split`).
 #[derive(Debug)]
 pub struct Rules {
 	pub route: &'static str,
@@ -27,6 +28,18 @@ pub struct Rules {
 	pub keep_days: i64,
 	pub keep_max: usize,
 	pub refused: &'static [u16],
+	pub halves: Option<Halves>,
+}
+
+/// A body as two that hold half its parts each; none for one with a single part.
+pub type Halves = fn(&[u8]) -> Option<[Vec<u8>; 2]>;
+
+/// An entry on its way out: its id, its file in the outbox's folder (none without an outbox) and its bytes.
+#[derive(Debug)]
+pub struct Entry {
+	pub id: String,
+	pub file: Option<PathBuf>,
+	pub body: Vec<u8>,
 }
 
 impl Rules {
@@ -39,6 +52,25 @@ impl Rules {
 			429 => Answer::Busy,
 			_ => Answer::Later,
 		}
+	}
+
+	/// An entry the route answered `status`, as the two halves that go in its place, each written to the outbox beside
+	/// it: a route that refuses a body whole (400) for one part it does not know (a point of a newer build than the
+	/// route's) so refuses that part alone in the end, and takes the rest. None for another answer or a route whose
+	/// bodies do not split, for an entry with a single part, for one no longer in the outbox (its switch turned off
+	/// meanwhile), and when a half could not be written.
+	#[must_use]
+	pub fn split(&self, entry: &Entry, status: u16) -> Option<[Entry; 2]> {
+		let halves = self.halves.filter(|_| status == 400)?;
+		let dir = entry.file.as_ref().filter(|file| file.exists())?.parent()?;
+		let half = |part: &str, body: Vec<u8>| {
+			let id = format!("{}{part}", entry.id);
+			let name = format!("{id}.json");
+			mirror::write_atomic(dir, &name, &body).ok()?;
+			Some(Entry { id, file: Some(dir.join(name)), body })
+		};
+		let [first, second] = halves(&entry.body)?;
+		Some([half("a", first)?, half("b", second)?])
 	}
 }
 

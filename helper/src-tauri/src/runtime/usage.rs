@@ -11,8 +11,9 @@
 //! the player moved a switch there, which keeps both as set), over Reject all, which answers both off; closed any other
 //! way, nothing is answered and it comes again at the next start. The `usage` topic carries the switch as it reads and
 //! whether this start read an opt-in region. Intents: `{"type":"usage.switch","on":bool}` (the Menu's switch),
-//! `{"type":"usage.seen","feature"?:<feature_day's feature>}` (the page in use, and the root or the Menu it shows: the
-//! counts' `active` and `feature_day`), `{"type":"privacy.done","usage":bool,"crash":bool}` (Done and Save choices as
+//! `{"type":"usage.seen","feature"?:<feature_day's feature>,"welcome"?:<welcome_step's step>}` (the page in use, and the
+//! root or the Menu it shows or the step of the first five minutes: the counts' `active`, `feature_day` and
+//! `welcome_step`), `{"type":"privacy.done","usage":bool,"crash":bool}` (Done and Save choices as
 //! set, Accept all with both true, Reject all with both false).
 
 use std::sync::atomic::Ordering;
@@ -62,10 +63,11 @@ impl Helper {
 		};
 		match intent.kind() {
 			"usage.switch" => self.usage_answer(flag("on")?),
-			"usage.seen" => match intent.arg("feature") {
-				None | Some(Value::Null) => self.counts_active(Source::Desktop),
-				Some(Value::String(feature)) => self.counts_feature(feature),
-				Some(_) => return Err("usage.seen's feature is a name".to_owned()),
+			"usage.seen" => match (intent.arg("feature"), intent.arg("welcome")) {
+				(None, None) => self.counts_active(Source::Desktop),
+				(Some(Value::String(feature)), None) => self.counts_feature(feature),
+				(None, Some(Value::String(step))) => self.counts_welcome(step),
+				_ => return Err("usage.seen takes a feature's name or a welcome's step".to_owned()),
 			},
 			"privacy.done" => {
 				let (usage, crash) = (flag("usage")?, flag("crash")?);

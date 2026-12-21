@@ -34,10 +34,8 @@ L["chat.combat"] = "Not in combat."
 L["chat.locked"] = "No pumps today: you felt unwell. Banked moves wait for the next game day."
 L["chat.notnow"] = "Not now: finish what you are doing, then try again."
 L["chat.busy"] = "Finish the current pump first."
-L["ui.setup.first"] = "First the setup: set up QuestPump on this computer and the phone app, or play without them."
--- the same while the setup asks for no phone (Setup.AsksPhone: the helper's feed says the phone apps are not in the
--- stores)
-L["ui.setup.first.one"] = "First the setup: set up QuestPump on this computer, or play without it."
+-- a pump asked for before the start (Lc.Demand)
+L["ui.setup.first"] = "First your setup: answer the few questions in the setup window, or close it to start."
 L["chat.toolarge"] = "Your saved data is too large: the game may not save it at the next logout."
 -- a failed migration of the save (DB.lua): the save from before the update is the backup
 L["chat.migrationfailed"] = "QuestPump could not update your saved progress and started fresh. The old save is kept: "
@@ -224,15 +222,11 @@ L["cmd.status.phone.quiet"] = "Phone app: paired with your %s, which last connec
 L["cmd.status.phone.none"] = "Phone app: not paired yet."
 L["cmd.status.phone.ios"] = "iPhone"
 L["cmd.status.phone.android"] = "Android phone"
-L["cmd.status.setup"] = "Setup: waiting for your choice: set up QuestPump on this computer and the phone app, or "
-	.. "play without them. No pump runs until then."
-L["cmd.status.setup.yours"] = "Setup: waiting for Your setup: answer the few questions in the setup window, or close "
-	.. "it to start. No pump runs until then."
+L["cmd.status.setup"] = "Setup: waiting for Your setup: answer the few questions in the setup window, or close it to "
+	.. "start. No pump runs until then."
 L["cmd.status.setup.how"] = "Both are strongly recommended: /qp setup shows how to set them up."
--- the two lines above while the setup asks for no phone (Setup.AsksPhone: the helper's feed says the phone apps are
--- not in the stores)
-L["cmd.status.setup.one"] = "Setup: waiting for your choice: set up QuestPump on this computer, or play without it. No "
-	.. "pump runs until then."
+-- the same while the setup asks for no phone (Setup.AsksPhone: the helper's feed says the phone apps are not in the
+-- stores)
 L["cmd.status.setup.how.one"] = "It is strongly recommended: /qp setup shows how to set it up."
 L["cmd.status.locked"] = "Locked until %02d:00: you felt unwell today."
 L["cmd.status.state"] = "Pump: %s."
@@ -337,6 +331,8 @@ L["ui.panel.title.practice"] = "Practice move"
 L["ui.panel.title.standup"] = "Stand up"
 L["ui.panel.title.owed"] = "Banked moves"
 L["ui.panel.title.asked"] = "A pump you asked for"
+-- a new player's, from their setup's last button (Lc.FirstMove)
+L["ui.panel.title.first"] = "Your first move"
 -- a stretch check started from a step's card (slice 42; the apps' pump.source.check)
 L["ui.panel.title.check"] = "Stretch check"
 L["ui.panel.whisper"] = "%s · whisper from %s"
@@ -763,8 +759,7 @@ L["theme.ride"] = "Ride"
 L["ui.setup.title"] = "QuestPump"
 L["ui.setup.welcome"] = "Strongly recommended companions"
 -- while the setup asks for no phone (Setup.AsksPhone: the helper's feed says the phone apps are not in the stores),
--- the page is the helper's alone: its title, its card's tooltip, the chips' head and tooltip and the way out in the
--- singular
+-- the page is the helper's alone: its title, its card's tooltip, and the chips' head and tooltip in the singular
 L["ui.setup.welcome.one"] = "Strongly recommended companion"
 L["ui.setup.step1"] = "QuestPump on this computer"
 L["ui.setup.step1.tip"] = "Download it from the addon's page, where you got QuestPump. Open it, and choose Pair your "
@@ -826,16 +821,9 @@ L["ui.setup.gives.one.forever"] = "It keeps your progress saved when the game do
 	.. "game and get heart-rate check marks with a heart-rate strap."
 L["ui.setup.check"] = "Check again"
 L["ui.setup.check.tip"] = "Reloads the interface, as /reload does, and ticks off what is set up."
--- the way out of the companions' page, named by what the player goes without: both; on a client that showed it does
--- not read its save back (Setup.SaveUnread) while no helper runs, the saved progress (the legal minimum's consequence);
--- with the helper running, the phone; on the helper's page alone (Setup.AsksPhone), the helper
-L["ui.setup.without"] = "Play without them"
-L["ui.setup.without.forever"] = "Play without saving"
-L["ui.setup.without.helper"] = "Play without the phone"
-L["ui.setup.without.one"] = "Play without it"
--- On demand before the start while both companions are set up: only Your setup is left (Lc.Demand)
-L["ui.setup.first.yours"] = "First your setup: answer the few questions in the setup window, or close it to start."
--- Your setup, the setup window's pages after the companions' (Panel.lua; David, 2026-10-09): where you play (the room's
+-- the way on from the companions' page where it came by itself, after the first finished pump
+L["ui.setup.play"] = "Keep playing"
+-- Your setup, the setup window's pages before the start (Panel.lua; David, 2026-10-09): where you play (the room's
 -- three tiles, the Body page's tip in its tooltip; the pool they leave), what you have at hand, and how many moves per
 -- quest (each pace's name with its count of moves) with the voice's count
 L["ui.setup.place"] = "Where do you play?"
@@ -855,6 +843,9 @@ L["ui.setup.pace.balanced"] = "Balanced: 1 to 3 moves"
 L["ui.setup.pace.extreme"] = "Extreme: 2 to 4 moves"
 L["ui.setup.back"] = "Back"
 L["ui.setup.next"] = "Next"
+-- the last page's button before the start (Panel.lua onwardKey): a new player's opens their first move at once, which
+-- its words say, and where no pump can open now it starts the game alone
+L["ui.setup.firstMove"] = "Do your first move"
 L["ui.setup.start"] = "Start"
 L["ui.setup.done"] = "Done"
 

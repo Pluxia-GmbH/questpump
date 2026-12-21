@@ -1,20 +1,21 @@
 // The first five minutes on the computer (docs/ui.md, "The first five minutes"; the phones' first start): a new player,
 // no account and no sign-up. Rust decides from what QuestPump found on the computer (its stores, the game, the paired
-// phone; helper/crates/questpump-desk/src/menu_pages/welcome.rs): the `welcome` topic names a step only for a new player and
-// only once the stores are read, and a returning player's first open ends the flow with `toast`, where the progress
-// came from, which the kit's Toast says once over the window as it stands (never over a pump), with where QuestPump
-// waits, then `welcome.toasted`. While a step stands, the welcome covers the window as the phones' first start replaces
-// their root, one step at a time, each kept by Rust: the welcome (the figure, the wordmark, the card On this computer
-// with the game and the phone as QuestPump found them, in This computer's and the Phones page's words, a phone not
-// paired yet pairing through the Phones page's own code in a window over the welcome, and the gold Start), the
-// experience question, where the player pumps (the line that a gate holds the first pump back, and Continue, while one
-// does), the first Quick pump at once (DESK-PUMP's own cover, then its Result; `pump`, its own step, shows the place
-// again until a pump came and went), Hero lighting the muscles it trained, and done: where QuestPump waits (the games
-// it watches are the Games tab's, slice 56, never a step). A pump's cover goes over the welcome and
-// the welcome comes back after it; while QuestPump still runs from its download (macOS), This computer's move to
-// Applications comes first. The page also holds the Toast while a pump stands (the phones' holdsToasts), and asks where
-// the player pumps in a window before the first own pump on a computer that never asked it (the `pump` topic's
-// `place`).
+// phone; helper/crates/questpump-desk/src/menu_pages/welcome.rs): the `welcome` topic names a step only for a new
+// player and only once the stores are read, and a returning player's first open ends the flow with `toast`, where the
+// progress came from, which the kit's Toast says once over the window as it stands (never over a pump), with where
+// QuestPump waits, then `welcome.toasted`. Each step that came on screen is said to the anonymous counts (`usage.seen`
+// with `welcome`, contract/telemetry.json's `welcome_step`; the browser sends none). While a step stands, the welcome
+// covers the window as the phones' first start replaces their root, one step at a time, each kept by Rust: the welcome
+// (the figure, the wordmark, the card On this computer with the game and the phone as QuestPump found them, in This
+// computer's and the Phones page's words, a phone not paired yet pairing through the Phones page's own code in a window
+// over the welcome, and the gold Start), the experience question, where the player pumps (the line that a gate holds
+// the first pump back, and Continue, while one does), the first Quick pump at once (DESK-PUMP's own cover, then its
+// Result; `pump`, its own step, shows the place again until a pump came and went), Hero lighting the muscles it
+// trained, and done: where QuestPump waits (the games it watches are the Games tab's, slice 56, never a step). A pump's
+// cover goes over the welcome and the welcome comes back after it; while QuestPump still runs from its download
+// (macOS), This computer's move to Applications comes first. The page also holds the Toast while a pump stands (the
+// phones' holdsToasts), and asks where the player pumps in a window before the first own pump on a computer that never
+// asked it (the `pump` topic's `place`).
 
 import {call, get, intent, subscribe} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
@@ -486,6 +487,7 @@ register("desk.welcome", () => {
 	const el = h("qp-page", {light: "welcome", "data-welcome": ""});
 	const view = {el, stops: [], refresh: () => drawn?.refresh?.()};
 	let step = null;
+	let said = null;
 	let drawn = null;
 	shown = view;
 	// a back bar's back goes one step back here, and the router never sees it
@@ -512,6 +514,11 @@ register("desk.welcome", () => {
 		}
 		// what QuestPump found into the welcome and done, the Hero step's muscles into the step that asked for them
 		drawn.update?.(w);
+		// to the counts once a step stands; Hero's once its muscles light, since with none lit the flow skips it
+		if (step !== said && (step !== "hero" || w.trained)) {
+			said = step;
+			intent("usage.seen", {welcome: step}).catch(console.error);
+		}
 	}));
 	return view;
 });

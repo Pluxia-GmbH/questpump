@@ -35,7 +35,7 @@ pub const ALIVE: &str = "Alive.lua";
 /// The addon's TOC `## Interface` line when the helper was built: the mirror's TOC repeats the installed addon's own
 /// line (`interface`), and this one only when that TOC cannot be read. `tools/lint.lua` keeps it and `ICON` equal to
 /// `QuestPump.toc`'s.
-pub const INTERFACE: &str = "16001, 120105, 120107";
+pub const INTERFACE: &str = "16001, 16002, 120105, 120107";
 /// The addon's TOC `## IconTexture`, its own icon (`Media/Icon.tga`, tools/helper-icons.py): the AddOns list groups the
 /// mirror under QuestPump and draws a question mark for a row without an icon.
 pub const ICON: &str = r"Interface\AddOns\QuestPump\Media\Icon";

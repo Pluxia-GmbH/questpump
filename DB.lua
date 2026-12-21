@@ -65,8 +65,8 @@ ns.defaults = {
 	include = {},      -- the opt-in moves the player checked there (ids; the headstand, off until checked: slice 21)
 	favourites = {},   -- the moves the player marked (the sheet's move menu): the engine takes them first (slice 20)
 	experience = "none", -- none / some / training (ns.Enum.experienceKeys): the start rungs 2 / 3 / 4
-	-- Your setup (the setup window's pages after the companions': where the player trains, the equipment, the body,
-	-- how hard; Events.lua Setup.Pages) was finished or closed in this profile. Asked once per profile, before the
+	-- Your setup (the setup window's pages: where the player trains, the equipment, the body, how hard; Events.lua
+	-- Setup.Pages) was finished or closed in this profile. Asked once per profile, before the
 	-- start (David, 2026-10-09: "We need a proper onboarding also for the WoW addon").
 	setupAnswered = false,
 	-- The social core (slice 13, Settings > Social).

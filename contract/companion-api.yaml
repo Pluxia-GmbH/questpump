@@ -419,8 +419,8 @@ paths:
       summary: A phone unpairs (its Unpair), before it forgets the pairing key (since 2026-10-09)
       description: |
         Ends the pairing on the computer: the mirror's `pairing` block loses `phone`, `phone_since`, `watch` and
-        `linked_at` (the phone's watch forgets the helper with its phone), so the game's setup screen asks again at its
-        next load and the computer's Phones page shows the code; the Pro grant of this `client` goes. The pairing key
+        `linked_at` (the phone's watch forgets the helper with its phone), so the companions' page of the game's setup
+        window shows the phone unpaired from its next load and the computer's Phones page shows the code; the Pro grant of this `client` goes. The pairing key
         stays: another phone that holds it still links, and its next sync names a phone paired again. A phone sends it
         once, at most 3 s, and forgets the key whatever comes back (a helper out of reach keeps its side until the
         Phones page shows the code again, after 14 days without a link). A watch never calls it, and a `client` longer

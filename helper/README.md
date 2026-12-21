@@ -162,8 +162,7 @@ The other games follow the same posture: seen by their process or through their 
 feeds, read only, nothing injected, no memory read and no input or command sent; League of Legends by its game process
 alone, never a Riot API (`docs/companion.md`, "The other games").
 
-If Blizzard ever objects to the pixel reader, the helper stops, and the addon still plays the full game: choose "Play
-without them" on its setup screen. Every pump, the sheet, the records and XP stay. What stops with the helper: the
+If Blizzard ever objects to the pixel reader, the helper stops, and the addon still plays the full game. Every pump, the sheet, the records and XP stay. What stops with the helper: the
 mirror (on the Forever beta, the saved progress, with the `!QP1!` export and import as the manual path), the countdown
 on the wrist, the heart-rate check marks and catch-up pumps from the phone.
 
@@ -443,7 +442,7 @@ tag. Both tags may sit on the same commit.
      `x-api-token`; 202 is "update accepted") with the zip the GitHub step built, the tag as the version,
      `CHANGELOG.md` in the site's BBCode as the notes, and the game versions the site's own list
      (`https://api.wowinterface.com/addons/compatible.json`) gives for the TOC's interfaces: 1.60.1, 12.1.5 and
-     12.1.7 for `16001, 120105, 120107`. An interface that list lacks goes as the newest listed version of its game
+     12.1.7 for `16001, 16002, 120105, 120107`. An interface that list lacks goes as the newest listed version of its game
      below it, with a warning; a game with no listed version stops the step. What WoWInterface took is
      `addon-stores.json`'s `wowinterface`. The packager's own step can take the upload over once the pinned
      `release.sh` sends Forever's version there.

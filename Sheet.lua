@@ -672,8 +672,8 @@ local function bannerClick(button, share)
 		if share then ChatFrameUtil.OpenChat(share) end
 		Sheet.BannerHide()
 	elseif button == "LeftButton" then
+		Sheet.ShowLog() -- first: what follows the banner waits while the sheet shows
 		Sheet.BannerHide()
-		Sheet.ShowLog()
 	end
 end
 
@@ -1100,13 +1100,16 @@ function Sheet.Legend(e)
 end
 
 -- What follows a pump's banner (or, with no banner, its toasts), one after the other: each Legendary unlock's frame,
--- then a QP level's or a Paragon rank's fanfare, then the focus ask.
+-- then a QP level's or a Paragon rank's fanfare, then the focus ask or, after the first finished pump, the companions'
+-- page (Events.lua Setup.Offer).
 function Sheet.AfterBanner()
 	local legends = Sheet.bannerLegends
 	if legends and #legends > 0 then return Sheet.Legend(table.remove(legends, 1)) end
 	local fanfare = Sheet.bannerFanfare
 	Sheet.bannerFanfare = nil
-	if fanfare then Sheet.Fanfare(fanfare) else Sheet.AskFocus() end
+	if fanfare then return Sheet.Fanfare(fanfare) end
+	Sheet.AskFocus()
+	ns.Setup.Offer()
 end
 
 -- The QP level-up: an own centre frame (Blizzard's LevelUpDisplay does not exist on Forever) ----------------------
@@ -1252,15 +1255,18 @@ function Sheet.ShowFocus(asking)
 end
 
 -- Whether one of QuestPump's own windows that come by themselves is up: the pump's closing banner, a Legendary frame,
--- the fanfare, the focus window, the day-2 check-in, or one of its questions in a popup (the mixed party's, a pact's
--- or a duel's offer, whose Escape would answer them before a window opened over them closes). What comes after them
--- waits (the focus ask, the day card: Streamer.lua), so none opens over another.
+-- the fanfare, the focus window, the day-2 check-in, the setup window, or one of its questions in a popup (the mixed
+-- party's, a pact's or a duel's offer, whose Escape would answer them before a window opened over them closes). What
+-- comes after them waits (the focus ask, the companions' page: Setup.Offer, the day card: Streamer.lua), so none opens
+-- over another.
 local OWN_POPUPS = { "QUESTPUMP_PARTY", "QUESTPUMP_PACT", "QUESTPUMP_DUEL" }
 
 function Sheet.ScreenTaken()
-	local checkin = ns.Panel and ns.Panel.frames.checkin
-	for _, f in ipairs({ F.banner, F.fanfare, F.legend, F.focus, checkin }) do
-		if f and f:IsShown() then return true end
+	local panel = ns.Panel.frames
+	for _, f in pairs({ -- pairs: a frame not built yet is a hole in the list
+		F.banner, F.fanfare, F.legend, F.focus, panel.checkin, panel.setup,
+	}) do
+		if f:IsShown() then return true end
 	end
 	for _, which in ipairs(OWN_POPUPS) do
 		if ns.Dialog.Visible(which) then return true end
@@ -3057,6 +3063,7 @@ function Sheet.Build()
 			for id, m in pairs(Sheet.map) do Sheet.seenWeek[id] = m.exact end
 		end
 		Sheet.stageReady = nil
+		ns.Setup.Offer() -- the companions' page waited for it to close
 	end)
 	F.sheet = sheet
 	buildBody()

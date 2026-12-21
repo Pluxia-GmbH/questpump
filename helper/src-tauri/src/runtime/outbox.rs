@@ -5,15 +5,17 @@
 //! loop, through the one HTTPS client (`crate::feedback::post`): at the start, right after a new entry (once the batch
 //! out finishes), every `OUTBOX_EVERY` while one waits, and `OUTBOX_SOON` after a batch the route slowed, a 429 or a
 //! 204 while more waited (each route lets one entry a minute through per client address, so the next would be a 429).
-//! An answer the route's rules refuse drops the entry and the next goes at once (the route refuses before it counts);
+//! An answer the route's rules refuse drops the entry and the next goes at once (the route refuses before it counts), a
+//! refused entry that splits (`Rules::split`: a counts batch) leaving its two halves in its place;
 //! any other answer but 204 keeps it and ends the batch, so a busy route or no connection is asked once a try. What
 //! each answer means for the tray's note, the form and the crash page is the owner's (`runtime/feedback.rs`,
 //! `runtime/crash.rs`, `runtime/counts.rs`). The log names an entry by its id, never its text.
 
+use std::collections::VecDeque;
 use std::path::Path;
 use std::time::Instant;
 
-use questpump_core::outbox::{Answer, Outbox, Rules, Waiting};
+use questpump_core::outbox::{Answer, Entry, Outbox, Rules, Waiting};
 use questpump_core::{crash, feedback, telemetry};
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -134,26 +136,33 @@ impl Sender {
 		let Some(client) = self.client.clone() else { return };
 		self.batch = Some(entries.iter().map(|(id, _)| id.clone()).collect());
 		let (lane, news) = (self.lane, self.news.clone());
-		let files: Vec<Option<std::path::PathBuf>> =
-			entries.iter().map(|(id, _)| self.outbox.as_ref().map(|o| o.file(id))).collect();
+		let file = |id: &str| self.outbox.as_ref().map(|o| o.file(id));
+		let mut entries: VecDeque<Entry> =
+			entries.into_iter().map(|(id, body)| Entry { file: file(&id), id, body }).collect();
 		tauri::async_runtime::spawn(async move {
-			let (count, mut slowed) = (entries.len(), false);
-			for (i, ((id, body), file)) in entries.into_iter().zip(files).enumerate() {
-				let posted = crate::feedback::post(&client, lane.rules().route, body).await;
+			let mut slowed = false;
+			while let Some(entry) = entries.pop_front() {
+				let posted = crate::feedback::post(&client, lane.rules().route, entry.body.clone()).await;
 				let answer = posted.as_ref().ok().map(|&status| lane.rules().answer(status));
+				if let Some(halves) = posted.as_ref().ok().and_then(|&status| lane.rules().split(&entry, status)) {
+					log::info!("{}: {}'s two halves go in its place", lane.name(), entry.id);
+					for half in halves.into_iter().rev() {
+						entries.push_front(half);
+					}
+				}
 				// an entry the route took or refused leaves the outbox here at once, so it never goes twice though the
 				// loop never hears it (its start crashed while the crash sweep's batch was out); the loop's `remove`
 				// tries again a delete that did not take
-				if let (Some(Answer::Sent | Answer::Refused), Some(file)) = (answer, &file) {
+				if let (Some(Answer::Sent | Answer::Refused), Some(file)) = (answer, &entry.file) {
 					let _ = std::fs::remove_file(file);
 				}
-				if news.send(News::Posted(lane, id, posted)).is_err() {
+				if news.send(News::Posted(lane, entry.id, posted)).is_err() {
 					return; // the loop has gone: the helper quits
 				}
 				match answer {
 					// the route refuses before it counts an entry against its limits: the next goes now
 					Some(Answer::Refused) => {}
-					Some(Answer::Sent) if i + 1 == count => {}
+					Some(Answer::Sent) if entries.is_empty() => {}
 					// one entry a minute per address: the next would be a 429
 					Some(Answer::Sent | Answer::Busy) => {
 						slowed = true;

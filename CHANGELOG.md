@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0]
+
+### Changed
+
+- Your setup now ends in your first move. Press "Do your first move" and one move opens at once, so you see how a pump
+  plays. Before, the setup ended in a line of chat.
+- The page about QuestPump on your computer and the phone app now comes once, after your first finished pump. Before,
+  it came first and opened again at later logins. /qp setup opens it at any time, and so does the Companions row on the
+  General page.
+- Escape and the close button on Your setup start the game with what is set.
+- The add-on names World of Warcraft: Forever 1.60.2 among its game versions, so the game does not mark it out of date
+  when that update comes. QuestPump Voice and QuestPump Figures come as a new download once for it.
+
 ## [1.2.2] - 2026-12-12
 
 ### Changed

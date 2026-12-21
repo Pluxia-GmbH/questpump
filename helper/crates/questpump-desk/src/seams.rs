@@ -13,8 +13,8 @@ use crate::{Desk, Platform};
 /// What QuestPump found on this computer (`Desk::found`): whether the stores were read, where the progress they hold
 /// came from, the game it knows and the phone paired. The first five minutes read it, so the app never asks what it
 /// can see and never treats a player with progress as new (docs/ui.md, "The first five minutes"); progress is a move
-/// the player did, never a character the game showed or the start rungs "Play without them" writes, so a new player
-/// at the game's setup screen still gets the welcome.
+/// the player did, never a character the game showed or the start rungs the end of its setup window writes, so a new
+/// player still in that window gets the welcome.
 #[derive(Serialize, Debug, Clone, Default, PartialEq, Eq)]
 pub struct Found {
 	/// The stores hold what this computer has: the install the session follows was taken in, or none is known

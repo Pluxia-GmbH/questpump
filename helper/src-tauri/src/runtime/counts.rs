@@ -4,24 +4,27 @@
 //! `counts.json`, the facts of each game day (04:00 local, `history::GameDay`) as they happen: the `desktop` source's
 //! (in use: the window, a pump here, the game read or a device served; the build's crash; a pairing of the phone, the
 //! strap or the pad; the link's and the capture's day; the features used; the talent trees' cards, starts and refusals,
-//! `tree_day`; the match offers; a return after three or more game days away) and the `game` source's (the strip read
-//! or a row of the game's; a return), the unfinished moves skipped (each on the day it was made, which only a skip
-//! taken as it was made, or of a move owed that day, tells) and the moves owed at the day's end, from the rows the
-//! stores take (`Helper::counts_rows`, which looks at each new row once, from where the stores stood when the counts
-//! first ran: `Helper::counts_load`, first in the start). The facts a later point reads are kept whatever the switch
-//! says, and only the points wait for it: the first run, the game's first sight, each source's install due and its last
-//! day used (`return`). At the first start of a game day, and when the game day turns while the app runs, every
-//! finished game day not sent yet becomes one batch a source (`telemetry::bodies`, at most 40 points each), its points
-//! from the facts and from the rows of that day the stores hold, the computer's own pumps (`desktop`: the app rows of
-//! the pumps it ran, never one the server or a backup brought, and the catch-ups it ran) and the game's (`game`: its rows without a device's bit), each counted
-//! by contract/feedback-api.yaml's rules (`telemetry::tally`); once a week the review's numbers (the computer's by
-//! those rules, the game's by the addon's own `ns.FeedbackNumbers` through the engine) and the setup (this computer's
-//! place and the focus; the game's profile as the strip last showed it). The batches go through their outbox
-//! (`telemetry::OUTBOX`: kept at most 7 days, `runtime/outbox.rs` sends it as every outbox, a backlog one batch a
-//! minute, the route's limit for a client address): 204 drops a batch, 400, 401 and 413 drop it with a log line naming
-//! the code, a 429 keeps it for the round a minute on, anything else keeps it. Turning the switch off (or a start that
-//! reads it off) empties the outbox and the kept days at once, and a day counted while it was off never goes. Nothing
-//! here names the player, the computer or a time finer than the game day; the regional default is never stored.
+//! `tree_day`; the match offers; the steps of a new install's first five minutes, `welcome_step`; a return after three
+//! or more game days away) and the `game` source's (the strip read or a row of the game's; a return), the unfinished
+//! moves skipped (each on the day it was made, which only a skip taken as it was made, or of a move owed that day,
+//! tells) and the moves owed at the day's end, from the rows the stores take (`Helper::counts_rows`, which looks at
+//! each new row once, from where the stores stood when the counts first ran: `Helper::counts_load`, first in the
+//! start). The facts a later point reads are kept whatever the switch says, and only the points wait for it: the first
+//! run, the game's first sight, each source's install due, its last day used (`return`) and which steps of the first
+//! five minutes came. At the first start of a game day, and when the game day turns while the app runs, every finished
+//! game day not sent yet becomes one batch a source (`telemetry::bodies`, at most 40 points each), its points from the
+//! facts and from the rows of that day the stores hold, the computer's own pumps (`desktop`: the app rows of the pumps
+//! it ran, never one the server or a backup brought, and the catch-ups it ran) and the game's (`game`: its rows without
+//! a device's bit), each counted by contract/feedback-api.yaml's rules (`telemetry::tally`); once a week the review's
+//! numbers (the computer's by those rules, the game's by the addon's own `ns.FeedbackNumbers` through the engine) and
+//! the setup (this computer's place and the focus; the game's profile as the strip last showed it). The batches go
+//! through their outbox (`telemetry::OUTBOX`: kept at most 7 days, `runtime/outbox.rs` sends it as every outbox, a
+//! backlog one batch a minute, the route's limit for a client address): 204 drops a batch, 400, 401 and 413 drop it
+//! with a log line naming the code, the points of one refused with a 400 going again in halves (a route older than this
+//! build refuses a batch whole for one point it does not know, `Rules::split`: that point alone is lost), a 429 keeps
+//! it for the round a minute on, anything else keeps it. Turning the switch off (or a start that reads it off) empties
+//! the outbox and the kept days at once, and a day counted while it was off never goes. Nothing here names the player,
+//! the computer or a time finer than the game day; the regional default is never stored.
 
 use std::collections::BTreeMap;
 
@@ -142,6 +145,7 @@ impl Helper {
 		kept.first_pump.desktop = desk_pumped || loaded != Loaded::First;
 		kept.first_pump.game = game_pumped;
 		kept.install_due.desktop = loaded == Loaded::First;
+		kept.welcome = (loaded == Loaded::First).then(telemetry::Welcome::default);
 		kept.seen = telemetry::Seen { game: game_rows.len(), app: app_rows.len() };
 		self.counts.dirty = true;
 	}
@@ -164,8 +168,7 @@ impl Helper {
 
 	/// Usage statistics turned off, or read off at the start: the kept days go and so does every batch in the outbox.
 	pub(crate) fn counts_off(&mut self) {
-		if !self.counts.kept.days.is_empty() {
-			self.counts.kept.clear();
+		if self.counts.kept.clear() {
 			self.counts.dirty = true;
 		}
 		if let Some(outbox) = self.counts.sender.outbox.as_mut() {
@@ -283,6 +286,25 @@ impl Helper {
 		self.counts_feature("work");
 		if self.usage_on() {
 			self.counts.work_day = Some(today);
+		}
+	}
+
+	/// A step of the first five minutes on screen, as the page says, or their end by the player's progress found (`found`,
+	/// `questpump_desk`'s `Platform::progress_found`): `welcome_step`, each step at most once an install, a new install's
+	/// alone (`telemetry::Welcome`). A step that comes while the switch reads off ends them, now and later. A name outside
+	/// the catalog's list, from the page, is dropped with a log line.
+	pub(crate) fn counts_welcome(&mut self, step: &str) {
+		if !telemetry::listed("welcome_step", "step", step) {
+			log::warn!("counts: {step:?} is no step of welcome_step: dropped");
+			return;
+		}
+		let on = self.usage_on();
+		let Some(welcome) = self.counts.kept.welcome.as_mut() else { return };
+		let counts = welcome.step(step, on);
+		self.counts.dirty = true;
+		if counts {
+			self.counts_active(Source::Desktop);
+			self.counts_event(Source::Desktop, Point::new("welcome_step", &[("step", step)], &[]));
 		}
 	}
 
@@ -580,11 +602,14 @@ impl Helper {
 		let (desk_rows, game_rows) = (self.counts_rows_of(Source::Desktop), self.counts_rows_of(Source::Game));
 		let desk_tally = telemetry::tally(&desk_rows, |t| self.counts_day(t), strength);
 		let game_tally = telemetry::tally(&game_rows, |t| self.counts_day(t), strength);
+		let game_first = telemetry::first_pump(&game_rows).map(|at| (at, "game"));
+		let desk_first =
+			telemetry::first_pump(&desk_rows).map(|at| (at, "computer")).into_iter().chain(game_first).min();
 		let week = telemetry::iso_week(today);
 		for (day, facts) in days {
 			let Some(name) = telemetry::day_name(day) else { continue };
-			let mut desk = self.desk_points(day, &facts.desktop, desk_tally.get(&day), &desk_rows);
-			let mut game = self.game_points(day, &facts.game, game_tally.get(&day), &game_rows);
+			let mut desk = self.desk_points(day, &facts.desktop, desk_tally.get(&day), desk_first);
+			let mut game = self.game_points(day, &facts.game, game_tally.get(&day), game_first);
 			if Some(day) == last && self.counts.kept.week_sent.desktop != week {
 				let first = self.counts.kept.first_run.map_or(today, |t| self.counts_day(t));
 				desk.extend(Review::of(&desk_tally, today, facts_window()).point(today - first));
@@ -612,9 +637,15 @@ impl Helper {
 		self.send_counts();
 	}
 
-	/// The `desktop` source's points of a finished game day: from its facts, and from the rows of that day the
-	/// computer's pumps wrote.
-	fn desk_points(&mut self, day: i64, f: &Facts, tally: Option<&DayTally>, rows: &[Row]) -> Vec<Point> {
+	/// The `desktop` source's points of a finished game day: from its facts, from the rows of that day the computer's
+	/// pumps wrote and from the install's first pump, the computer's or the game's (`pumped`).
+	fn desk_points(
+		&mut self,
+		day: i64,
+		f: &Facts,
+		tally: Option<&DayTally>,
+		pumped: Option<(i64, &str)>,
+	) -> Vec<Point> {
 		let mut points = Vec::new();
 		let first = self.counts.kept.first_run.map(|t| self.counts_day(t));
 		if f.install {
@@ -641,15 +672,22 @@ impl Helper {
 		}
 		points.extend(f.tree.point());
 		points.extend(returned(f));
-		points.extend(self.counts_first_pump(Source::Desktop, day, rows, "computer"));
+		points.extend(self.counts_first_pump(Source::Desktop, day, pumped));
 		// the computer's own pumps owe nothing: its unfinished moves are the game's
 		points.extend(day_pumps("computer", tally, f.skipped, None));
 		points.extend(move_quality(tally));
 		points
 	}
 
-	/// The `game` source's points of a finished game day: from its facts, and from the game's rows of that day.
-	fn game_points(&mut self, day: i64, f: &Facts, tally: Option<&DayTally>, rows: &[Row]) -> Vec<Point> {
+	/// The `game` source's points of a finished game day: from its facts, from the game's rows of that day and from its
+	/// first pump (`pumped`).
+	fn game_points(
+		&mut self,
+		day: i64,
+		f: &Facts,
+		tally: Option<&DayTally>,
+		pumped: Option<(i64, &str)>,
+	) -> Vec<Point> {
 		let mut points = Vec::new();
 		let first = self.counts.kept.game_first.map(|t| self.counts_day(t));
 		if f.install {
@@ -659,31 +697,36 @@ impl Helper {
 			points.extend(active(day, first));
 		}
 		points.extend(returned(f));
-		points.extend(self.counts_first_pump(Source::Game, day, rows, "game"));
+		points.extend(self.counts_first_pump(Source::Game, day, pumped));
 		points.extend(day_pumps("game", tally, f.skipped, f.active.then_some(f.owed.unwrap_or(0))));
 		points.extend(move_quality(tally));
 		points
 	}
 
-	/// `first_pump` once a source: the first finished pump of its rows when it came on `day` (its delay from the first
-	/// run, or the game's first sight); one that came on an earlier day (counted while the switch was off, or before
-	/// this build counted) is passed by, none sent.
-	fn counts_first_pump(&mut self, source: Source, day: i64, rows: &[Row], surface: &str) -> Option<Point> {
+	/// `first_pump` once a source: its first finished pump (`pumped`: when, and at the computer or in the game), its
+	/// delay from the source's first run (the app's, or the game's first sight). One from before that run goes as
+	/// `before` with the first batch that knows it: on the desktop source the player came with a pump done (the add-on
+	/// first), so the install is no first session, and without it the install would read as one where nobody pumped; on
+	/// the game's the app only saw the game after its pump (a save read later). One that came since goes with its own
+	/// day; on an earlier one (counted while the switch was off) it is passed by, none sent, and so is one from before
+	/// an install that an earlier build counted (no `welcome` kept).
+	fn counts_first_pump(&mut self, source: Source, day: i64, pumped: Option<(i64, &str)>) -> Option<Point> {
 		if *self.counts.kept.first_pump.of(source) {
 			return None;
 		}
-		let at = telemetry::first_pump(rows)?;
-		let pump_day = self.counts_day(at);
-		if pump_day > day {
-			return None;
-		}
-		*self.counts.kept.first_pump.of_mut(source) = true;
+		let (at, surface) = pumped?;
 		let since = match source {
 			Source::Desktop => self.counts.kept.first_run,
 			Source::Game => self.counts.kept.game_first,
 		}?;
-		(pump_day == day && at >= since)
-			.then(|| Point::new("first_pump", &[("surface", surface), ("delay", telemetry::delay(at - since))], &[]))
+		let pump_day = self.counts_day(at);
+		if pump_day.max(self.counts_day(since)) > day {
+			return None;
+		}
+		*self.counts.kept.first_pump.of_mut(source) = true;
+		let goes =
+			if at < since { source == Source::Game || self.counts.kept.welcome.is_some() } else { pump_day == day };
+		goes.then(|| Point::new("first_pump", &[("surface", surface), ("delay", telemetry::delay(at - since))], &[]))
 			.flatten()
 	}
 
