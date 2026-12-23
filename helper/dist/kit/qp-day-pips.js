@@ -1,6 +1,6 @@
-// DayPips: an unlock's days as round pips (a ladder's page's next step): `need` pips, the first `have` lit gold, the rest
-// text3; read as "1 of 2 days" (one day's form "0 of 1 day"). `brought` (a Result's move row, 2026-10-29): the last lit
-// pip is the day this pump brought, which lights as its row arrives (kit.css).
+// DayPips: an unlock's days as round pips (a ladder's page's next step): `need` pips, the first `have` lit in text, the
+// rest text3; read as "1 of 2 days" (one day's form "0 of 1 day"). `brought` (a Result's move row, 2026-10-29): the
+// last lit pip is the day this pump brought, which lights as its row arrives (kit.css).
 
 import {t} from "../lib/copy.js";
 import {LOCALE} from "../lib/format.js";

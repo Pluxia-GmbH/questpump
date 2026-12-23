@@ -37,6 +37,7 @@ EPS, REL, GAMMA = 1.5, 1.0, 0.15    # pose tolerance (px), fast-phase allowance 
 TARGET = 82.0        # worst stored cell's SSIMULACRA2 in the 192 px box
 PALETTES = (64, 96, 128, 160, 192, 224, 256)   # the base sheet's palette sizes, tried smallest first
 LEVELS = {"g000": 0.0, "g025": 0.25, "g050": 0.5, "g075": 0.75, "g100": 1.0}   # grey cloth, sRGB-encoded
+ENDS = ("g000", "g100")             # the two of them that give the rest (split_ends)
 FADE_PX, FADE_BOTTOM_PX = 10, 4     # the floor layer fades out at the cell's side and top edges, and its bottom
 PROP_MARGIN_2X = 12
 POOL = ThreadPoolExecutor(max(4, (os.cpu_count() or 8) - 2))
@@ -419,6 +420,27 @@ def split(Y):
     ym = ys.mean(0)
     s = np.clip(np.tensordot(xs - xm, ys - ym, axes=(0, 0)) / sxx, 0.0, 1.0)
     return np.clip(ym - s * xm, 0.0, 1.0), s
+
+
+def split_ends(dark, light):
+    """split() from the cells of the darkest and the lightest cloth alone (ENDS), for the films, whose every tick would
+    else render five times: a surface's light is its colour's share of what falls on it, so in linear light a pixel's
+    value at a level lies on the straight line between its two ends, which gives the three levels between them. Against
+    the five rendered levels the base came out within 0.41 levels in the mean over the cloth and the tint within 0.21
+    (2026-12-21, the push-up)."""
+    a, b = to_linear(dark), to_linear(light)
+    return split({k: from_linear(a + (b - a) * to_linear(v)) for k, v in LEVELS.items()})
+
+
+def to_linear(v):
+    """sRGB-encoded values in linear light."""
+    v = np.asarray(v, np.float64)
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+
+
+def from_linear(v):
+    """Linear light sRGB-encoded."""
+    return np.where(v <= 0.0031308, v * 12.92, 1.055 * np.maximum(v, 0.0) ** (1 / 2.4) - 0.055)
 
 
 # ---------------------------------------------------------------- the manifest

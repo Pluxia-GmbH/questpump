@@ -1,4 +1,4 @@
-// Tooltip: a blue-black box with a cool edge and a shadow: a name, its QualityWord and one meta line (none where it has
+// Tooltip: a dark box with a warm edge and a shadow: a name, its QualityWord and one meta line (none where it has
 // none to say): `meta`, or for a move trained without a record its `familiarity` ({step, days, need}: "Tried (1 of 3)",
 // "Familiar: 5 of 8 days to learned (2 of 3)"), or for an `untrained` muscle or move "Not trained yet"; under it
 // `effect`, a last line in green as the game writes an item's effect (a gear chip's: what the piece would open now).

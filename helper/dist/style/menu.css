@@ -6,12 +6,6 @@
  * narrow, the Quick pump length's row as it, and the equipment's groups. It holds down to 192 CSS px wide (a 480-px
  * window at the largest size, 1.25 × 200 %). */
 
-.qp-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--qp-layout-space8);
-}
-
 .qp-foot {
 	display: flex;
 	flex-direction: column;
@@ -50,8 +44,8 @@
 	text-align: center;
 }
 
-/* the Menu's Quick pump length (2026-11-03): its row's words with the small Segmented of the lengths at its end, under
- * them where the row is narrow */
+/* a row with a small Segmented at its end (Quick pump length, 2026-11-03; Moves per match, the experience question),
+ * under its words where the row is narrow */
 .qp-row-body:has(> qp-segmented) {
 	flex-wrap: wrap;
 }
@@ -61,15 +55,30 @@
 	max-width: 100%;
 }
 
-/* the equipment in its groups (2026-11-03): each group's head, a Row that opens and closes its chips under it */
-.qp-gear-groups {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space8);
+/* rows that stand apart from the group over them, without a label of their own */
+.qp-menu-apart {
+	margin-top: var(--qp-layout-section-above);
+}
+
+/* the equipment in its groups (2026-11-03): each group's Row, which opens and closes its chips under it, a hairline
+ * between them; what the next pieces would open under them */
+.qp-gear-group + .qp-gear-group {
+	border-top: var(--qp-layout-hairline) solid var(--qp-color-line);
 }
 
 .qp-gear-group > .qp-chips {
-	padding: var(--qp-layout-space8) 0 var(--qp-layout-space4);
+	padding: var(--qp-layout-space4) 0 var(--qp-layout-space16);
+}
+
+.qp-setup-opens {
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space8);
+	margin-top: var(--qp-layout-space8);
+}
+
+.qp-setup-opens:empty {
+	display: none;
 }
 
 /* The welcome --------------------------------------------------------------------------------------------------- */
@@ -94,7 +103,6 @@
 	align-items: center;
 	gap: var(--qp-layout-space8);
 	text-align: center;
-	text-shadow: var(--qp-surface-fanfare-wordmark-glow);
 }
 
 .qp-welcome-map {

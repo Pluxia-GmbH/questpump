@@ -1,0 +1,23 @@
+{
+  "about": "The armour's reaction to what a pump won, on its Result (docs/ui.md, \"The pump's Result: the armour reacts\", 2026-12-22): one rule in QuestPumpCore's Reaction, core's Reaction.kt and the desk core's pump/reaction.rs, each checked once against these cases by a probe outside the repo. `colours`: whether an unlock brings a colour new to its ladder: a climb or an earned step (`way` 0 or 2 of the summary's lu, not won back) whose rung's quality is not the one's of the rung below; a step said quietly (won back, or an orange or gold one its climb only opened, `way` 1) brings none. `cases`: what the Result shows from what it says it earned: `turned`, the banner turns to a level or a Paragon rank (a streak milestone is no turn here); `colour`, one of its unlocks brings a new colour; `record`, one of its rows plays the record's event (a record, a first record, a new best clean count, on a move's own row too); `legendary`, one of its rows opens the Legendary moment at Continue, whose window has its own figure. The highest wins: `level`, then `color`, then `record`, else `done`; null shows no figure. A Result that does not celebrate (felt unwell, paused, banked, skipped, left part way, lapsed, lost, no move done), a timed pump's and a game pump's the game has not paid yet never ask.",
+  "colours": [
+    {"about": "push step 3, the ladder's first Common after two Starter rungs", "ladder": 1, "rung": 3, "rekindled": false, "way": 0, "colour": true},
+    {"about": "push step 4, Common as the rung below", "ladder": 1, "rung": 4, "rekindled": false, "way": 0, "colour": false},
+    {"about": "a ladder's second rung, Starter as its first", "ladder": 2, "rung": 2, "rekindled": false, "way": 0, "colour": false},
+    {"about": "the wall sit's second rung, its first Common", "ladder": 7, "rung": 2, "rekindled": false, "way": 0, "colour": true},
+    {"about": "the push ladder's Epic, which skips Rare", "ladder": 1, "rung": 7, "rekindled": false, "way": 0, "colour": true},
+    {"about": "a colour won back is no new one", "ladder": 1, "rung": 5, "rekindled": true, "way": 0, "colour": false},
+    {"about": "an orange step its climb only opened", "ladder": 1, "rung": 8, "rekindled": false, "way": 1, "colour": false},
+    {"about": "the same step earned by a set", "ladder": 1, "rung": 8, "rekindled": false, "way": 2, "colour": true},
+    {"about": "a ladder's first rung has none below it", "ladder": 20, "rung": 1, "rekindled": false, "way": 0, "colour": false}
+  ],
+  "cases": [
+    {"about": "a finished pump that won nothing more", "turned": false, "colour": false, "record": false, "legendary": false, "reaction": "done"},
+    {"about": "a record", "turned": false, "colour": false, "record": true, "legendary": false, "reaction": "record"},
+    {"about": "a new colour over the record that opened it", "turned": false, "colour": true, "record": true, "legendary": false, "reaction": "color"},
+    {"about": "a level over all of them", "turned": true, "colour": true, "record": true, "legendary": false, "reaction": "level"},
+    {"about": "a level alone", "turned": true, "colour": false, "record": false, "legendary": false, "reaction": "level"},
+    {"about": "a Legendary moment to come keeps its own figure", "turned": false, "colour": true, "record": true, "legendary": true, "reaction": null},
+    {"about": "beside a level too", "turned": true, "colour": false, "record": false, "legendary": true, "reaction": null}
+  ]
+}

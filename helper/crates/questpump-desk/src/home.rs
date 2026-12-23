@@ -1,28 +1,24 @@
-//! Pump home on the computer (docs/ui.md, "Pump home on the computer"; slice 32's Pump home, iOS `PumpTab`, Android's
-//! twin): led by the streak (`Board`, a port of the core's `StreakBoard` over the rows the helper holds: every device's
-//! app rows and the game's rows, the same game days as the phones), this computer's status Chip only while something
-//! needs fixing (`Fix`: the page words it from This computer's state, `desk::tray::state`, or its own line), the recent
-//! games with their moves this week (`desk::recent`, 2026-10-27), the rest card while the felt-unwell
-//! lock holds, else the moves waiting for a catch-up or today's chapter (the Saga's day, `desk::log`'s
-//! `TodayChapter`: one number from one owner), the day-2 check-in, one card that
-//! offers the next part (`next_card`: pairing a phone while none is paired and the phone apps are in the stores, else
-//! adding the addon while the game is here without QuestPump), and the foot's one gold primary in
-//! this order: none while the lock holds or the engine failed (the foot says pumps could not start, beside the Menu's
-//! report for help); a
-//! setup step the player has started (the Screen Recording grant once a World of Warcraft install is found and a phone
-//! is paired; on Windows the firewall's step once the player started it on the Phones page); Catch up while a move
-//! waits that has waited at most `owed_fresh_days` game days (older ones stay listed, each with its Skip, and Catch up
-//! stays a quiet button);
-//! the match's offer while it stands (`Standing`), whose words stay above the foot under another primary, its Start the
-//! second quiet button; else Quick pump, with a quiet Start a pump. While a World of Warcraft client with QuestPump
-//! runs (`wow_asks_pumps`) it starts no pump and says the game asks them; while its squares have not shown yet
-//! (`wow_unseen`) the app pumps start here, and Catch up still waits for the game
-//! (`wow_with_addon`); the pumps themselves are DESK-PUMP's (the page sends `pump.quick`, `pump.choose` for the Start
-//! a pump window and `pump.catchup`).
+//! Pump home on the computer (docs/design/decisions.md; iOS `PumpTab`, Android's twin): the one next thing a pump can
+//! be started from, as the topic's facts. In the page's order: the rest while the felt-unwell lock holds; an engine
+//! that failed (pumps could not start, beside the Menu's report for help); a setup step the player has started (the
+//! Screen Recording grant once a World of Warcraft install is found and a phone is paired; on Windows the firewall's
+//! step once the player started it on the Phones page); the match's offer while it stands (`Standing`), with its game
+//! and its minutes, until Start or its Not now; work mode's due pump (the `work` topic, `work.rs`); the banked moves,
+//! Catch up the primary while one waits that has waited at most `owed_fresh_days` game days (older ones stay listed,
+//! each with its Skip, and Catch up stays a quiet word); else the Quick pump. While a World of Warcraft client with
+//! QuestPump runs (`wow_asks_pumps`) no pump starts here, the game asking them; while its squares have not shown yet
+//! (`wow_unseen`) the app pumps start here, and Catch up still waits for the game (`wow_with_addon`). Beside it: the
+//! streak (`Board`, a port of the core's `StreakBoard` over the rows the helper holds: every device's app rows and the
+//! game's rows, the same game days as the phones), and what needs the player, of which the page shows one at a time:
+//! what needs fixing (`Fix`: the page words it from This computer's state, `desk::tray::state`, or its own line), the
+//! day-2 check-in, and the part that is offered next (`next_card`: pairing a phone while none is paired and the phone
+//! apps are in the stores, else adding the addon while the game is here without QuestPump). The games with their
+//! moves (`desk::recent`) go out too, for the Games tab (since 2026-12-22; on Pump home until then). The pumps
+//! themselves are DESK-PUMP's (the page sends `pump.quick`, `pump.start` for an offer and `pump.catchup`).
 //!
 //! Rust owns the state: the rows' game days (`history.rs`'s `GameDay`) are kept as the stores grow (`Days`, read
-//! again from the start after a reset), today's chapter is the Saga's last build (`LogState::home`), and the app's own
-//! fold's summary, records, check-in, pain flags, Book rows, titles earned and today's XP (the Saga's XP tile's) are
+//! again from the start after a reset), and the app's own
+//! fold's summary, records, check-in, pain flags, Book rows, titles earned and today's XP (the Saga's) are
 //! asked of
 //! the engine through its ordered door once rows or a sheet came, the game day turned, the profile changed or a fold
 //! left them stale (`Home::dirty`; an ask that failed is asked again at a later look, later after each failure in a
@@ -33,9 +29,10 @@
 //! answer the engine did not write brings the card back) and `home.pain {joints}` (the joints the check-in's last
 //! answer names; a write the engine failed comes back in `pain_failed`, which opens the window again with them ticked,
 //! until a Save writes them or puts the window away with none), each refused while the engine folds; `home.later {card:
-//! "pair"|"addon"}` (that card's Not now: it shows again in `LATER_S`); `home.skip {move, ts}` (a waiting move's Skip,
-//! since 2026-10-09: `Desk::pump_skip_owed`); `home.span {span: "week"|"all"}` (the recent games' This week | All
-//! time, kept in settings.json's `desk.played_span`, 2026-10-28). The games found are the Games tab's
+//! "pair"|"addon"}` (that card's Not now: it shows again in `LATER_S`); `home.offer {offer}` (the match's offer's Not
+//! now: it no longer stands anywhere, `Platform::offer_put_off`); `home.skip {move, ts}` (a waiting move's Skip,
+//! since 2026-10-09: `Desk::pump_skip_owed`); `home.span {span: "week"|"all"}` (the games' This week | All time,
+//! kept in settings.json's `desk.played_span`, 2026-10-28). The games found are the Games tab's
 //! (`desk/offers.rs`, slice 56): Pump home neither offers them nor asks about one.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -54,7 +51,6 @@ use serde_json::Value;
 use super::facts::{CheckinWords, PainWords, facts};
 use super::hero::{ChartsKey, GameSheet, Summary};
 use super::history::{self, GameDay};
-use super::log::TodayChapter;
 use super::recent::{Recent, RecentGames};
 use super::seams::StoreMark;
 use crate::platform::{EngineState, Fix, FoundGame, Step};
@@ -68,8 +64,8 @@ pub const HOME: &str = "home";
 const CHECKIN_ROW: &str = "check-in"; // copy-lint: not shown (a log line's word)
 const PAIN_ROW: &str = "pain flag"; // copy-lint: not shown (a log line's word)
 
-/// The game days the rows the helper keeps hold, as `GameDay.index` counts them (days since 1970-01-01 of the local date
-/// 4 hours earlier), kept as the stores grow.
+/// The game days the rows the helper keeps hold, as `GameDay.index` counts them (days since 1970-01-01 of the local
+/// date 4 hours earlier), kept as the stores grow.
 pub struct Days {
 	/// How far the stores were read (`Desk::store_mark`).
 	read: StoreMark,
@@ -345,8 +341,8 @@ fn best(active: &BTreeSet<i64>, resting: &BTreeSet<i64>, today: i64) -> i64 {
 /// What a pump that turned its game day done reached, from the board as it began (`self`) and as it ended: a paired
 /// player's app pump and every catch-up (the game folds their rows at its next load).
 impl Board {
-	/// The streak milestone (the core's `StreakBoard.milestone`, D24): the largest of `streak_milestones` past the streak
-	/// before and within the streak after; 0 for none, and for a pump on a day done already.
+	/// The streak milestone (the core's `StreakBoard.milestone`, D24): the largest of `streak_milestones` past the
+	/// streak before and within the streak after; 0 for none, and for a pump on a day done already.
 	#[must_use]
 	pub fn milestone(&self, after: &Self) -> i64 {
 		if self.today || !after.today {
@@ -367,7 +363,8 @@ impl Board {
 	}
 
 	/// A streak goal as the two functions below read it: `goal` within 1 to the most the body carries (its `u16`),
-	/// none for 0 and for anything outside, as Stats.lua `ns.StreakGoal` and the cores' `EngineProfile.streakGoal` read.
+	/// none for 0 and for anything outside, as Stats.lua `ns.StreakGoal` and the cores' `EngineProfile.streakGoal`
+	/// read.
 	fn goal_days(goal: Option<i64>) -> Option<i64> {
 		goal.filter(|g| (1..=i64::from(u16::MAX)).contains(g))
 	}
@@ -386,9 +383,9 @@ impl Board {
 	/// The goals to offer on the streak's day `days` (slice 74), by what the player said of a goal (`said`,
 	/// `Desk::streak_goal_said`: none, nothing yet; 0, None, chosen by the player or left when a Result's choices were
 	/// declined; else the goal's days): none once the player said None, and none while a goal stands ahead of the day;
-	/// else the `streak_goal_offer` smallest of `streak_goal_steps` above it (7, 14 and 30 on day 1; fewer near the last
-	/// step, none past it). So they are offered while the player said nothing, on the day a goal is reached and on any
-	/// day past one, and never again after a None until the player sets a goal themselves and reaches it. Stats.lua
+	/// else the `streak_goal_offer` smallest of `streak_goal_steps` above it (7, 14 and 30 on day 1; fewer near the
+	/// last step, none past it). So they are offered while the player said nothing, on the day a goal is reached and on
+	/// any day past one, and never again after a None until the player sets a goal themselves and reaches it. Stats.lua
 	/// `ns.StreakGoalSteps` and the cores' `StreakBoard.steps` are its twins.
 	#[must_use]
 	pub fn goal_steps(days: i64, said: Option<i64>) -> Vec<i64> {
@@ -424,8 +421,8 @@ fn free(last: i64, d: i64, locked: &BTreeSet<i64>) -> i64 {
 	d - last - 1 - i64::try_from(between).unwrap_or(0)
 }
 
-/// An unfinished row in [`Home::aside`]: its move and whether it is an all-out window, since a form's steady row can have
-/// a move to stand in for it where its window has none.
+/// An unfinished row in [`Home::aside`]: its move and whether it is an all-out window, since a form's steady row can
+/// have a move to stand in for it where its window has none.
 pub(crate) type AsideKey = (u16, bool);
 
 /// An unfinished move's [`AsideKey`].
@@ -486,18 +483,18 @@ pub struct Home {
 	pub set_aside: SetAside,
 	/// The titles the app's own fold holds earned, by their codes, in the deeds' order.
 	pub titles: Vec<u8>,
-	/// The XP the app's own sheet counted today (the engine's `todayXp`), the Saga's XP tile's without a game sheet.
+	/// The XP the app's own sheet counted today (the engine's `todayXp`), the Saga's without a game sheet.
 	pub today_xp: i64,
-	/// Today's embers on the app's own sheet (`Engine::embers`, slice 55: Pump home's embers row where Hero shows no
-	/// game sheet) and the week's omen (Hero's vault card's title).
+	/// Today's embers on the app's own sheet (`Engine::embers`, slice 55, where Hero shows no game sheet) and the
+	/// week's omen (Hero's vault card's title).
 	pub embers: Option<Embers>,
 	/// The move each unfinished move rides as where it is another, by its move as owed now (`Engine::rides_as`,
 	/// Engine.lua `ns.RidesAs`, 2026-10-29): the waiting card names that move, as the game's HUD does, and its Skip the
 	/// owed one.
 	rides: HashMap<u16, u16>,
 	/// The unfinished moves the setup in force sets aside, by [`aside_key`] (`Engine::owed_aside`, Engine.lua
-	/// `ns.OwedAside`, 2026-11-09): left out by the place with no move of their level to stand in, so the waiting card and
-	/// a catch-up leave them out until the setup lets them in again.
+	/// `ns.OwedAside`, 2026-11-09): left out by the place with no move of their level to stand in, so the waiting card
+	/// and a catch-up leave them out until the setup lets them in again.
 	pub(crate) aside: HashSet<AsideKey>,
 	/// The place in use as the loop last looked (`Desk::places_tick`): a start or an end of a time that changes it
 	/// gives the engine its profile and Pump home's place button its glyph.
@@ -524,7 +521,7 @@ pub struct Home {
 	pub charts_key: Option<ChartsKey>,
 	/// The QP 10 focus ask showed this launch (`HomeView.focusAsked`): it comes once.
 	pub focus_asked: bool,
-	/// The recent games between looks (`desk::recent`).
+	/// The games and their moves between looks (`desk::recent`).
 	pub recent: Recent,
 	/// The banked moves the pumps on this computer paid and Pump home has not shown (`Desk::home_paid`), for the page
 	/// alone.
@@ -574,6 +571,8 @@ struct Offer {
 	name: String,
 	/// The kind its Start opens the pump at Ready for: `match`, every game's offer's (`games::MATCH`).
 	kind: &'static str,
+	/// The match's own whole minutes, which the page's headline says beside the game.
+	minutes: u16,
 }
 
 /// The foot's one gold primary.
@@ -676,16 +675,6 @@ struct Joint {
 	game: bool,
 }
 
-/// Pump home's embers row under the `StreakBoard` (slice 55, Stats.lua `ns.Embers`): today's embers, `have` of `need`
-/// (`embers_day`), and the player's cardio step (`ladder`, `step`) whose card a click opens in the Book.
-#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq)]
-struct EmbersRow {
-	have: i64,
-	need: i64,
-	ladder: u8,
-	step: u8,
-}
-
 /// The `home` topic.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 struct HomeView {
@@ -693,8 +682,8 @@ struct HomeView {
 	game: bool,
 	/// What the status Chip asks the player to fix; none while all is well, when no Chip shows.
 	fix: Option<Fix>,
-	/// The recent games and the span they count (This week | All time): every one running first, then the most moves
-	/// (`Desk::recent_games`); none before the first played.
+	/// The games on this computer with their moves, and the span those count (This week | All time): every one running
+	/// first, then the most moves (`Desk::recent_games`), which the Games tab draws.
 	recent: RecentGames,
 	/// The felt-unwell lock's end (unix ms) while it holds: the rest card, an empty foot.
 	locked_until: Option<i64>,
@@ -704,14 +693,12 @@ struct HomeView {
 	/// answers with them; failed (it did not start or fold, until a reset), no pump starts on this computer, and the
 	/// foot says so beside the Menu's report for help.
 	engine: EngineState,
-	/// The match's offer while it stands and the foot offers pumps: its words above the foot, and its Start the primary
-	/// or, under another primary (a step, Catch up), the second quiet button.
+	/// The match's offer while it stands and the page starts pumps: the one next thing, its Start the primary (a step
+	/// the player started aside), its Not now `home.offer`.
 	offer: Option<Offer>,
 	/// The one card that offers the next part (`Desk::next_card`).
 	card: Option<NextCard>,
 	streak: Board,
-	/// Today's embers under the `StreakBoard` (slice 55); none while pumps rest.
-	embers: Option<EmbersRow>,
 	/// The streak card's (slice 45): today's game day (`YYYY-MM-DD`, the date it is shared on) and the counts that are
 	/// milestones (contract/library.json `streak_milestones`: its Milestone tag, and the streak board's Share from the
 	/// least of them).
@@ -722,10 +709,8 @@ struct HomeView {
 	paid: PaidMoves,
 	/// The Pump tab's dot: the unfinished moves a catch-up here pays that waited at most `owed_fresh_days` game days.
 	dot: usize,
-	/// The owed moves the game's next pump takes, under today's chapter.
+	/// The owed moves the game's next pump takes, while none waits for a catch-up.
 	held: u32,
-	/// Today's chapter, the Saga's (none before its first build).
-	today: Option<TodayChapter>,
 	/// The day-2 check-in, while it is due.
 	checkin: Option<Checkin>,
 	/// The joints of a Save the engine did not write, until a Save writes them or puts the window away.
@@ -750,8 +735,8 @@ impl<P: Platform> Desk<P> {
 		self.home_stale();
 	}
 
-	/// What the engine answers Pump home and Hero is stale (rows or a sheet came, the profile changed): asked again now,
-	/// the views with it.
+	/// What the engine answers Pump home and Hero is stale (rows or a sheet came, the profile changed): asked again
+	/// now, the views with it.
 	pub fn home_stale(&mut self) {
 		self.home.dirty = true;
 		self.desk_views();
@@ -799,7 +784,7 @@ impl<P: Platform> Desk<P> {
 		let sheet = self.session.sheet(now);
 		let board = self.board(&sheet, now);
 		self.publish_home(&sheet, &board, now);
-		self.publish_hero(&sheet, &board, now);
+		self.publish_hero(&sheet, now);
 		self.publish_streak(&sheet, &board, now);
 		let game = !board.today && self.game_shown(&sheet).is_some();
 		self.p.reminders_board(board, game, sheet.locked_until.is_some());
@@ -881,8 +866,8 @@ impl<P: Platform> Desk<P> {
 				h.home.asking = false;
 				match answer {
 					Ok(asked) => {
-						// the Saga reads today's XP, and the app's own summary's level, focus and earned steps, without a
-						// game sheet
+						// the Saga reads today's XP, and the app's own summary's level, focus and earned steps, without
+						// a game sheet
 						if h.home.today_xp != asked.today_xp || h.home.summary != asked.summary {
 							h.log_publish();
 						}
@@ -944,8 +929,8 @@ impl<P: Platform> Desk<P> {
 		}
 	}
 
-	/// Today's embers on the game's sheet Hero shows: its summary's `em` while it counted them on `now`'s game day (0 on
-	/// another or from an addon before slice 55); Pump home's row and the Result's (2026-10-29).
+	/// Today's embers on the game's sheet Hero shows: its summary's `em` while it counted them on `now`'s game day (0
+	/// on another or from an addon before slice 55); Pump home's row and the Result's (2026-10-29).
 	pub(super) fn game_embers(&self, game: &GameSheet, now: i64) -> i64 {
 		let day = &self.home.days.day;
 		game.summary.embers.filter(|&(at, _)| day.index(at) == day.index(now)).map_or(0, |(_, em)| em)
@@ -957,22 +942,6 @@ impl<P: Platform> Desk<P> {
 	pub(super) fn embers_today(&self, sheet: &Sheet, now: i64) -> i64 {
 		let own = self.home.embers.as_ref().map_or(0, |e| e.today);
 		own.max(self.game_shown(sheet).map_or(0, |g| self.game_embers(&g, now)))
-	}
-
-	/// Pump home's embers row on the player's cardio step (the Book's rung, its first step before one): today's embers
-	/// on the sheet Hero shows, the game's summary's `em` while it counted them on `now`'s game day (0 on another or
-	/// from an addon before slice 55) where Hero shows the game's sheet (`game_shown`, the save's fold with the app's
-	/// rows once the strip's sheet lacks them), else the app's own fold's (the engine's last answer); none before the
-	/// engine answered.
-	fn embers_row(&self, sheet: &Sheet, now: i64) -> Option<EmbersRow> {
-		let embers = self.home.embers.as_ref()?;
-		let have = match self.game_shown(sheet) {
-			Some(g) => self.game_embers(&g, now),
-			None => embers.today,
-		};
-		let ladder = facts().library.cardio;
-		let rung = self.home.ladders.iter().find(|l| l.ladder == ladder).map_or(1, |l| l.rung.max(1));
-		Some(EmbersRow { have, need: embers.most, ladder, step: facts().step(ladder, rung)? })
 	}
 
 	fn publish_home(&mut self, sheet: &Sheet, board: &Board, now: i64) {
@@ -1044,6 +1013,7 @@ impl<P: Platform> Desk<P> {
 			id: o.id.clone(),
 			name: o.name.clone(),
 			kind: MATCH,
+			minutes: o.minutes,
 		});
 		let primary = if !open {
 			None
@@ -1051,10 +1021,10 @@ impl<P: Platform> Desk<P> {
 			Some(step)
 		} else if game {
 			None
-		} else if !fresh.is_empty() && !held_by_game {
-			Some(Primary::Catchup { payable })
 		} else if offer.is_some() {
 			Some(Primary::Offer)
+		} else if !fresh.is_empty() && !held_by_game {
+			Some(Primary::Catchup { payable })
 		} else {
 			Some(Primary::Quick)
 		};
@@ -1068,14 +1038,12 @@ impl<P: Platform> Desk<P> {
 			offer,
 			card: self.next_card(shell.found, now),
 			streak: board.clone(),
-			embers: self.embers_row(sheet, now).filter(|_| locked_until.is_none()),
 			day: history::civil(self.home.days.day.index(now)),
 			milestones: &f.constants().streak_milestones,
 			held: if waiting.is_some() { 0 } else { sheet.held.unwrap_or(0) },
 			dot,
 			waiting,
 			paid: self.home.paid.clone(),
-			today: self.book_log.log.home.clone(),
 			checkin,
 			pain_failed,
 			primary,
@@ -1103,16 +1071,16 @@ impl<P: Platform> Desk<P> {
 	}
 
 	/// The waiting moves that make Catch up the primary and put the dot on the Pump tab: those unfinished for at most
-	/// `owed_fresh_days` game days (its owed row's game day to today's; one with no time, from an older helper, counts);
-	/// an older one stays listed with its Skip and rides the next game pump (the phones' `CatchUp.fresh`).
+	/// `owed_fresh_days` game days (its owed row's game day to today's; one with no time, from an older helper,
+	/// counts); an older one stays listed with its Skip and rides the next game pump (the phones' `CatchUp.fresh`).
 	fn fresh_owed<'a>(&self, sheet: &'a Sheet, now: i64) -> impl Iterator<Item = &'a OwedMove> {
 		let (day, most) = (&self.home.days.day, facts().constants().owed_fresh_days);
 		let today = day.index(now);
 		sheet.owed.iter().filter(move |o| o.ts.is_none_or(|ts| today - day.index(i64::from(ts)) <= most))
 	}
 
-	/// The page's intents on Pump home: the check-in's answer and the joints its last answer names, a card put off,
-	/// a waiting move skipped, the paid moves shown, the played span.
+	/// The page's intents on Pump home: the check-in's answer and the joints its last answer names, a card or a match's
+	/// offer put off, a waiting move skipped, the paid moves shown, the played span.
 	///
 	/// # Errors
 	/// Why the intent was refused.
@@ -1183,16 +1151,11 @@ impl<P: Platform> Desk<P> {
 					},
 				);
 			}
-			"home.later" => {
-				let desk = &mut self.settings.desk;
-				let until = Some(at + LATER_S);
-				match intent.arg("card").and_then(Value::as_str) {
-					Some("pair") => desk.pair_card_until = until,
-					Some("addon") => desk.addon_card_until = until,
-					_ => return Err("home.later takes card: pair or addon".to_owned()),
-				}
-				self.save_settings();
-				self.home_publish();
+			"home.later" => self.card_later(intent, at + LATER_S)?,
+			// the match's offer put away: it no longer stands, on this computer and on every device
+			"home.offer" => {
+				let offer = intent.arg("offer").and_then(Value::as_str).ok_or("home.offer takes an offer")?;
+				self.p.offer_put_off(offer);
 			}
 			"home.skip" => {
 				let move_id = intent
@@ -1222,6 +1185,22 @@ impl<P: Platform> Desk<P> {
 			}
 			_ => return Err(intent.unknown()),
 		}
+		Ok(())
+	}
+
+	/// A card's Not now: it shows again at unix second `until`.
+	///
+	/// # Errors
+	/// The intent names no card.
+	fn card_later(&mut self, intent: &Intent, until: i64) -> Result<(), String> {
+		let desk = &mut self.settings.desk;
+		match intent.arg("card").and_then(Value::as_str) {
+			Some("pair") => desk.pair_card_until = Some(until),
+			Some("addon") => desk.addon_card_until = Some(until),
+			_ => return Err("home.later takes card: pair or addon".to_owned()),
+		}
+		self.save_settings();
+		self.home_publish();
 		Ok(())
 	}
 

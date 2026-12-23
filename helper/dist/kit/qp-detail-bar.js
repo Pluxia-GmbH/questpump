@@ -1,7 +1,7 @@
 // DetailBar: a pushed page's top (design v3 §3): a round back button (qp-back), the title (`heading`) in the
 // titleDetail role (none on a page whose heading stands in its body) and an optional trailing round button (its
-// `trailing` icon, firing qp-trailing), 52 high. `action` (with_primary, a chapter's Share day): a compact PrimaryButton
-// at the trailing edge.
+// `trailing` icon, firing qp-trailing), 52 high. `action`: a control of the page's own at the trailing edge (a
+// chapter's Share day).
 
 import {KitElement, define, emit, h} from "./element.js";
 

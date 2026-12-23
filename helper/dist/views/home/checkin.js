@@ -17,7 +17,7 @@ import {words} from "../page.js";
 export function checkinCard() {
 	const question = h("p", {class: "qp-type-body-strong"});
 	const answers = h("div", {class: "qp-chips"});
-	const card = h("qp-card", {class: "qp-stack-small"}, question, answers);
+	const card = h("qp-card", {class: "qp-stack-small", raised: true}, question, answers);
 	let held = null;
 	// the last failed Save this page opened the window again for
 	let failSeen = 0;

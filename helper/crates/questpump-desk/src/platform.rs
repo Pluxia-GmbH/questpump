@@ -73,7 +73,7 @@ pub enum FoundGame {
 	reason = "the game's marks as the platform sees them, each a yes or no of its own"
 )]
 pub struct Game {
-	/// A World of Warcraft client runs, with QuestPump or not (Pump home's recent games mark it Playing).
+	/// A World of Warcraft client runs, with QuestPump or not (the Games tab marks it Playing).
 	pub client: bool,
 	/// A World of Warcraft client runs whose AddOns hold QuestPump, by its folder alone: the game asks the moves owed,
 	/// so no catch-up starts and no payment goes on a guess.
@@ -130,7 +130,7 @@ pub struct HomeShell {
 	pub found: FoundGame,
 }
 
-/// A game the Games tab shows as a tile (Pump home's recent games show only those): its key (a named game's
+/// A game the Games tab shows as a tile: its key (a named game's
 /// contract/links.json key, a found or picked program's own), a found or picked game's own name (none for a named
 /// game, which the page names) and its icon's asset URL while its file stands.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -368,8 +368,8 @@ pub trait Platform: 'static {
 		None
 	}
 
-	/// Whether Pump home may show World of Warcraft among the recent games (a client ran, or a move of the game's own
-	/// is kept): the games' icons make its icon then.
+	/// Whether the Games tab may show World of Warcraft (a client ran, or a move of the game's own is kept): the games'
+	/// icons make its icon then.
 	fn recent_wow(&mut self, known: bool) {
 		let _ = known;
 	}
@@ -416,6 +416,11 @@ pub trait Platform: 'static {
 	/// A pump's start from the match offer `offer` went through: its card goes, and it no longer goes out to the
 	/// devices.
 	fn offer_started(&mut self, offer: &str) {
+		let _ = offer;
+	}
+
+	/// The player put the match offer `offer` away on Pump home (its Not now): it no longer stands.
+	fn offer_put_off(&mut self, offer: &str) {
 		let _ = offer;
 	}
 

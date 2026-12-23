@@ -21,7 +21,7 @@ use questpump_core::codes::{cause, clear, kind};
 use serde::{Deserialize, Serialize};
 
 use super::facts::Facts;
-use super::history::{Entry, GameDay, Pump, Row, civil, weekday};
+use super::history::{Entry, EntryMove, GameDay, Pump, Row, civil, weekday};
 
 /// A day's word among the player's own days (rule 7): Legendary is a best day, shown as Best day ever.
 #[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq)]
@@ -252,18 +252,6 @@ pub struct WeekDay {
 	pub moves: i64,
 }
 
-/// The XP a day or a week gained and the level it ended on, from the sheets (rule 15): the level it began on where a
-/// sheet before it names one, and the XP into the level and the level's need, its bar.
-#[derive(Serialize, Debug, Clone, Copy, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct Level {
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub from: Option<i64>,
-	pub to: i64,
-	pub into: i64,
-	pub need: i64,
-}
-
 /// The game week holding a day (rule 17): its first day, its seven days, the day ringed, the days a rest token kept (by
 /// their place; today's week's alone, from the streak's board by date), the dashed Old best line, and what the week's
 /// card shows: its moves, its days with a move, its records, its XP, its knight and its line.
@@ -283,12 +271,11 @@ pub struct WeekView {
 	pub highlight: Option<Highlight>,
 }
 
-/// What the game's sheets say of a day (rules 15-16; `desk::log` reads them): the XP it gained, its level, the streak it
+/// What the game's sheets say of a day (rules 15-16; `desk::log` reads them): the XP it gained, the streak it
 /// ended with and the XP its week gained; each none where no sheet knows it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Told {
 	pub xp: Option<i64>,
-	pub level: Option<Level>,
 	pub streak: Option<i64>,
 	pub week_xp: Option<i64>,
 }
@@ -383,11 +370,22 @@ pub struct ReelTune {
 	pub moves: usize,
 }
 
+/// A move the day did, as the one move row says it (docs/design/principles.md; the phones' `DayMoves`): its best set of
+/// the day, its quality on its ladder (none off the ladders) and how often the day did it.
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+pub struct DayMove {
+	#[serde(flatten)]
+	pub done: EntryMove,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub quality: Option<u8>,
+	pub times: i64,
+}
+
 /// A day as the Saga and its day page show it (`log`'s `today` and `open`): its key and how many game days before
 /// today's it is, its chapter, moves, word and best day with the old best, its strip (its bars and the parts' totals),
-/// its kinds, its muscles (Most, Some), its records, unlocks, knight and line, its Quest Bill's lines, its reel (none
-/// where no move of the day has its film on this computer), its XP, level and streak where known, its week, and its
-/// pumps as the Log lists them.
+/// its muscles (Most, Some), its moves, what the day won first, its records, unlocks, knight and line, its
+/// Quest Bill's lines, its reel (none where no move of the day has its film on this computer), its XP and streak where
+/// known, its week, and its pumps as the Log lists them.
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct SagaDay {
@@ -403,9 +401,9 @@ pub struct SagaDay {
 	pub pumps: i64,
 	pub bars: Vec<Bar>,
 	pub buckets: [i64; 4],
-	pub kinds: [i64; 4],
 	pub most: Vec<u8>,
 	pub some: Vec<u8>,
+	pub done: Vec<DayMove>,
 	pub records: Vec<RecordLine>,
 	pub unlocks: Vec<Unlock>,
 	pub hero: Option<Hero>,
@@ -413,7 +411,6 @@ pub struct SagaDay {
 	pub bill: Vec<BillLine>,
 	pub reel: Option<Reel>,
 	pub xp: Option<i64>,
-	pub level: Option<Level>,
 	pub streak: Option<i64>,
 	pub week: WeekView,
 	pub entries: Vec<Entry>,
@@ -736,6 +733,31 @@ impl<'a> Saga<'a> {
 		Highlights { records, unlocks, hero, highlight }
 	}
 
+	/// The moves day `d`'s pumps did (`entries`, newest first), each once with its best set, those of `marked` (its
+	/// records' and unlocks') first.
+	fn moves_done(&self, d: i64, entries: &[Entry], marked: &HashSet<u16>) -> Vec<DayMove> {
+		let mut out: Vec<DayMove> = Vec::new();
+		for m in entries.iter().flat_map(|e| &e.moves).filter(|m| self.day.index(m.ts) == d) {
+			let mv = self.f.taken(m.mv);
+			if let Some(line) = out.iter_mut().find(|l| l.done.mv == mv) {
+				line.times += 1;
+				if m.measure() > line.done.measure() {
+					line.done = m.taken(mv);
+				}
+			} else {
+				out.push(DayMove { done: m.taken(mv), quality: self.f.move_quality(mv), times: 1 });
+			}
+		}
+		out.sort_by_key(|l| !marked.contains(&l.done.mv));
+		out
+	}
+
+	/// The newest day before `d` with a move done; none without one.
+	#[must_use]
+	pub fn last_before(&self, d: i64) -> Option<i64> {
+		self.days.range(..d).next_back().map(|(&day, _)| day)
+	}
+
 	/// Day `d`'s Quest Bill: a line a move done that day, the moves of `marked` (its records' and unlocks') first.
 	fn bill(&self, d: i64, marked: &HashSet<u16>) -> Vec<BillLine> {
 		let mut lines: Vec<BillLine> = Vec::new();
@@ -841,10 +863,10 @@ impl<'a> Saga<'a> {
 		filmed: &dyn Fn(u16) -> bool,
 		tune: Option<ReelTune>,
 	) -> SagaDay {
-		let Told { xp, level, streak, week_xp } = told;
+		let Told { xp, streak, week_xp } = told;
 		let moves = self.moves(d);
 		let rank = self.rank(d);
-		let Strip { bars, buckets, kinds, most, some } = self.strip(d);
+		let Strip { bars, buckets, kinds: _, most, some } = self.strip(d);
 		let h = self.highlights(d, d);
 		let marked: HashSet<u16> = h.records.iter().map(|r| r.mv).chain(h.unlocks.iter().map(|u| u.mv)).collect();
 		let week_end = week_start + 6;
@@ -866,6 +888,7 @@ impl<'a> Saga<'a> {
 			days: week_days,
 		};
 		let bill = self.bill(d, &marked);
+		let done = self.moves_done(d, &entries, &marked);
 		let reel_day =
 			ReelDay { hero: h.hero, highlight: h.highlight.is_some(), best: rank.best, marked: !marked.is_empty() };
 		let reel = tune.and_then(|tune| Self::reel(&bill, reel_day, filmed, tune));
@@ -880,9 +903,9 @@ impl<'a> Saga<'a> {
 			pumps: bars.len().try_into().unwrap_or(0),
 			bars,
 			buckets,
-			kinds,
 			most,
 			some,
+			done,
 			records: h.records,
 			unlocks: h.unlocks,
 			hero: h.hero,
@@ -890,7 +913,6 @@ impl<'a> Saga<'a> {
 			bill,
 			reel,
 			xp,
-			level,
 			streak,
 			week,
 			entries,

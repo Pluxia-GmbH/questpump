@@ -1,4 +1,4 @@
-// Toggle: a 50 × 30 switch read as one: the gold gradient with a light knob when on, a dark track with a pale knob when
+// Toggle: a 50 × 30 switch read as one: a light track with a dark knob when on, a dark track with a pale knob when
 // off, the knob sliding (at once under Reduce Motion); disabled, raised with a text3 knob. A native button with the
 // switch role, named by `label`; a click fires qp-change with the value asked for (the owner sets `checked` once it
 // holds).

@@ -1,5 +1,5 @@
-// XPBar: the XP bar, 8 high (`hero`: 6, Hero's): the gold fill to into / need on its track with an inset shadow, the
-// rested part past it in gold at 28 %, and its caption under it unless `bare`: "QP 12" (past the level cap the Paragon
+// XPBar: the XP bar, 8 high (`hero`: 6, Hero's): the fill in text to into / need on its track, the rested part past
+// it in text at 28 %, and its caption under it unless `bare`: "QP 12" (past the level cap the Paragon
 // rank, "Paragon 3") and "775 / 1077" in meta. The fill grows over the xpFill motion (a jump under Reduce Motion). Read
 // as one: "QP 12, 775 of 1077 XP" (or "Paragon 3, …"), with the rested XP while there is any.
 // At a level or a Paragon rank (slice 72, motion.levelRoll) the bar never jumps and never runs backwards: it fills to
@@ -10,14 +10,13 @@
 // {level, into, need, paragon}. Reduce Motion: the new fill at once.
 // With the flash the level rises (`rise`, motion.levelRise, surface.XPBar's rise; Rapha, 2026-11-11: "a nice level up
 // with epic arrow animation going up while leveling"): gold chevrons rise from along the bar in waves, the middle
-// ones first, and sparks leave its end, while the new level fills under them and its word pops (digitPop); half as
-// far on a bar with little room over it (`hero`, and `compact`: the floating Result's). It changes none of the roll's
-// instants.
+// ones first, while the new level fills under them and its word pops (digitPop); half as far on a bar with little room
+// over it (`hero`, and `compact`: the floating Result's). It changes none of the roll's instants.
 
 import {pop, still} from "../lib/carry.js";
 import {t} from "../lib/copy.js";
 import {KitElement, define, h, token} from "./element.js";
-import {shifted, sparks, turned} from "./qp-count-bar.js";
+import {shifted, turned} from "./qp-count-bar.js";
 
 /** What a roll leaves on the element while it runs (kit.css): a timed leg, the carry's timing, the flash, no motion. */
 const ROLLING = ["data-leg", "data-carry", "data-flash", "data-still"];
@@ -42,7 +41,7 @@ class QpXpBar extends KitElement {
 	}
 
 	disconnectedCallback() {
-		for (const part of this.querySelectorAll(".qp-xp-rise, .qp-spark")) part.remove();
+		for (const part of this.querySelectorAll(".qp-xp-rise")) part.remove();
 	}
 
 	/** A new roll's number, which an older roll's late callback no longer matches. */
@@ -72,7 +71,7 @@ class QpXpBar extends KitElement {
 
 	/** The level rises over the full bar: the chevrons of surface.XPBar's rise from along it, each over levelRise, the
 	 * middle ones first as a wave spreading to its ends and each wave two staggers behind the one before, so every
-	 * column rises as chevrons one over the other; and sparks from the bar's end. */
+	 * column rises as chevrons one over the other. */
 	rise() {
 		const root = document.documentElement;
 		const track = this.fill.parentElement;
@@ -80,7 +79,6 @@ class QpXpBar extends KitElement {
 		const scale = this.compact || this.hero ? token(this, "--qp-surface-xp-bar-rise-compact-fraction") : 1;
 		this.style.setProperty("--qp-xp-rise", String(scale));
 		const height = token(this, "--qp-surface-xp-bar-rise-height") * scale;
-		sparks(this, left + track.offsetWidth, top, token(this, "--qp-surface-xp-bar-rise-spark-count"), height);
 		const count = token(this, "--qp-surface-xp-bar-rise-count");
 		const waves = token(this, "--qp-surface-xp-bar-rise-wave-count");
 		const duration = token(root, "--qp-motion-level-rise-duration") || 0;

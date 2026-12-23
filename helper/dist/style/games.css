@@ -1,9 +1,31 @@
-/* The Games tab (views/games/, docs/plan.md slices 56 and 57): the Now card, the grid of games (the Book's grid of
- * tiles, book.css's .qp-move-grid, with the kit's GameTile in each cell), the After a match cards and the game's
- * window's heading. */
+/* The Games tab (views/games/, docs/plan.md slices 56 and 57): Now, the games' head and their grid (the kit's GameTile
+ * in each cell) and the game's window's heading. */
 
-/* Now: the game's icon beside its words, its ways under them (Start while a match's offer stands, Resume offers while
- * paused) */
+/* Moves this week or Moves all time with the This week | All time switch at its right, over the grid */
+.qp-games-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--qp-layout-space12);
+	margin-bottom: var(--qp-layout-section-below);
+}
+
+.qp-games:has(.qp-games-now:not([hidden])) .qp-games-head {
+	margin-top: var(--qp-layout-section-above);
+}
+
+.qp-games-head qp-section-label {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+}
+
+.qp-games-head qp-segmented {
+	flex: none;
+}
+
+/* Now: the offer's game's icon beside its words, its way under them (Start while a match's offer stands, Resume offers
+ * while paused) */
 .qp-games-now {
 	display: flex;
 	flex-direction: column;
@@ -13,11 +35,6 @@
 .qp-games-now-ways {
 	display: flex;
 	flex-direction: column;
-	gap: var(--qp-layout-space4);
-}
-
-.qp-games-now-ways:empty {
-	display: none;
 }
 
 .qp-games-now-head, .qp-game-window-head {
@@ -41,15 +58,13 @@
 	align-self: flex-start;
 }
 
+/* as many games a row as fit, two at the least: a tile is as wide as a move's cell and its card's edges */
 .qp-game-grid {
-	padding-bottom: var(--qp-layout-space6);
-}
-
-/* Moves per match: its heading over its three paces */
-.qp-games-pace {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space12);
+	--qp-gap: var(--qp-layout-space12);
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(calc(var(--qp-wide-move-cell-least) + 2 * var(--qp-layout-space10)),
+		calc((100% - var(--qp-gap)) / 2)), 1fr));
+	gap: var(--qp-layout-space16) var(--qp-gap);
 }
 
 /* the game's window: its content carries the game's icon and name as its heading, its × at the head row's corner with

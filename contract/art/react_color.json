@@ -1,0 +1,58 @@
+{
+  "move": "react_color",
+  "extra": true,
+  "once": true,
+  "view": "side",
+  "camera": {"yaw": 34, "pitch": 6},
+  "working": ["chest", "pauldron", "thigh"],
+  "poses": {
+    "stand": {
+      "pelvis": [-16, 94.2, 0],
+      "trunk": [2, 0, 0],
+      "head": [6, 0, 0],
+      "arms": {"fk": [6, 8, 18]},
+      "legs": {"foot": [-18, 13], "turn": 14, "knee_out": 8},
+      "contacts": ["toe_near", "toe_far", "ankle_near", "ankle_far"]
+    },
+    "lift": {
+      "from": "stand",
+      "pelvis": [-8, 92.5, 1.5],
+      "trunk": [4, 0, 0],
+      "head": [4, 0, 0],
+      "arm_near": {"fk": [-14, 12, 20]},
+      "arm_far": {"fk": [24, 8, 24]},
+      "leg_near": {"foot": [4, 13], "turn": 12, "y": 9, "lift": 6, "knee_out": 6},
+      "contacts": ["toe_far", "ankle_far"]
+    },
+    "land": {
+      "from": "stand",
+      "pelvis": [6, 89.5, 0],
+      "trunk": [4, 0, 0],
+      "head": [0, 0, 0],
+      "arm_near": {"fk": [-10, 20, 16]},
+      "arm_far": {"fk": [14, 14, 20]},
+      "leg_near": {"foot": [26, 13], "turn": 12, "knee_out": 6},
+      "leg_far": {"foot": [-18, 13], "turn": 14, "knee_out": 8},
+      "contacts": ["toe_near", "toe_far", "ankle_near", "ankle_far"]
+    },
+    "proud": {
+      "from": "land",
+      "pelvis": [5, 91, 0],
+      "trunk": [-1, 0, 0],
+      "chest": [-6, 0, 0],
+      "head": [-4, 0, 0],
+      "arm_near": {"fk": [-16, 30, 14]},
+      "arm_far": {"fk": [-6, 24, 16]}
+    }
+  },
+  "timeline": [
+    {"pose": "stand"},
+    {"hold": 0.1, "phase": "stand", "effort": 0.2},
+    {"to": "lift", "s": 0.35, "ease": "in", "phase": "step", "effort": 0.4},
+    {"to": "land", "s": 0.3, "ease": "out", "phase": "step", "effort": 0.7},
+    {"to": "proud", "s": 0.45, "phase": "show", "effort": 0.9},
+    {"hold": 0.8, "phase": "show", "effort": 0.8}
+  ],
+  "key": "proud",
+  "note": "A new colour: one step forward, the chest open, the sash and the crest in the colour."
+}

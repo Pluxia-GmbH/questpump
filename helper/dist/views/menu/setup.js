@@ -1,33 +1,33 @@
 // Your setup and Your moves on the computer (docs/ui.md, "The Menu on the computer"; the phones' Your setup and Your
-// moves, slice 34), in the addon's words (contract/sheet.json, through the topic): the card that a pump is on screen;
-// the Focus row (the focus in force, opening the focus window); the place in use (slice 51: its Row opens the places
-// window, views/places/places.js; while work mode runs Work mode with its equipment, opening the Work mode page, and
-// what follows is work mode's own equipment, slice 67) and where the player trains there (floor moves, room to move,
-// quiet) and its equipment as chips in the game's order, in its five groups (2026-11-03: each a head that opens and
-// closes its chips, with how many of its pieces are chosen while one is, a group with a chosen piece open at first),
-// with what the next pieces would open under them, each chip's Tooltip on hover and on keyboard focus (its name, what
-// it is, and while it is not chosen what it would open now, as the game's equipment tooltip; David, 2026-10-13: "Add a
-// hover explanation to the equpiments to give more details"); the Body switches and Your moves, the same on the
-// player's phones through the body's exchange (over them a card while they started empty because their file did not
-// read and no device filled them since); the pain flags, a switch per joint, a joint the game flagged named so; the
-// experience question as a Segmented, fixed once a ladder holds a rung (and then saying so); Moves per match as the
-// Games tab shows it (slice 48: the body's match_pace, `games.pace`, from the `games` topic). Your moves lists the
-// groups and the moves the player left out of pumps, each with its switch (what it does read after its name), a row
-// switched staying on the page until the player leaves it, so a slip is undone in place, and at its foot the Book row,
-// which opens the Book's Moves. Every switch and the Segmented move when the topic says the change holds, never before.
-// From the `menu.setup` topic (helper/crates/questpump-desk/src/menu_pages/setup.rs); the engine's part (the pain
-// flags, the focus, the start rungs, the equipment lines, what each piece would open) comes once it answers, and Rust
-// asks it again at every fold, merge of rows and change of profile.
+// moves, slice 34; in the iPhone's order since the design overhaul, 2026-12-22), in the addon's words
+// (contract/sheet.json, through the topic): the line that a pump is on screen; Where you train, the place in use with
+// its equipment (slice 51: its Row opens the places window, views/places/places.js; while work mode runs Work mode with
+// its equipment, opening the Work mode page, and what follows is work mode's own equipment, slice 67) over its three
+// switches (floor moves, room to move, quiet); Equipment as chips in the game's order, in its five groups (2026-11-03:
+// each a Row that opens and closes its chips, with how many of its pieces are chosen while one is, a group with a
+// chosen piece open at first), with what the next pieces would open under them, each chip's Tooltip on hover and on
+// keyboard focus (its name, what it is, and while it is not chosen what it would open now, as the game's equipment
+// tooltip; David, 2026-10-13: "Add a hover explanation to the equpiments to give more details"); Your pumps, the focus
+// in force (opening the focus window), Moves per match as the Games tab shows it (slice 48: the body's match_pace,
+// `games.pace`, from the `games` topic) and the experience question, each a Segmented in its Row, the question only
+// until a ladder holds a rung; the Body switches (over them a line while they started empty because their file did not
+// read and no phone filled them since); and the pain flags, a switch per joint, a joint the game flagged named so. Your
+// moves lists the groups and the moves the player left out of pumps, each with its switch (what it does read after its
+// name), a row switched staying on the page until the player leaves it, so a slip is undone in place, and at its foot
+// the Book row, which opens the Book's Moves. Every switch and the Segmented move when the topic says the change holds,
+// never before. From the `menu.setup` topic (helper/crates/questpump-desk/src/menu_pages/setup.rs); the engine's part
+// (the pain flags, the focus, the start rungs, the equipment lines, what each piece would open) comes once it answers,
+// and Rust asks it again at every fold, merge of rows and change of profile.
 
 import {get, intent} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
-import {covered, find, push, register} from "../../lib/router.js";
+import {find, push, register} from "../../lib/router.js";
 import {h} from "../../kit/element.js";
 import {focusGlyph, focusWindow} from "../hero/focus.js";
 import {page, watch, words} from "../page.js";
 import {openPlaces} from "../places/places.js";
 import {gearLine, placeName, placeShown} from "../places/words.js";
-import {paceRows} from "../games/games.js";
+import {paceControl} from "../games/games.js";
 
 /** Each switch's glyph, as the phones' Your setup leads its rows. */
 export const GLYPHS = {
@@ -60,13 +60,13 @@ function gearOpens(key, s, vocab) {
 	return open ? opensWords(open, vocab, "menu.free.gear.opens", "menu.free.gear.opens.plain") : null;
 }
 
-/** The equipment groups' words and glyphs, by the sheet's group key: literal keys, so the copy lint sees each read. */
+/** The equipment groups' words, by the sheet's group key: literal keys, so the copy lint sees each read. */
 const GROUPS = {
-	home: {words: () => t("places.gear.group.home"), glyph: "place_home"},
-	bars: {words: () => t("places.gear.group.bars"), glyph: "place_bars"},
-	weights: {words: () => t("places.gear.group.weights"), glyph: "place_dumbbell"},
-	cardio: {words: () => t("places.gear.group.cardio"), glyph: "stat_stamina"},
-	core: {words: () => t("places.gear.group.core"), glyph: "stat_strength"},
+	home: () => t("places.gear.group.home"),
+	bars: () => t("places.gear.group.bars"),
+	weights: () => t("places.gear.group.weights"),
+	cardio: () => t("places.gear.group.cardio"),
+	core: () => t("places.gear.group.core"),
 };
 
 /** The equipment in its groups (2026-11-03; the sheet's words' `gear_groups`, Library.lua `ns.GearGroups`), Your
@@ -78,15 +78,14 @@ export function gearGroups(w, chip) {
 	const groups = w.gear_groups.map((group) => {
 		const chips = group.gear.map((key) => byKey.get(key)).filter(Boolean).map(chip);
 		const box = h("div", {class: "qp-chips"}, ...chips);
-		const kind = GROUPS[group.key];
-		const head = h("qp-row", {heading: kind?.words() ?? "", glyph: kind?.glyph, trailing: "expander"});
+		const head = h("qp-row", {heading: GROUPS[group.key]?.() ?? "", trailing: "expander"});
 		const open = (on) => {
 			head.expanded = on;
 			box.hidden = !on;
 		};
 		head.addEventListener("click", () => open(!head.expanded));
 		open(false);
-		return {el: h("div", {class: "qp-gear-group"}, h("qp-card", {rows: true}, head), box), head, chips, open};
+		return {el: h("div", {class: "qp-gear-group"}, head, box), head, chips, open};
 	});
 	let drawn = false;
 	return {
@@ -192,40 +191,38 @@ export function gearChip(g, tooltip, press, effect = () => null) {
 
 register("desk.menu.setup", ({focus: wanted = null}) => {
 	const view = page({heading: t("menu.setup")});
-	const pumpOn = h("qp-card", {hidden: true}, words(t("menu.setup.pumpon"), "body"));
-	const focus = h("qp-row", {heading: t("menu.free.focus"), trailing: "value"});
-	const focusCard = h("qp-card", {rows: true, hidden: true}, focus);
-	// the place in use, opening the places window (Work mode while it runs, opening its page)
-	const placeRow = h("qp-row", {tile: true,
+	const pumpOn = words(t("menu.setup.pumpon"), "body");
+	// the place in use, opening the places window (Work mode while it runs, opening its page), over its three switches
+	const placeRow = h("qp-row", {
 		"on:click": () => (placeShown(get("places"))?.work ? push("desk.menu.work") : openPlaces())});
-	const place = h("qp-card", {rows: true});
+	const place = h("qp-card", {rows: true}, placeRow);
 	const gear = h("div");
 	let groups = null;
-	const opens = h("div", {class: "qp-part"});
-	const body = h("qp-card", {rows: true});
-	const bodyReset = h("qp-card", {hidden: true}, words(t("desk.menu.setup.body.reset"), "body"));
-	const moves = h("qp-row", {heading: t("menu.moves"), glyph: "star", trailing: "value",
-		"on:click": () => push("desk.menu.moves")});
-	const painPart = h("div", {class: "qp-part", hidden: true});
-	const pain = h("qp-card", {rows: true});
-	const experienceLabel = h("qp-section-label");
+	const opens = h("div", {class: "qp-setup-opens"});
+	const focus = h("qp-row", {heading: t("menu.free.focus"), trailing: "value", hidden: true});
+	const pace = paceControl();
+	const paceRow = h("qp-row", {heading: t("games.pace"), glyph: "link_game", trailing: "shown"});
+	paceRow.extra = pace.control;
 	const experience = h("qp-segmented");
-	const experienceNote = words("", "meta");
-	const pace = paceRows();
-	watch(view, "games", pace.draw);
-	painPart.append(h("qp-section-label", {label: t("menu.free.pain")}), pain);
+	const experienceRow = h("qp-row", {glyph: "star", trailing: "shown", hidden: true});
+	experienceRow.extra = experience;
+	const body = h("qp-card", {rows: true});
+	const bodyReset = words(t("desk.menu.setup.body.reset"), "body");
+	const pain = h("qp-card", {rows: true});
+	const painPart = h("div", {hidden: true}, h("qp-section-label", {label: t("menu.free.pain")}), pain);
 	let vocab = null;
 	let chooser = null;
 	let current = null;
 	focus.addEventListener("click", () => chooser?.open(vocab.focus, current?.look?.focus ?? 1));
 	experience.addEventListener("qp-change", (e) => intent("setup.experience", {answer: e.detail})
 		.catch(console.error));
-	view.body.append(pumpOn, focusCard,
-		h("qp-section-label", {label: t("places.row")}), h("qp-card", {rows: true}, placeRow),
-		h("qp-section-label", {label: t("menu.free.place")}), place,
+	view.body.append(pumpOn,
+		h("qp-section-label", {label: t("places.row")}), place,
 		h("qp-section-label", {label: t("menu.free.equipment")}), gear, opens,
-		h("qp-section-label", {label: t("menu.free.body")}), bodyReset, body, h("qp-card", {rows: true}, moves),
-		painPart, experienceLabel, experience, experienceNote, ...pace.nodes);
+		h("qp-section-label", {label: t("desk.menu.section.pumps")}),
+		h("qp-card", {rows: true}, focus, paceRow, experienceRow),
+		h("qp-section-label", {label: t("menu.free.body")}), bodyReset, body, painPart);
+	watch(view, "games", pace.draw);
 	const tooltip = pageTooltip(view);
 
 	/** The rows the sheet's words make, once: the place's and the body's switches, the chips, the joints. */
@@ -241,7 +238,7 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 			Object.assign(row.dataset, {key, gap: word.gap});
 			return row;
 		};
-		place.replaceChildren(...PLACE.map(switchRow).filter(Boolean));
+		place.replaceChildren(placeRow, ...PLACE.map(switchRow).filter(Boolean));
 		body.replaceChildren(...BODY.map(switchRow).filter(Boolean));
 		groups = gearGroups(w, (g) => {
 			const chip = gearChip(g, tooltip, () => intent("setup.gear", {key: g.key, on: !chip.selected})
@@ -250,11 +247,11 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 		});
 		gear.replaceChildren(groups.el);
 		pain.replaceChildren(...w.joints.map((j) => {
-			const row = toggle(j.name, "mark_report", (on) => intent("setup.pain", {joint: j.id, on}));
+			const row = toggle(j.name, null, (on) => intent("setup.pain", {joint: j.id, on}));
 			row.dataset.joint = String(j.id);
 			return row;
 		}));
-		experienceLabel.label = experience.label = w.experience.title;
+		experienceRow.heading = experience.label = w.experience.title;
 		experience.options = w.experience.answers.map((a) => ({value: a.key, label: a.name}));
 		chooser = focusWindow((id) => intent("setup.focus", {focus: id}).catch(console.error));
 	}
@@ -264,7 +261,7 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 		current = s;
 		pumpOn.hidden = !s.pump_on;
 		bodyReset.hidden = !s.body_reset;
-		for (const row of place.children) row.checked = s.place[row.dataset.key];
+		for (const row of place.children) if (row !== placeRow) row.checked = s.place[row.dataset.key];
 		for (const row of body.children) row.checked = s.switches[row.dataset.key];
 		for (const chip of groups.chips) {
 			const g = vocab.gear.find((piece) => piece.key === chip.dataset.key);
@@ -274,13 +271,10 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 		}
 		groups.draw();
 		tooltip.shownAt?.tip?.();
-		moves.value = s.moves.count ? t("menu.moves.count", {count: s.moves.count}) : t("menu.moves.none");
 		experience.value = s.experience;
 		const look = s.look;
-		focusCard.hidden = painPart.hidden = !look;
-		experience.disabled = Boolean(look?.started);
-		experienceNote.textContent = t("menu.free.experience.locked");
-		experienceNote.hidden = !look?.started;
+		focus.hidden = painPart.hidden = !look;
+		experienceRow.hidden = !look || look.started;
 		if (look) {
 			const chosen = vocab.focus.find((f) => f.id === (look.focus ?? 1));
 			focus.value = chosen?.name ?? null;
@@ -299,7 +293,8 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 	watch(view, "places", (p) => {
 		const shown = placeShown(p);
 		placeRow.heading = placeName(shown);
-		placeRow.meta = shown?.work ? gearLine(shown) : t("expedition.place.hint");
+		placeRow.meta = gearLine(shown);
+		placeRow.hint = shown?.work ? null : t("expedition.place.hint");
 		placeRow.glyph = shown?.glyph ?? null;
 	});
 
@@ -322,7 +317,7 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 	view.primary = () => {
 		const target = named();
 		target?.scrollIntoView({block: "center"});
-		return target ?? (current?.look ? focus : place.firstElementChild);
+		return target ?? placeRow;
 	};
 	return view;
 });
@@ -330,15 +325,13 @@ register("desk.menu.setup", ({focus: wanted = null}) => {
 register("desk.menu.moves", () => {
 	const view = page({heading: t("menu.moves")});
 	const list = h("qp-card", {rows: true});
-	const none = h("qp-card", {}, words(t("menu.moves.out.none"), "body"));
+	const none = words(t("menu.moves.out.none"), "body");
 	// the rows the page shows: those it opened with and every one added while it stands, a group's by its key
 	const groups = new Map();
 	const moves = new Map();
-	// the Book's row while it can open (none over a pump, whose cover holds the tabs: its Settings opens this page)
-	const book = covered() ? null
-		: h("qp-card", {rows: true},
-			h("qp-row", {heading: t("bar.book"), glyph: "action_book", trailing: "nav", "on:click": find}));
-	view.body.append(...[h("qp-section-label", {label: t("menu.moves.out")}), list, none, book].filter(Boolean));
+	const book = h("qp-card", {rows: true, class: "qp-menu-apart"},
+		h("qp-row", {heading: t("bar.book"), glyph: "action_book", trailing: "nav", "on:click": find}));
+	view.body.append(h("qp-section-label", {label: t("menu.moves.out")}), list, none, book);
 	watch(view, "menu.setup", (s) => {
 		for (const g of s.moves.groups) {
 			if (groups.has(g.key)) continue;

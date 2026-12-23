@@ -1,40 +1,40 @@
-// The Saga on the computer (the Log's place under its players' name since 2026-10-15; docs/ui.md, "The Saga"; board
-// A-Day; the phones' LogTab), from `log` (questpump-desk/src/log.rs, questpump-desk/src/saga.rs) and `book.words` (the moves' words, the qualities,
-// the muscles, the felt-unwell word) with the body's figure from `book`: the root's TopBar with the compact gold Share
-// today before the gear (the Share window on today's Saga card; none while today has no move), today's chapter
-// (views/log/chapter.js: the hero, its tiles and its pumps, each pump opening its page), with Pro "Your weeks" (each
-// game week's days in the moves' steps, newest first, with the steps' legend; the moves per week as stacked columns by
-// where they were done; none before a game day with a pump), then Earlier chapters, newest first: a row an earlier day
-// with a move on one line (its chapter's tag, its date, its word with its gem or Best day ever with the star, and its
-// moves at the row's end, the columns lined up down the list; stacked on a narrow page) and a quiet row a game day with
-// pumps and no move done (its date and No moves), each opening its page (desk.log.day), Show more chapters at the foot
-// while older ones wait. Before the first pump the EmptyState with Start a pump; before today's first move the hero's No
-// moves yet today and Start a pump, the phones' one primary, which follows the pump's gate as Hero's does; before the
-// first build the busy pips. On the first open each game day on this computer the chapter plays its reveal once (the
-// strip grows, the number counts up, the muscles light; under Reduce Motion none of it) with the reveal sound, once the
-// page is seen (the window in front and shown, no cover nor a window over it, and no best-day moment showing or due: it
-// plays as that closes), then says so (`log.revealed`). Scrolled away from its top the page holds the book it shows
+// The Saga on the computer (the Log's place under its players' name since 2026-10-15; docs/ui.md, "The Saga";
+// docs/design/principles.md: look back on what I did; the phones' LogTab), from `log` (questpump-desk/src/log.rs,
+// questpump-desk/src/saga.rs) and `book.words` (the moves' words, the qualities, the muscles, the felt-unwell word)
+// with the body's figure from `book`: the root's TopBar with the round Share (the Share window on the day's card)
+// before the gear; today, or before its first move the last day that has one (views/log/chapter.js: its number, its
+// moves by name, its muscles, its strip, its week and its pumps, each pump opening its page); with Pro "Your weeks"
+// (each game week's days in the moves' steps, newest first, with the steps' legend; the moves per week as stacked
+// columns by where they were done; none before a game day with a pump); then Earlier chapters, newest first: a row an
+// earlier day (its date over its word with its gem, or Best day ever with the star, its moves at the end; No moves for
+// a game day whose pumps did none), each opening its page (desk.log.day), Show more chapters at the foot while older
+// ones wait. Before the first pump No pumps yet in the page's middle, with pumps and no day with a move No moves yet
+// today, each over the Quick pump at the page's foot, as Hero's (hero.js `startPump`); before the first
+// build the busy pips. On the first open each game day on this computer today plays its reveal once (the number counts
+// up, the muscles light, the strip grows; under Reduce Motion none of it) with the reveal sound, once the page is seen
+// (the window in front and shown, no cover nor a window over it, and no best-day moment showing or due: it plays as
+// that closes), then says so (`log.revealed`). Scrolled away from its top the page holds the book it shows
 // (views/log/held.js): a newer one waits behind the "N new moves" pill and applies at the top, and Show more's answer
 // applies where the reader is. Every redraw keeps the keyboard focus on the control it was on, the bar's included, or
-// where that control went (Show more's last press, a pump row gone) on the one now in its place; where Start a pump
-// gave way to the hero, on Share today, and where Share today went (a new game day's first book), on Start a pump, else
-// the page's heading. No Apple Health or Health Connect minutes: those stay on the phones.
+// where that control went (Show more's last press, a pump row gone) on the one now in its place; where the Quick pump
+// gave way to a day, on Share, else on the page's heading. No Apple Health or Health Connect minutes: those stay on the
+// phones.
 
 import {intent} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
 import {focusView, keepFocus, topWindow} from "../../lib/focus.js";
 import {clock, LOCALE} from "../../lib/format.js";
 import {covered, push, register} from "../../lib/router.js";
-import {chapterWords, dayMonth, dayWord, heroSpoken, longDate, noon, number, shortDate, unit} from "../../lib/saga.js";
+import {dayMonth, noon, number, shortDate, unit} from "../../lib/saga.js";
 import {feedback} from "../../lib/sound.js";
 import {openShare} from "../../lib/share.js";
-import {h, qualityNumber} from "../../kit/element.js";
+import {h} from "../../kit/element.js";
 import {page, watch} from "../page.js";
 import {loading} from "../book/book.js";
 import {WEEK_SLOTS, legend, weekPlot} from "../book/charts.js";
 import {startPump} from "../hero/hero.js";
 import {momentDue} from "./best.js";
-import {chapter, context} from "./chapter.js";
+import {chapter, context, dayWordMark} from "./chapter.js";
 import {holdBook} from "./held.js";
 
 export const PUMP = "desk.log.pump";
@@ -47,8 +47,8 @@ const LIST = new Intl.ListFormat(LOCALE, {type: "conjunction", style: "narrow"})
 const TIME = new Intl.DateTimeFormat(LOCALE, {timeStyle: "short"});
 const WEEKDAY = new Intl.DateTimeFormat(LOCALE, {weekday: "narrow"});
 
-/** A game day's name over a pump's page: today's and yesterday's in words, any other its weekday and date, with its
- * year outside this one (`key` "2026-10-06", `ago` the game days before today's). */
+/** A game day's name, over its moves and its pumps' pages: today's and yesterday's in words, any other its weekday and
+ * date, with its year outside this one (`key` "2026-10-06", `ago` the game days before today's). */
 export function dayName(key, ago) {
 	if (ago === 0) return t("log.today");
 	if (ago === 1) return t("log.yesterday");
@@ -168,7 +168,7 @@ function proWeeks(log, mapSteps) {
 		const words = weekWords(week);
 		const dots = h("qp-week-dots", {steps: true, label: `${words.label}: ${words.facts}`});
 		dots.days = week.days;
-		return h("div", {class: "qp-week-row"}, h("span", {class: "qp-type-caps qp-chart-date", text: words.date,
+		return h("div", {class: "qp-week-row"}, h("span", {class: "qp-type-small qp-chart-date", text: words.date,
 			"aria-hidden": "true"}), dots);
 	});
 	const steps = stepWords(mapSteps);
@@ -185,21 +185,21 @@ function proWeeks(log, mapSteps) {
 	const colours = ["var(--qp-surface-chart-game)", "var(--qp-surface-chart-catch-up)", "var(--qp-surface-chart-app)"];
 	const kinds = [t("log.weeks.game"), t("log.weeks.catchup"), t("log.weeks.app")];
 	const columns = weekPlot(shown, "stack", colours, (w) => w.split, t("log.weeks.moves"));
-	return h("qp-card", {class: "qp-pro-weeks"},
-		h("div", {class: "qp-chart"}, h("h3", {class: "qp-type-body-strong", text: t("log.weeks.days")}), head, ...rows,
-			stepLegend),
-		h("div", {class: "qp-chart"}, h("h3", {class: "qp-type-body-strong", text: t("log.weeks.moves")}), columns,
+	return [
+		h("qp-section-label", {label: t("log.weeks.title")}),
+		h("qp-card", {class: "qp-pro-weeks"}, h("div", {class: "qp-chart"}, head, ...rows, stepLegend)),
+		h("qp-section-label", {label: t("log.weeks.moves")}),
+		h("qp-card", {class: "qp-pro-weeks"}, h("div", {class: "qp-chart"}, columns,
 			legend([...kinds.map((label, i) => ({label, colour: colours[i]})),
-				...(shown.some((w) => w.star) ? [{star: true}] : [])])));
+				...(shown.some((w) => w.star) ? [{star: true}] : [])])))];
 }
 
-/** A pump's row in its day's card, opening its page (`open`): its XP shown "+75" and read "75 XP". */
-export function pumpRow(e, place, unwell, open) {
-	const row = h("qp-row", {heading: title(e), meta: meta(e, unwell), glyph: glyphOf(e),
-		trailing: e.xp ? "value" : "nav", value: e.xp ? t("log.xp", {xp: e.xp}) : null,
+/** A pump's row, opening its page (`open`): its XP shown "+75" and read "75 XP". */
+export function pumpRow(e, unwell, open) {
+	return h("qp-row", {heading: title(e), meta: meta(e, unwell), glyph: glyphOf(e), tile: true,
+		trailing: e.xp ? "action" : "nav", value: e.xp ? t("log.xp", {xp: e.xp}) : null, number: true,
 		"value-spoken": e.xp ? t("kit.pill.xp", {amount: e.xp}) : null, "data-focus-key": `pump:${e.id}`,
 		"on:click": open});
-	return h("qp-card-row", {place}, row);
 }
 
 /** A pump's kind tile: a pump of the game's or of an app is a pump; a level-up's the XP; a catch-up's the arrow. */
@@ -209,34 +209,17 @@ function glyphOf(e) {
 	return "action_pump";
 }
 
-/** A day's word as the kit's QualityWord, its gem and its word in its tone (Rare day), or Best day ever in gold after
- * the star; none before the gate. */
-function dayWordMark(quality) {
-	const word = dayWord(quality);
-	if (!word) return "";
-	if (quality !== "legendary") {
-		return h("qp-quality-word", {class: "qp-chapter-word", quality: qualityNumber(quality), word});
+/** An earlier day's row, opening its page: its date over its word, its moves at the end; No moves for a game day whose
+ * pumps did none. */
+function chapterRow(c) {
+	const row = h("qp-row", {heading: shortDate(c.day), meta: c.chapter ? null : t("saga.nomove"), trailing: "action",
+		"data-focus-key": `chapter:${c.day}`, "on:click": () => push(DAY, {day: c.day, chapter: c.chapter ?? null})});
+	if (c.chapter) {
+		row.under = [dayWordMark(c.quality)].filter(Boolean);
+		row.extra = h("span", {class: "qp-day-count"}, h("b", {class: "qp-type-num-row", text: number(c.moves)}), " ",
+			h("span", {class: "qp-type-meta", text: unit(c.moves, "move")}));
 	}
-	return h("span", {class: "qp-chapter-word qp-chapter-best"}, h("qp-art", {name: "star"}), word);
-}
-
-/** An earlier day's row under Earlier chapters, opening its page: a chapter's tag, date, word and moves on one line
- * (the columns lined up down the list); a game day with pumps and no move done its date and No moves. */
-function chapterRow(c, place) {
-	const open = () => push(DAY, {day: c.day, chapter: c.chapter ?? null});
-	const date = h("span", {class: "qp-type-caps qp-chapter-date", text: shortDate(c.day)});
-	if (!c.chapter) {
-		return h("qp-card-row", {place}, h("button", {type: "button", class: "qp-chapter-row qp-chapter-quiet",
-			"data-focus-key": `chapter:${c.day}`, "aria-label": [longDate(c.day), t("saga.nomove")].join(", "),
-			"on:click": open}, h("span", {class: "qp-chapter-tag", "aria-hidden": "true"}), date,
-		h("span", {class: "qp-chapter-word", text: t("saga.nomove")})));
-	}
-	return h("qp-card-row", {place}, h("button", {type: "button", class: "qp-chapter-row",
-		"data-focus-key": `chapter:${c.day}`, "aria-label": heroSpoken(c), "on:click": open},
-	h("span", {class: "qp-chapter-tag"}, h("qp-slant-tag", {label: chapterWords(c.chapter), tone: "dim"})), date,
-	dayWordMark(c.quality), h("i", {class: "qp-chapter-rule"}),
-	h("span", {class: "qp-chapter-count qp-saga-counted"}, h("b", {class: "qp-chapter-moves", text: number(c.moves)}),
-		h("span", {class: "qp-type-meta", text: unit(c.moves, "move")}))));
+	return row;
 }
 
 /** What the root draws of a book: none of the reveal's flag (so the motion it played stays), an earlier chapter's
@@ -260,17 +243,8 @@ function newMoves(shown, newer) {
 	return count;
 }
 
-/** Before today's first move: No moves yet today, and Start a pump. */
-function noMoves(day, begin) {
-	return [h("div", {class: "qp-saga-hero qp-saga-none"},
-		h("div", {class: "qp-saga-head"}, day.chapter ? h("qp-slant-tag", {label: chapterWords(day.chapter)}) : "",
-			h("span", {class: "qp-type-caps qp-saga-date", text: shortDate(day.day)})),
-		h("h2", {class: "qp-type-heading", text: t("saga.none.title")})), begin.el];
-}
-
 register("log", () => {
 	const view = page({heading: t("bar.log"), root: true});
-	view.el.classList.add("qp-saga-page");
 	view.body.classList.add("qp-saga");
 	let mapSteps = [4, 10];
 	let wordsTopic = null;
@@ -280,16 +254,19 @@ register("log", () => {
 	let moreAsked = false;
 	const begin = startPump(view);
 	begin.start.setAttribute("data-focus-key", "start");
+	begin.el.hidden = true;
+	view.el.append(begin.el);
+	/** The day the page opens on: today, or before its first move the last day that has one; none without either. */
+	const dayOf = (log) => (log.today.moves > 0 ? log.today : log.last);
 	const share = (kind) => {
 		const log = hold.book;
-		if (log) openShare({kind, day: log.today, ctx: context(wordsTopic, book, log.plan)});
+		if (log && dayOf(log)) openShare({kind, day: dayOf(log), ctx: context(wordsTopic, book)});
 	};
-	const shareToday = h("qp-primary-button", {label: t("saga.share.today"), glyph: "mark_share", compact: true,
-		"data-focus-key": "share:today", "on:click": () => share("day")});
-	// where the control the focus was on went: Start a pump giving way to the hero, or the bar's Share today going, gives
-	// it to the page's start (Share today, Start a pump, else the heading), any other to the control now in its place
-	const nearest = (key, near) => (key === "start" || key === "share:today" ? focusView(view) : near());
-	// over the whole page, since the redraw sets the bar's Share today too
+	const shareDay = h("qp-round-button", {icon: "share", "data-focus-key": "share:day", "on:click": () => share("day")});
+	// where the control the focus was on went: the Quick pump giving way to a day, or the bar's Share going, gives it
+	// to the page's start (Share, the Quick pump, else the heading), any other to the control now in its place
+	const nearest = (key, near) => (key === "start" || key === "share:day" ? focusView(view) : near());
+	// over the whole page, since the redraw sets the bar's Share too
 	const draw = () => keepFocus(view.el, () => {
 		const log = hold.book;
 		if (!log || !wordsTopic) {
@@ -301,29 +278,31 @@ register("log", () => {
 		const drawn = JSON.stringify([drawnOf(log), book?.figure]);
 		if (drawn === shown) return;
 		shown = drawn;
-		const today = log.today;
-		view.bar.action = today.moves > 0 ? shareToday : null;
-		const ctx = {...context(wordsTopic, book, log.plan), share};
+		const day = dayOf(log);
+		if (day) shareDay.spoken = t(day === log.today ? "saga.share.today" : "saga.share.day");
+		view.bar.action = day ? shareDay : null;
+		begin.el.hidden = Boolean(day);
+		view.el.classList.toggle("qp-footed", !day);
+		const ctx = {...context(wordsTopic, book), share};
 		const parts = [];
 		reveal = null;
 		if (!log.ever) {
-			parts.push(h("qp-empty-state", {glyph: "action_log", heading: t("log.empty.title")}), begin.el);
-		} else if (today.moves === 0) {
-			parts.push(...noMoves(today, begin));
-		} else {
-			const c = chapter(today, ctx, true);
+			parts.push(h("qp-empty-state", {glyph: "action_log", heading: t("log.empty.title")}));
+		} else if (day) {
+			const c = chapter(day, ctx);
 			parts.push(...c.parts);
-			reveal = c.reveal;
+			if (day === log.today) reveal = c.reveal;
+		} else {
+			parts.push(h("h2", {class: "qp-type-heading", text: t("saga.none.title")}));
 		}
 		// Pro's weeks once a game day has a pump: before it no block stands for them
 		if (log.pro && log.weeks.length) {
-			parts.push(h("qp-section-label", {label: t("log.weeks.title")}), proWeeks(log, mapSteps));
+			parts.push(...proWeeks(log, mapSteps));
 		}
-		if (log.chapters.length) {
-			const n = log.chapters.length;
-			parts.push(h("qp-section-label", {label: t("saga.chapters")}), h("div", {class: "qp-log-day qp-chapters"},
-				...log.chapters.map((c, i) => chapterRow(c, n === 1 ? "alone" : i === 0 ? "first"
-					: i === n - 1 ? "last" : "middle"))));
+		const earlier = log.chapters.filter((c) => c.day !== day?.day);
+		if (earlier.length) {
+			parts.push(h("qp-section-label", {label: t("saga.chapters")}), h("qp-card", {rows: true},
+				...earlier.map(chapterRow)));
 		}
 		if (log.more) {
 			parts.push(h("qp-quiet-button", {label: t("saga.chapters.more"), "data-focus-key": "more",
@@ -382,8 +361,6 @@ register("log", () => {
 		if (asked) moreAsked = false;
 		hold.take(l, asked);
 	});
-	// the page's one primary: Share today once today has a move, else Start a pump
-	view.primary = () => (shareToday.isConnected ? shareToday : begin.el.isConnected ? begin.start
-		: view.body.querySelector(".qp-chapter-row"));
+	view.primary = () => (shareDay.isConnected ? shareDay : !begin.el.hidden ? begin.start : null);
 	return view;
 });

@@ -8,8 +8,9 @@ and pruned here and checked by `--check`.
 
     contract/figures/loops/<owner>.mp4    each owner's film of the current build (HEVC hvc1, one rep at 30 fps), the
                                           bytes build.py wrote, never re-encoded; every library move is its own owner
-                                          (2026-10-09: a timing variant's film is its own run table over its reference
-                                          move's frames, so it plays at the variant's tempo); since slice 29 a stacked
+                                          (2026-10-09: a timing variant's film is its reference's motion at the variant's
+                                          times, so it plays at the variant's tempo), a picture of its own for every
+                                          tick that moves (2026-12-21); since slice 29 a stacked
                                           film, SIDE wide and TINT + SIDE high: the base (the sash and the crest a very
                                           dark indigo, the cloth's light removed) on the card in rows 0 to SIDE - 1, a
                                           GUARD-px black band, the tint (the cloth's light on black) in rows TINT to
@@ -41,7 +42,10 @@ and pruned here and checked by `--check`.
                                           `streak_banner`): its key pose's render cut with a crop of that frame into an
                                           EXTRA_SIDE-px square (no film: the share cards draw it larger than a move's),
                                           in crimson and keyed as an owner's still is, beside it the same frame's tint,
-                                          written by build.py `build_extra` and taken from the build as a film is
+                                          written by build.py `build_extra` and taken from the build as a film is; a
+                                          reaction (`once`, 2026-12-21: `react_record`, `react_level`, `react_color`,
+                                          `react_done`) has both films as an owner does, played once, and its SIDE-px
+                                          still and tint are cut from the film's last frame, on which it ends
     contract/figures/pairs/<owner>.key.png and <owner>.fault.png
                                           the right-versus-wrong pair of an owner with a fault (slice 22): the key pose
                                           and the fault still, each a cell of the loop on its card (build.py
@@ -72,7 +76,8 @@ and pruned here and checked by `--check`.
                                           colour, the crimson (`crimson`, tokens.json `figureCrimson`) and the films'
                                           layout (`film`: `side`, the square, and `tint`, the tint half's first row);
                                           per extra (`extras`) its still's box, fade and tile, read off the still drawn
-                                          over the card (no loop: it has no film); every file's sha256; and
+                                          over the card (no loop: it has no film), a reaction's `loop` its film's
+                                          length; every file's sha256; and
                                           `films_digest`, the H.264 films' set (films_digest():
                                           the first 16 hex digits of the sha256 over each films/ name and its sha256),
                                           which names the desktop app's download and its folder
@@ -116,9 +121,9 @@ version is the cache key, and an unchanged file keeps its blob.
                                                   (contract/moves.json) has no entry, film (both encodings), still or
                                                   tint still, an owner with a fault no pair or no pair tints, an extra
                                                   (a motion file with "extra": true) no entry, numbers, or still and
-                                                  tint of EXTRA_SIDE square, or a name a library move or owner holds,
-                                                  when an
-                                                  entry differs from what QuestPump_FigArmor/pack.json gives, when an
+                                                  tint of EXTRA_SIDE square, a reaction ("once": true) no films or
+                                                  loop, or stills not of SIDE, or a name a library move or owner holds,
+                                                  when an entry differs from what QuestPump_FigArmor/pack.json gives, when an
                                                   owner's numbers are missing or out of the square, when the crimson
                                                   differs from tokens.json's `figureCrimson` or the film layout from
                                                   this file's, when a film's track is not SIDE x (TINT + SIDE), not its
@@ -219,8 +224,10 @@ ABOUT = ("The move figures of the phones (design v3 §11) and the desktop app (s
          "here), and the folder it keeps it in. Beside the moves, `extras` names each figure that is no library "
          "move (tools/figures/motion.py `extra`; the streak card's standard-bearer, streak_banner) with its still's "
          "box, fade and tile as an owner's, read off its still: stills/<extra>.png, " + str(EXTRA_SIDE) + " px "
-         "square, its key pose in crimson keyed as an owner's still is, with its tint stills/<extra>.t.png; an "
-         "extra has no film and no loop.")
+         "square, its key pose in crimson keyed as an owner's still is, with its tint stills/<extra>.t.png; it has no "
+         "film and no loop. An extra with a `loop` is a reaction to a win (motion.py `once`): it has both films, played "
+         "once and never as a loop, loop seconds long, and its still, in the films' square, is their last frame, on "
+         "which it can stand still.")
 # Reading a loop's frames (8-bit RGB as ffmpeg decodes them): the card itself decodes within NOISE levels of its mode;
 # the figure and its props are more than STRONG levels lighter than the card; a floor's light is FLOOR to STRONG
 # levels lighter and warm (red at least WARM above blue: the dark armour is blue); an edge cuts it where at least CUT
@@ -336,9 +343,10 @@ def library():
 
 
 def extras():
-    """The extras' names, sorted: every motion file in contract/art that says `"extra": true` (motion.py; its `move`,
-    else its file's name). A file that does not read is left to `figures.py check`, which fails on it."""
-    out = []
+    """The extras by name in order, each with whether it is a reaction (`"once": true`: it has films and its still is
+    cut from them): every motion file in contract/art that says `"extra": true` (motion.py; its `move`, else its file's
+    name). A file that does not read is left to `figures.py check`, which fails on it."""
+    out = {}
     for name in sorted(os.listdir(ART)):
         if not name.endswith(".json") or name == "approvals.json":
             continue
@@ -347,13 +355,18 @@ def extras():
         except (OSError, ValueError):
             continue
         if isinstance(spec, dict) and spec.get("extra") is True:
-            out.append(spec.get("move", name[:-len(".json")]))
-    return out
+            out[spec.get("move", name[:-len(".json")])] = spec.get("once") is True
+    return dict(sorted(out.items()))
 
 
-def extra_files(name):
-    """An extra's two files in the table: its still and its tint."""
+def still_files(name):
+    """An owner's or an extra's still and its tint in the table."""
     return [f"{STILLS}/{name}.png", f"{STILLS}/{name}{TINTED}"]
+
+
+def film_files(name):
+    """An owner's or a reaction's two films in the table."""
+    return [f"{folder}/{name}.mp4" for folder in CODECS]
 
 
 def png_size(path):
@@ -443,7 +456,7 @@ def frames(path):
     if size != (SIDE, TINT + SIDE):
         sys.exit(f"publish: {os.path.relpath(path, ROOT)} is {size}, not the {SIDE} x {TINT + SIDE} film "
                  f"(figures.py films rebuilds it)")
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True, check=True).stdout
     f = np.frombuffer(raw, np.uint8).reshape(-1, TINT + SIDE, SIDE, 3)
     return f[:, :SIDE], f[:, TINT:]
@@ -572,16 +585,18 @@ def films_digest(files):
     return hashlib.sha256(lines.encode()).hexdigest()[:16]
 
 
-def publish(built=None):
+def publish(built=None, pairs=True):
     """Brings the build's films (both encodings) and pairs into contract/figures, every owner's, or with `built` (the
     moves a build filmed) only theirs, the other owners keeping their committed files (the build folder is a cache
-    that may hold renders of other trees and runs); a timing variant's pair is its reference move's build stills under
-    its own name (drawn_from). Then cuts an owner's still, its tint and its numbers from its film and reads its loop
+    that may hold renders of other trees and runs), and without `pairs` (`figures.py films`, which writes none) every
+    owner its committed pair; a timing variant's pair is its reference move's build stills under its own name
+    (drawn_from). Then cuts an owner's still, its tint and its numbers from its film and reads its loop
     off the film, but keeps the committed ones where they stand (`stands`: cut from this film at this key second, in
     this crimson and layout, by this VERSION), since the same picture comes out of pngquant 2.18 and 3.0.3 as different
     bytes and each machine would rewrite the other's stills; writes the table and copies player.js again (players()).
-    An extra's still and tint come from the build as a film does (`built` naming it, or every extra), and its numbers
-    are read off its still."""
+    A reaction (an extra's `once`) is taken and cut as an owner is, its still the film's last frame, on which it ends;
+    any other extra's still and tint come from the build as a film does (`built` naming it, or every extra), and its
+    numbers are read off its still."""
     import pack as P
     pack = load(PACK)
     moves = entries(pack)
@@ -594,10 +609,11 @@ def publish(built=None):
     files, missing = {}, []
     for folder in (LOOPS, FILMS, STILLS, PAIRS):
         os.makedirs(os.path.join(OUT, folder), exist_ok=True)
+    reactions = [name for name, once in extra.items() if once]
+    owners += reactions
     for owner in owners:
-        for folder in (LOOPS, FILMS):
-            name = f"{folder}/{owner}.mp4"
-            src, dst = os.path.join(BUILD, folder, owner + ".mp4"), os.path.join(OUT, name)
+        for name in film_files(owner):
+            src, dst = os.path.join(BUILD, name), os.path.join(OUT, name)
             if owner in fresh and os.path.exists(src):
                 take(src, dst)
             elif not os.path.exists(dst):
@@ -607,14 +623,14 @@ def publish(built=None):
     for name in sorted(pair_names(moves)):
         owner, rest = pair_owner(name)
         src, dst = os.path.join(BUILD, STILLS, f"{drawn_from(pack, owner)}.{rest}"), os.path.join(OUT, name)
-        if owner in fresh and os.path.exists(src):
+        if pairs and owner in fresh and os.path.exists(src):
             take(src, dst)
         elif not os.path.exists(dst):
             missing.append(name)
             continue
         files[name] = sha256(dst)
     for name in extra:
-        for rel in extra_files(name):
+        for rel in [] if name in reactions else still_files(name):
             src, dst = os.path.join(BUILD, rel), os.path.join(OUT, rel)
             if name in fresh and os.path.exists(src):
                 take(src, dst)
@@ -624,10 +640,14 @@ def publish(built=None):
             files[rel] = sha256(dst)
     if missing:
         sys.exit(f"publish: {len(missing)} files neither built nor committed (make figures MOVES=...): {missing}")
-    key_of = {e["owner"]: e["key"] for e in shown(moves)}
+    lengths = {owner: round(film_track(os.path.join(OUT, LOOPS, owner + ".mp4"))[4], PLACES) for owner in owners}
+    # a reaction's still is its film's last frame, the one a player seeking to its end shows
+    key_of = {**{e["owner"]: e["key"] for e in shown(moves)}, **{name: lengths[name] for name in reactions}}
     film = {"side": SIDE, "tint": TINT}
-    was_key = {e["owner"]: e["key"] for e in shown(old.get("moves", {}))}
-    had, was = old.get("owners", {}), old.get("files", {})
+    was_extra = {name: n for name, n in old.get("extras", {}).items() if "loop" in n}
+    was_key = {**{e["owner"]: e["key"] for e in shown(old.get("moves", {}))},
+               **{name: n["loop"] for name, n in was_extra.items()}}
+    had, was = {**old.get("owners", {}), **was_extra}, old.get("files", {})
     # what every still is cut by, besides its own film and key second
     same = (old.get("version"), old.get("crimson"), old.get("film")) == (VERSION, colour, film)
 
@@ -635,7 +655,7 @@ def publish(built=None):
         """Whether the owner's committed still, tint and numbers are the ones cut from its film as it now stands: the
         table as it was names this film (its sha256) and this key second for it, and both files carry the table's
         sha256."""
-        loop, stills = f"{LOOPS}/{owner}.mp4", (f"{STILLS}/{owner}.png", f"{STILLS}/{owner}{TINTED}")
+        loop, stills = f"{LOOPS}/{owner}.mp4", still_files(owner)
         return (same and owner in had and was_key.get(owner) == key_of[owner] and was.get(loop) == files[loop]
                 and all(os.path.isfile(os.path.join(OUT, n)) and sha256(os.path.join(OUT, n)) == was.get(n)
                         for n in stills))
@@ -649,7 +669,7 @@ def publish(built=None):
     def one(owner):
         cut = os.path.join(tmp, owner + ".png")
         found = cut_still(owner, key_of[owner], pack["hz"], cut, colour)
-        found["loop"] = round(film_track(os.path.join(OUT, LOOPS, owner + ".mp4"))[4], PLACES)
+        found["loop"] = lengths[owner]
         for name in (owner + ".png", owner + TINTED):
             take(os.path.join(tmp, name), os.path.join(OUT, STILLS, name))
         return owner, found
@@ -661,8 +681,7 @@ def publish(built=None):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for owner in owners:
-        for name in (owner + ".png", owner + TINTED):
-            files[f"{STILLS}/{name}"] = sha256(os.path.join(OUT, STILLS, name))
+        files.update({name: sha256(os.path.join(OUT, name)) for name in still_files(owner)})
     pruned = []
     for folder in (LOOPS, FILMS, STILLS, PAIRS):
         for name in sorted(os.listdir(os.path.join(OUT, folder))):
@@ -670,8 +689,9 @@ def publish(built=None):
                 os.remove(os.path.join(OUT, folder, name))
                 pruned.append(f"{folder}/{name}")
     table = {"about": ABOUT, "version": VERSION, "card": P.BG_HEX, "crimson": colour,
-             "film": film, "moves": moves, "owners": numbers,
-             "extras": {name: still_numbers(os.path.join(OUT, STILLS, name + ".png"), P.BG_HEX) for name in extra},
+             "film": film, "moves": moves, "owners": {o: n for o, n in numbers.items() if o not in extra},
+             "extras": {name: numbers[name] if once else still_numbers(os.path.join(OUT, STILLS, name + ".png"),
+                                                                       P.BG_HEX) for name, once in extra.items()},
              "files": files, "films_digest": films_digest(files)}
     with open(path, "w") as fh:
         json.dump(table, fh, indent=1, sort_keys=True, ensure_ascii=False)
@@ -680,7 +700,7 @@ def publish(built=None):
     size = {kind: sum(os.path.getsize(os.path.join(OUT, n)) for n in files if n.startswith(kind + "/"))
             for kind in (LOOPS, FILMS, STILLS, PAIRS)}
     tints = sum(os.path.getsize(os.path.join(OUT, n)) for n in files if n.endswith(TINTED))
-    print(json.dumps({"moves": len(moves), "owners": len(owners), "extras": len(extra), "film_bytes": size[LOOPS],
+    print(json.dumps({"moves": len(moves), "owners": len(owners) - len(reactions), "extras": len(extra), "film_bytes": size[LOOPS],
                       "desktop_film_bytes": size[FILMS], "still_bytes": size[STILLS], "pair_bytes": size[PAIRS],
                       "tint_still_bytes": tints, "stills_cut": len(todo), "pruned": pruned}))
     write_watch()
@@ -953,12 +973,12 @@ def write_zip(folder):
 def number_problems(owner, numbers, where="owners"):
     """What is wrong with an owner's numbers: each a share of the side, the box a rectangle and the tile a square
     inside it, and the loop a length in seconds (check() holds it to the film); an extra's (`where` "extras") are the
-    same but the loop, as it has no film."""
+    same but the loop, as it has no film (a reaction has one, and is read as "reactions")."""
     def is_share(v):
         return isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 1
 
     out = []
-    at = f"{TABLE}: {where}.{owner}"
+    at = f"{TABLE}: {'owners' if where == 'owners' else 'extras'}.{owner}"
     box, fade, tile = numbers.get("box"), numbers.get("fade"), numbers.get("tile")
     if not (isinstance(box, list) and len(box) == 4 and all(is_share(v) for v in box) and box[0] < box[2]
             and box[1] < box[3]):
@@ -968,9 +988,9 @@ def number_problems(owner, numbers, where="owners"):
     if not (isinstance(tile, list) and len(tile) == 3 and all(is_share(v) for v in tile) and tile[2] > 0
             and tile[0] + tile[2] <= 1 and tile[1] + tile[2] <= 1):
         out.append(f"{at}.tile is {tile!r}, not a square [x, y, side] inside the still")
-    allowed = NUMBERS if where == "owners" else NUMBERS - {"loop"}
+    allowed = NUMBERS - {"loop"} if where == "extras" else NUMBERS
     loop = numbers.get("loop")
-    if where == "owners" and not (isinstance(loop, (int, float)) and not isinstance(loop, bool) and loop > 0):
+    if "loop" in allowed and not (isinstance(loop, (int, float)) and not isinstance(loop, bool) and loop > 0):
         out.append(f"{at}.loop is {loop!r}, not the film's length in seconds")
     if set(numbers) - allowed:
         out.append(f"{at} holds {sorted(set(numbers) - allowed)}")
@@ -1007,22 +1027,22 @@ def check():
     problems += [f"{TABLE}: numbers for {o}, which no move shows" for o in sorted(set(owners) - seen)]
     for owner in sorted(seen & set(owners)):
         problems += number_problems(owner, owners[owner])
-    named_extras, table_extras = set(extras()), table.get("extras", {})
-    problems += [f"{TABLE}: no entry for the extra {e} (republish)" for e in sorted(named_extras - set(table_extras))]
+    named_extras, table_extras = extras(), table.get("extras", {})
+    reactions = [e for e in table_extras if named_extras.get(e)]
+    problems += [f"{TABLE}: no entry for the extra {e} (republish)" for e in sorted(set(named_extras) - set(table_extras))]
     problems += [f"{TABLE}: extras.{e} is no extra (a motion file in contract/art with \"extra\": true)"
-                 for e in sorted(set(table_extras) - named_extras)]
+                 for e in sorted(set(table_extras) - set(named_extras))]
     problems += [f"{TABLE}: the extra {e} has the name of a library move or an owner (its still would be theirs)"
                  for e in sorted(set(table_extras) & (lib | seen))]
-    for e in sorted(set(table_extras) & named_extras):
-        problems += number_problems(e, table_extras[e], "extras")
-        still, tint = (os.path.join(OUT, n) for n in extra_files(e))
-        sizes = [png_size(p) if os.path.isfile(p) else None for p in (still, tint)]
-        if all(sizes) and sizes != [(EXTRA_SIDE, EXTRA_SIDE)] * 2:
-            problems.append(f"{STILLS}/{e}.png and its tint are {sizes[0]} and {sizes[1]}, not both {EXTRA_SIDE} "
-                            f"square (make figures MOVES={e})")
-    named = {f"{folder}/{o}{ext}" for o in seen
-             for folder, ext in ((LOOPS, ".mp4"), (FILMS, ".mp4"), (STILLS, ".png"), (STILLS, TINTED))} \
-        | pair_names(moves) | {n for e in table_extras for n in extra_files(e)}
+    for e in sorted(set(table_extras) & set(named_extras)):
+        problems += number_problems(e, table_extras[e], "reactions" if e in reactions else "extras")
+        sizes = [png_size(p) if os.path.isfile(p) else None for p in (os.path.join(OUT, n) for n in still_files(e))]
+        side = SIDE if e in reactions else EXTRA_SIDE
+        if all(sizes) and sizes != [(side, side)] * 2:
+            problems.append(f"{STILLS}/{e}.png and its tint are {sizes[0]} and {sizes[1]}, not both {side} square "
+                            f"(make figures MOVES={e})")
+    named = {n for o in seen | set(reactions) for n in film_files(o)} | pair_names(moves) \
+        | {n for o in seen | set(table_extras) for n in still_files(o)}
     problems += [f"{TABLE}: no sha256 for {n}" for n in sorted(named - set(files))]
     problems += [f"{TABLE}: names {n}, which no move or extra shows" for n in sorted(set(files) - named)]
     for name in sorted(pair_names(moves)):              # a timing variant's pair is its reference's, byte for byte
@@ -1060,11 +1080,11 @@ def check():
         if other and other != (frames, seconds):
             problems.append(f"{FILMS}/{owner}.mp4 has {other[0]} frames in {other[1]} s, {LOOPS}/{owner}.mp4 {frames} "
                             f"in {seconds} s: both encode the same frames (make figures MOVES=...)")
-        loop = owners.get(owner, {}).get("loop")
+        loop = (table_extras if owner in table_extras else owners).get(owner, {}).get("loop")
         if seconds is None:
             problems.append(f"{LOOPS}/{owner}.mp4: its track declares no length (mdhd, stts)")
         elif loop is not None and loop != seconds:                      # a missing loop: number_problems
-            problems.append(f"{TABLE}: owners.{owner}.loop is {loop!r}, its film runs {seconds} s (republish)")
+            problems.append(f"{TABLE}: {owner}'s loop is {loop!r}, its film runs {seconds} s (republish)")
     if table.get("films_digest") != films_digest(files):
         problems.append(f"{TABLE}: films_digest is {table.get('films_digest')!r}, the films' is {films_digest(files)} "
                         f"(republish)")
@@ -1094,7 +1114,8 @@ def main():
         if found:
             sys.exit(1)
         print("contract/figures: every library move has its two films, still, tint still and numbers (its loop the "
-              "film's length), each fault its pair with its tints, each extra its still, tint and numbers, the table "
+              "film's length), each fault its pair with its tints, each extra its still, tint and numbers, a reaction "
+              "its two films too, the table "
               "matches the files, the watches' pack is the game pack's cut within its budget, and the site's and the "
               "desktop app's player.js are tools/figures/player.js")
     else:

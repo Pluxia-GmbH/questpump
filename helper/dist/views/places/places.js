@@ -221,7 +221,7 @@ export function openEdit() {
 		[ids[at], ids[to]] = [ids[to], ids[at]];
 		heard(intent("places.order", {ids}));
 	});
-	win.content.append(h("p", {class: "qp-type-caps", text: t("places.drag.hint")}), card, add.el);
+	win.content.append(h("p", {class: "qp-type-small", text: t("places.drag.hint")}), card, add.el);
 	win.addEventListener("qp-primary", () => win.close());
 	return win;
 }
@@ -404,7 +404,7 @@ export function openTime(kept) {
 		: {days: [], from: hour, to: (hour + 60) % DAY_MIN, place: p.in_use};
 	const win = h("qp-window", {heading: t("places.schedule"), primary: t("pump.count.save")});
 	win.ensure();
-	const caps = (key) => h("p", {class: "qp-type-caps", text: t(key)});
+	const label = (key) => h("p", {class: "qp-type-small", text: t(key)});
 	// the days: seven round chips, Monday first, each its narrow letter, read by its full name
 	const days = WEEK.map((day) => h("button", {type: "button", class: "qp-day-chip", "aria-label": weekday(day, "long"),
 		text: weekday(day, "narrow"), "on:click": () => {
@@ -425,9 +425,9 @@ export function openTime(kept) {
 			draw();
 		}})));
 	arrows(places);
-	win.content.append(caps("places.time.days"),
+	win.content.append(label("places.time.days"),
 		h("div", {class: "qp-day-chips", role: "group", "aria-label": t("places.time.days")}, ...days),
-		caps("places.time.from"), from, caps("places.time.to"), to, caps("places.time.place"), places);
+		label("places.time.from"), from, label("places.time.to"), to, label("places.time.place"), places);
 	if (kept) {
 		win.foot.append(h("qp-quiet-button", {label: t("places.time.delete"), class: "qp-destructive", "on:click": () => {
 			heard(intent("places.time.delete", {at: kept.at}));

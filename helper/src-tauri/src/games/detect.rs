@@ -78,6 +78,9 @@ const EXE_FOLDERS: usize = 256;
 /// The most games kept noticed: the one not running that closed longest ago makes room for a new one, which waits
 /// while every one runs.
 const MOST: usize = 64;
+/// The most image paths whose answer `Games::own_programs` keeps, after which it starts anew.
+#[cfg(target_os = "macos")]
+const OWN_MOST: usize = 8_192;
 /// A Steam game's key, before its app id.
 const STEAM: &str = "steam:";
 
@@ -158,6 +161,9 @@ pub(super) struct Detector {
 	/// What each app bundle seen says.
 	#[cfg(target_os = "macos")]
 	bundles: BundleMap<PathBuf, Bundle>,
+	/// Whether each image path seen is a named game's own program (`Games::own_programs`), until the records change.
+	#[cfg(target_os = "macos")]
+	own: HashMap<PathBuf, bool>,
 	/// The found games that ran at the last look, by key: one gone since has closed.
 	running: HashSet<String>,
 }
@@ -398,6 +404,7 @@ impl Detector {
 					#[cfg(target_os = "macos")]
 					{
 						self.records_in = true;
+						self.own.clear();
 					}
 					// an app seen running while this read was under way that it answered needs no read again
 					self.wanted.retain(|app| !self.kinds.contains_key(app));
@@ -707,10 +714,11 @@ pub(crate) fn drop_named(settings: &mut GamesSettings) -> usize {
 	dropped
 }
 
-/// Pump home's recent games (settings.json's `desk.played`) follow a game to its named game: an entry kept under a
-/// found or picked game's key that is a named game's (`named_program`) takes that game's key, or joins the entry the
-/// named game has (the later `last`, both entries' pumps and moves), so the game keeps its place and its moves under
-/// its name. At each start (`Settings::load`): a game handed over in a look shows under its name from the next one.
+/// The games played here (settings.json's `desk.played`, the Games tab's moves of each) follow a game to its named
+/// game: an entry kept under a found or picked game's key that is a named game's (`named_program`) takes that game's
+/// key, or joins the entry the named game has (the later `last`, both entries' pumps and moves), so the game keeps its
+/// place and its moves under its name. At each start (`Settings::load`): a game handed over in a look shows under its
+/// name from the next one.
 pub(crate) fn name_played(played: &mut Vec<Played>) {
 	let (named, mut kept): (Vec<Played>, Vec<Played>) =
 		std::mem::take(played).into_iter().partition(|p| named_program(&p.key).is_some());
@@ -897,6 +905,39 @@ impl Games {
 	/// League's and Legends of Runeterra's), its Steam app's.
 	pub(super) fn named_games_of<'a>(&'a self, p: &'a Proc) -> impl Iterator<Item = &'static Watched> + 'a {
 		Watched::named().iter().filter(move |w| Self::is_process_of(w, p) || self.detector.of_named(w, p))
+	}
+
+	/// The processes of a look that are a named game's own programs (`named_games_of`), the only ones the look holds
+	/// against each game. On macOS an image path is judged once and its answer kept until the Steam records are read
+	/// again: some two thousand paths held against every game at every look took a fifth of a core (2026-12-22).
+	#[cfg(target_os = "macos")]
+	pub(super) fn own_programs<'s>(&mut self, snap: &'s Snapshot) -> Vec<&'s Proc> {
+		let mut known = std::mem::take(&mut self.detector.own);
+		if known.len() > OWN_MOST {
+			known.clear();
+		}
+		let own = snap
+			.procs
+			.iter()
+			.filter(|p| {
+				let Some(path) = p.path.as_deref() else { return false };
+				if let Some(own) = known.get(path) {
+					return *own;
+				}
+				let own = self.named_games_of(p).next().is_some();
+				known.insert(path.to_path_buf(), own);
+				own
+			})
+			.collect();
+		self.detector.own = known;
+		own
+	}
+
+	/// The processes of a look that are a named game's own programs (`named_games_of`), the only ones the look holds
+	/// against each game: on Windows by their image names and Steam's log, new at each look.
+	#[cfg(windows)]
+	pub(super) fn own_programs<'s>(&self, snap: &'s Snapshot) -> Vec<&'s Proc> {
+		snap.procs.iter().filter(|p| self.named_games_of(p).next().is_some()).collect()
 	}
 
 	/// "Not a game" on a found game: it leaves the found ones, and with them the watched ones, for the hidden ones,

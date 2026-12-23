@@ -1,4 +1,4 @@
-// A step's words (docs/ui.md, "Hero, the Book and the Log" and "The talent trees", "The words"; the phones'
+// A step's words (docs/ui.md, "Hero, the Book and the Saga" and "The talent trees", "The words"; the phones'
 // LadderDetail and StepCard): when a step's rung became the player's, what its climb takes (the game's next lines in
 // the goal's grammar), the stages of its path (slice 42: each a stage row's words, its state spoken, the "Then …"
 // line once the climb's days are in) and the other ladder's step it waits for, a stretch check's row (slice 42),
@@ -364,7 +364,7 @@ export function climbWords(w, climb, book, proving = null) {
 /** The proving window's line (slice 53, the Book row's `proving`, ns.Proving): "Next: Tuck burpee, a clean 30-s all-out
  * set."
  * while it is due or next, "No step up yet." after a try that did not pass this session. */
-export function provingWords(w, proving) {
+function provingWords(w, proving) {
 	return proving.kind === "waits" ? t("pump.climb.again")
 		: t("ladders.step.next.prove", {move: moveName(w, proving.move)});
 }
@@ -488,9 +488,9 @@ function rungMove(lad, rung) {
 	return stepAt(lad, rung)?.move ?? null;
 }
 
-/** A line with its spoken form and its pips, as a step's key line, a card line or a refusal carries it. */
+/** A line with its spoken form, as a step's key line, a card line or a refusal carries it. */
 function said(text, more = {}) {
-	return {text, spoken: more.spoken ?? text, pips: more.pips ?? null};
+	return {text, spoken: more.spoken ?? text};
 }
 
 /** A record of `record` in its window, "Record 22 · Range 20-30", and in words for a step's spoken name. */
@@ -552,8 +552,8 @@ function heldLine(w, lad, st) {
 /** The key line of the player's step, in its own measure and in the small-area framing (Tree.lua `Tree.NowKey`): the
  * placement, the break, the top, its own Start's refusal (`Tree.HeldLine`), a pain flag and what earns an orange or
  * gold step its climb only opened (the card's words, `earnWords`); while its climb is shut below the top its record on
- * its range and what holds the climb (`Tree.ClosedKey`); then a strength or hold step's record up its window while
- * under half of it, what is left past it, then its days at the top and the stage of its path still to do; a counted
+ * its range and what holds the climb (`Tree.ClosedKey`); then what a strength or hold step's record still lacks of the
+ * top and the days there after it, its days at the top and the stage of its path still to do; a counted
  * cardio step's clean days (slice 42; `Tree.NowCardio`), with its days in the stage still to do, and with its path in
  * too its proving window or the climb that waits (slice 53); a timed one's full moves (slice 52); a pose step's days,
  * with its days in the stage still to do. */
@@ -575,26 +575,25 @@ function nowLine(w, lad) {
 		return record ? said(t("ladders.measure.held", {record: record.text, holds: held.text}),
 			{spoken: t("ladders.tree.spoken.held", {record: record.spoken, holds: lowerFirst(held.spoken)})}) : held;
 	}
-	const pips = (have, need) => ({have: Math.min(have, need), need});
 	switch (lad.words.dose) {
 		case "pose": {
 			if (!climb) return closedLine(w, next) ?? said("");
 			const then = thenOf(w, climb, lad.book);
 			if (then) return said(then);
 			const key = climb.ask === PERFECT ? "ladders.measure.perfect" : "kit.days.label";
-			return said(t(key, dayCount(climb.have, climb.need)), {pips: pips(climb.have, climb.need)});
+			return said(t(key, dayCount(climb.have, climb.need)));
 		}
 		case "cardio": {
 			// the days as words but the days it takes: a plural of two numbers is one the phones' catalogs cannot number
 			if (climb?.kind === "ready") {
-				return said(t("ladders.measure.full", dayCount(climb.have, climb.need)), {pips: pips(climb.have, climb.need)});
+				return said(t("ladders.measure.full", dayCount(climb.have, climb.need)));
 			}
 			if (climb?.kind === "clean") {
 				// its proving window once its days and path are in (slice 53, Tree.lua Tree.NowCardio)
 				if (lad.row.proving) return said(provingWords(w, lad.row.proving));
 				const then = thenOf(w, climb, lad.book);
 				if (then) return said(then);
-				return said(t("ladders.measure.clean", dayCount(climb.have, climb.need)), {pips: pips(climb.have, climb.need)});
+				return said(t("ladders.measure.clean", dayCount(climb.have, climb.need)));
 			}
 			return closedLine(w, next) ?? said("");
 		}
@@ -605,14 +604,11 @@ function nowLine(w, lad) {
 			const record = ring.record ?? 0;
 			const left = climb?.kind === "strength" ? climb.need - climb.have : 0;
 			if (win && record < win.hi) {
-				if (record * 2 >= win.lo + win.hi && left > 0) {
-					return said(t("ladders.measure.left", {left: amount(win.hi - record, hold), days: left}));
-				}
-				return recordLine(record, win, hold);
+				if (left <= 0) return recordLine(record, win, hold);
+				return said(t("ladders.measure.left", {left: amount(win.hi - record, hold), days: left}));
 			}
 			if (climb?.kind === "strength" && left > 0) {
-				return said(t("ladders.measure.counteddays", dayCount(climb.have, climb.need)),
-					{pips: pips(climb.have, climb.need)});
+				return said(t("ladders.measure.counteddays", dayCount(climb.have, climb.need)));
 			}
 			const then = climb?.kind === "strength" ? thenOf(w, climb, lad.book) : null;
 			if (then) return said(then);
@@ -632,6 +628,17 @@ function recordKey(w, lad) {
 	return win ? recordLine(ring.record, win, holds(w, ring.move)) : null;
 }
 
+/** The player's step on its path, the one place its page says the record: "Record 17 · 23 more to the top, then 2 days
+ * there"; the key line alone where that says the record already, or there is none to say. */
+function pathLine(w, lad, line) {
+	const next = stepAt(lad, lad.cur + 1)?.state;
+	const key = next?.climb?.kind === "strength" && !lad.row.placing && !unplaced(lad) ? recordKey(w, lad) : null;
+	if (next?.kind !== "next" || !key || key.text === line.text) return line;
+	const {move, record} = lad.row.ring;
+	const own = (words) => t("ladders.measure.own", {record: amount(record, holds(w, move)), line: words});
+	return said(own(line.text), {spoken: own(lowerFirst(line.spoken))});
+}
+
 /** The keys of what opens the step above the player's (`next`) and of what brings a kept one back there (`back`), by
  * the climb's measure (Tree.lua `Tree.OpensLine`'s "tree.key.next" and "tree.key.back" families; a timed cardio
  * climb's, kind `ready`, in full moves since slice 52). */
@@ -645,11 +652,10 @@ const OPENS_KEYS = {
 /** What the climb `c` from the player's step opens the step above at, or brings a kept one back at (`back`), in the
  * climb's own measure (Tree.lua `Tree.OpensLine`): a strength climb's move at its top on its days (opening, and the
  * stages of its path still left, slice 42), a pose's days close enough (Perfect days where only Perfect counts), a
- * timed cardio rung's full moves (slice 52), a counted one's clean days (slice 42); the opening line's day pips; none
- * where the climb names no move. */
+ * timed cardio rung's full moves (slice 52), a counted one's clean days (slice 42); none where the climb names no
+ * move. */
 function opensAt(w, lad, c, back) {
 	const keys = OPENS_KEYS[back ? "back" : "next"];
-	const pips = !back && c.need ? {have: Math.min(c.have ?? 0, c.need), need: c.need} : null;
 	switch (c.kind) {
 		case "strength": {
 			if (!c.move || c.top == null) return null;
@@ -657,14 +663,14 @@ function opensAt(w, lad, c, back) {
 			const g = climbGoal(c.top, holds(w, c.move), c);
 			const left = back ? 0 : stagesLeft(c.path);
 			if (left > 0) {
-				return said(t("ladders.measure.next.path", {days: number(c.need), move, goal: g, count: left}), {pips});
+				return said(t("ladders.measure.next.path", {days: number(c.need), move, goal: g, count: left}));
 			}
-			return said(t(keys.strength, {days: c.need, move, goal: g}), {pips});
+			return said(t(keys.strength, {days: c.need, move, goal: g}));
 		}
 		case "mark":
-			return said(c.ask === PERFECT ? t(keys.perfect, {count: c.need}) : t(keys.mark, {days: c.need}), {pips});
-		case "ready": return said(t(keys.ready, {need: c.need}), {pips});
-		case "clean": return said(t(keys.clean, {need: c.need}), {pips});
+			return said(c.ask === PERFECT ? t(keys.perfect, {count: c.need}) : t(keys.mark, {days: c.need}));
+		case "ready": return said(t(keys.ready, {need: c.need}));
+		case "clean": return said(t(keys.clean, {need: c.need}));
 		default: return null;
 	}
 }
@@ -679,9 +685,9 @@ function nextLine(w, lad, st) {
 		?? said(t("ladders.measure.ahead", {move: moveName(w, rungMove(lad, st.rung - 1))}));
 }
 
-/** A step's key line with its pips and its words for a screen reader (the Tooltip's line 3): by its place on its
+/** A step's key line with its words for a screen reader, as the Book's rows and its page say it: by its place on its
  * ladder, from the Book's own fields; on every step but the player's what holds it first (`heldLine`). */
-function keyLine(w, lad, st, kind) {
+export function keyLine(w, lad, st, kind) {
 	if (kind === "now" || kind === "top") return nowLine(w, lad);
 	if (kind === "waiting") return waitingSentence(w, lad);
 	const held = heldLine(w, lad, st);
@@ -760,31 +766,33 @@ function beadsWords(lad, st, kind) {
 
 /** The stages a ringed step's beads show (slice 42): the player's step's own path, under its ring (none while the
  * ladder waits whole, is back from a break or has no ring, and none on the top step). */
-export function beadsOf(lad, st, kind) {
+function beadsOf(lad, st, kind) {
 	if (kind !== "now" || !lad.row.ring || lad.row.placing) return null;
 	return st.stages?.length ? st.stages : null;
 }
 
-/** A step as a path's row and Up next show it: its move, its key line with its pips, and its spoken name (the beads'
- * words after its key line); a ladder that waits whole's by its name, its sentence as its key line. */
+/** A step as a path's row shows it: its move, its key line (the player's step's with its record, `pathLine`), and its
+ * spoken name (the beads' words after its key line); a ladder that waits whole's by its name, its sentence as its key
+ * line. */
 export function stepTip(w, lad, st, kind) {
 	if (kind === "waiting") {
 		const sentence = waitingSentence(w, lad).text;
 		const note = waitingNote(lad);
 		// spoken after its name: what opens it without the ladder's name again ("opens at a Push-up record of 15")
 		const said = lad.row.opens ? opensWords(w, lad.row.opens) : sentence;
-		return {name: lad.words.name, key: sentence, pips: null,
+		return {name: lad.words.name, key: sentence,
 			spoken: t("ladders.tree.spoken.waiting", {ladder: lad.words.name, note: lowerFirst(note),
 				sentence: lowerFirst(said)})};
 	}
 	const name = moveName(w, st.move);
 	const quality = qualityWord(w, st.quality);
-	const line = keyLine(w, lad, st, kind);
+	const key = keyLine(w, lad, st, kind);
+	const line = kind === "now" ? pathLine(w, lad, key) : key;
 	const beads = beadsWords(lad, st, kind);
 	const spoken = lowerFirst(line.spoken);
 	// a key line that ends a sentence ("… on Feet-elevated push-up.") runs on into the beads' words
 	const said = beads ? LIST.format([spoken.replace(/\.$/, ""), beads].filter(Boolean)) : spoken;
-	return {name, key: line.text, pips: line.pips, spoken: t("ladders.tree.spoken",
+	return {name, key: line.text, spoken: t("ladders.tree.spoken",
 		{move: name, quality, n: st.step, standing: standingOf(lad, st, kind), line: said})};
 }
 
@@ -834,8 +842,8 @@ export function startLabel(w, start) {
 /** The card's lines beside a Start (docs/ui.md's "The Start label" and "The card's other lines"): a stretch check's
  * what one hold at its goal pose opens (slice 42: `opens`, the move waiting on it or the climb to its step, as the
  * card or window that shows it knows), what earns an orange or gold step and when, what opens the waiting move it
- * runs toward (slice 42), when its day counts again, when a set is fresh again, the tiredness, and where the game's
- * sheet stands ahead of this computer's own. `lad` the ladder of the step or move the card is for, `own` the move a
+ * runs toward (slice 42), when its day counts again, the rest a record needs (one line, 2026-12-22), and where the
+ * game's sheet stands ahead of this computer's own. `lad` the ladder of the step or move the card is for, `own` the move a
  * move's window shows (a `via` path line names its stage). */
 export function startLines(w, book, lad, start, own = null, opens = null) {
 	if (!start?.move || start.refused) return [];
@@ -892,10 +900,14 @@ export function startLines(w, book, lad, start, own = null, opens = null) {
 	else if (!timed && start.dayKind === "day" && start.dayIn) {
 		lines.push(t("ladders.card.day.next", {time: time(start.dayIn * 1000)}));
 	}
-	if (!timed && start.freshFrom && start.as !== "earn" && start.earn == null) {
-		lines.push(t("ladders.card.fresh", {time: time(start.freshFrom * 1000)}));
-	}
-	if (start.tired) lines.push(t("ladders.card.tired"));
+	// the rest a record needs, in one line: from when, after how much, or both
+	const fresh = !timed && start.freshFrom && start.as !== "earn" && start.earn == null
+		? time(start.freshFrom * 1000) : null;
+	// the goal the Result named as the next one, and when it is asked again
+	if (fresh && start.freshGoal) {
+		lines.push(t("ladders.card.fresh.goal", {goal: goal(start.freshGoal, holds(w, start.move)), time: fresh}));
+	} else if (fresh) lines.push(t(start.tired ? "ladders.card.tired.fresh" : "ladders.card.fresh", {time: fresh}));
+	else if (start.tired) lines.push(t("ladders.card.tired"));
 	const app = start.ladder != null ? book.ladders.find((l) => l.ladder === start.ladder) : null;
 	if (app?.appRung && start.rung === app.appRung) {
 		const step = w.ladders.get(app.ladder)?.steps[app.appRung - 1] ?? app.appRung;

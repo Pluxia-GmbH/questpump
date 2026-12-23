@@ -1,7 +1,7 @@
-// Devices (the Menu's page; docs/ui.md, "The Menu on the computer"): one card of the heart-rate strap and the walking
-// pad, each a Row with its switch and its state's lines (the pad's belt and the day's walk while it is read). A switch
-// asks Rust (set_strap, set_pad: macOS asks for Bluetooth the first time) and shows the answer the topic brings. From
-// the `menu.devices` topic (helper/src-tauri/src/ui.rs `Devices`).
+// Strap and pad (the Menu's page; docs/ui.md, "The Menu on the computer"): the heart-rate strap and the walking pad,
+// each a Row with its switch and its state's lines (the pad's belt and the day's walk while it is read). A switch asks
+// Rust (set_strap, set_pad: macOS asks for Bluetooth the first time) and shows the answer the topic brings. From the
+// `menu.devices` topic (helper/src-tauri/src/ui.rs `Devices`).
 
 import {call, get} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";

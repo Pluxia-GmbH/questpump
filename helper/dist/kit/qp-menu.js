@@ -1,14 +1,14 @@
 // Menu: a list of choices that opens from its button (2026-11-05: a pump's Pause on its Ready view, as the game's
 // ns.Menu, Kit.OpenMenu, opened above its button): a box with no dim above its owner (under it where the window has no
 // room above), or beside the choice that opened it as a submenu; one role="menu" named by its `label`, its `items` in
-// order: a group's title ({group}: caps words, a rule before every group but the first), and each choice ({label, act,
+// order: a group's title ({group}, a rule before every group but the first), and each choice ({label, act,
 // hint?, destructive?}) a role="menuitem" whose click closes the menu (and the menu it opened from) and then acts, or
 // one with a submenu ({label, submenu: {label, items}}) that opens that menu beside itself. The keys WAI-ARIA's menu
 // pattern names (APG, "Menu Button" and "Menu and Menubar"): Up and Down move between the choices, round, Home and End
 // to the first and the last, Enter or Space take one (its submenu's first choice on one that has a submenu), Right
 // opens a choice's submenu on its first choice, Left or Escape closes a submenu back to its choice, Escape or a click
 // outside the box closes the menu, Tab closes every menu; the focus goes back to the control that opened it. Its owner
-// is read as a menu button (qp-secondary-button's `menu`), open or not (`aria-expanded`). A native <dialog> opened with
+// is read as a menu button (qp-quiet-button's `menu`), open or not (`aria-expanded`). A native <dialog> opened with
 // showModal, so it stands over the page as a Window does (lib/focus.js `topWindow`): the tabs wait, the keys' half-second
 // guard runs as it opens, and a pump's move hears it (`pump.window`). A click in that guard time after it opens does
 // nothing, so a double click on its button neither closes it again nor takes the choice that came under the pointer
@@ -62,7 +62,7 @@ class QpMenu extends KitElement {
 			if (item.group) {
 				if (parts.length) parts.push(h("div", {class: "qp-menu-rule", role: "separator"}));
 				group = h("div", {role: "group", "aria-label": item.group},
-					h("div", {class: "qp-menu-title qp-type-caps", "aria-hidden": "true", text: item.group}));
+					h("div", {class: "qp-menu-title qp-type-small", "aria-hidden": "true", text: item.group}));
 				parts.push(group);
 				continue;
 			}

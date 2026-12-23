@@ -1,24 +1,23 @@
-// The streak page on the computer (slice 51; docs/ui.md, "Away Mode", the streak page; the phones' pump.streak), from
-// the StreakBoard and Hero's streak chip, drawn from the `streak` topic (helper/crates/questpump-desk/src/streak.rs): the
-// days as the hero number (text, never gold) over Day streak and A quest a day. (the board's resting words while felt
-// unwell rests today), the standard-bearer at its key pose beside them in the colour
-// the game draws the character in (`book`'s tint); the month in WeekDots' month state under its name, an earlier and
-// a later month a step each on their RoundButtons and the arrow keys (back to the month the streak began in, none past
-// this one); the rest tokens, `token_max` slots with the held ones' rest mark, how many are held, the active days to
-// the next one and how one is earned; the next milestone in words over a bar from the milestone before it with the
-// days to go (Every milestone reached past the last); the best streak; and Share streak (the Share window on the
+// The streak page on the computer (slice 51; docs/ui.md, "Away Mode", the streak page; the phones' pump.streak, in the
+// iPhone's order since the design overhaul, 2026-12-22), from Pump home's streak, drawn from the `streak` topic
+// (helper/crates/questpump-desk/src/streak.rs): the days as the hero number (text, never gold) over Day streak, the
+// standard-bearer at its key pose beside them in the colour the game draws the character in (`book`'s tint); right
+// under them what the days run toward, the player's own goal while it is on or ahead of the day (slice 74), else the
+// next milestone, in words with the days to go at its end over a bar from the milestone before it (Every milestone
+// reached past the last); the Streak goal's choices, None the first, then the steps above the day and the goal that
+// stands (a ChoiceGroup, which sends `streak.goal`; Rust writes a None the player says also where nothing was said, and
+// nothing for what stands); the month in WeekDots' month state under its name, an earlier and a later month a step each
+// on their RoundButtons and the arrow keys (back to the month the streak began in, none past this one); the rest
+// tokens, `token_max` slots with the held ones' rest mark, how many are held, how one is earned and the active days to
+// the next one while a slot is empty; and the best streak. Share is the bar's quiet button (the Share window on the
 // streak card as it stands; none at 0 days). Its words keep `words.json`'s `care` rule: nothing is lost, owed or due.
-// Since slice 74 the player's own goal stands in the next milestone's place while it is on or ahead of the day (Your
-// goal; Reached today on its day), and under that card, in a card of its own, the Streak goal row: None the first,
-// then the steps above the day and the goal that stands (a ChoiceGroup from the leading edge, which sends
-// `streak.goal`; Rust writes a None the player says also where nothing was said, and nothing for what stands).
 
 import {get, intent} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
 import {register} from "../../lib/router.js";
 import {openShare, streakCard} from "../../lib/share.js";
 import {h, styled} from "../../kit/element.js";
-import {milestoneWords} from "../../kit/qp-fanfare.js";
+import {milestoneWords} from "../../lib/fanfare.js";
 import {page, watch} from "../page.js";
 
 /** The standard-bearer (contract/figures/figures.json `extras`). */
@@ -38,7 +37,7 @@ function monthName(m) {
 
 /** A month's WeekDots cells: blank before its first, then each day's mark with its date. */
 function cells(m) {
-	const days = m.days.map((mark, i) => ({date: count(i + 1), done: mark === "done", rested: mark === "rested",
+	const days = m.days.map((mark, i) => ({done: mark === "done", rested: mark === "rested",
 		resting: mark === "resting", today: i + 1 === m.today, future: m.today !== null && i + 1 > m.today}));
 	return [...Array.from({length: m.lead}, () => null), ...days];
 }
@@ -58,24 +57,40 @@ function monthSaid(m) {
 
 register("desk.streak", () => {
 	const view = page({heading: t("pump.streak.title")});
+	const share = h("qp-round-button", {icon: "share", spoken: t("pump.streak.share"),
+		"on:click": () => openShare(streakCard(get("streak")?.days ?? 0))});
 	const number = h("p", {class: "qp-type-num-hero"});
-	const line = h("p", {class: "qp-type-subtitle"});
 	const figure = h("qp-figure-stage", {move: BANNER, still: true, label: t("pump.home.streak.label")});
 	const hero = h("div", {class: "qp-streak-hero"},
 		h("div", {class: "qp-streak-hero-words"}, number,
-			h("p", {class: "qp-type-caps", text: t("pump.home.streak.label")}), line),
+			h("p", {class: "qp-type-body-strong", text: t("pump.home.streak.label")})),
 		figure);
+
+	// what the days run toward
+	const against = h("p", {class: "qp-type-body"});
+	const togo = h("p", {class: "qp-type-meta"});
+	const fill = h("i");
+	const bar = h("div", {class: "qp-streak-bar", "aria-hidden": "true"}, fill);
+	const milestone = h("div", {class: "qp-streak-next"}, h("div", {class: "qp-streak-next-words"}, against, togo), bar);
+
+	// the goals to choose from under the label that names the group; the goal that stands is chosen (None while none is
+	// on or ahead of the day), and what a click says is Rust's to weigh (`set_streak_goal`: None on a profile that said
+	// nothing is the player's None, what stands again is nothing)
+	const goalLabel = h("p", {class: "qp-type-body-strong", id: "qp-streak-goal-row",
+		text: t("pump.streak.goal.pick")});
+	const goals = h("qp-choice-group", {named: goalLabel.id,
+		"on:qp-change": (e) => intent("streak.goal", {days: Number(e.detail)}).catch(console.error)});
 
 	// the months, the earliest first, and how many before the last (this month) the one shown is
 	let months = [];
 	let back = 0;
 	const earlier = h("qp-round-button", {icon: "earlier", "on:click": () => step(-1)});
 	const later = h("qp-round-button", {icon: "later", "on:click": () => step(1)});
-	const name = h("p", {class: "qp-type-caps", "aria-live": "polite"});
+	const name = h("h2", {class: "qp-type-body-strong", "aria-live": "polite"});
 	const dots = h("qp-week-dots", {month: true});
 	dots.initials = INITIALS;
-	const month = h("qp-card", {class: "qp-streak-month"},
-		h("div", {class: "qp-streak-month-head"}, earlier, name, later), dots);
+	const month = h("section", {class: "qp-streak-month"},
+		h("div", {class: "qp-streak-month-head"}, name, earlier, later), dots);
 	const drawMonth = () => {
 		const m = months.at(-1 - back);
 		if (!m) return;
@@ -102,60 +117,21 @@ register("desk.streak", () => {
 
 	const slots = h("div", {class: "qp-streak-slots", "aria-hidden": "true"});
 	const held = h("p", {class: "qp-type-body-strong"});
+	const earn = h("p", {class: "qp-type-meta"});
 	const nextToken = h("p", {class: "qp-type-meta"});
-	const tokens = h("qp-card", {class: "qp-streak-tokens"},
-		h("p", {class: "qp-type-caps", text: t("pump.streak.tokens")}),
-		h("div", {class: "qp-streak-tokens-row"}, slots, h("div", {class: "qp-streak-tokens-words"}, held, nextToken)),
-		h("p", {class: "qp-type-meta qp-streak-earn"}));
+	const tokens = h("div", {class: "qp-streak-tokens"},
+		h("div", {class: "qp-streak-tokens-row"}, slots, held), earn, nextToken);
 
-	const goal = h("p", {class: "qp-type-body-strong"});
-	const fill = h("i");
-	const bar = h("div", {class: "qp-streak-bar", "aria-hidden": "true"}, fill);
-	const togo = h("p", {class: "qp-type-meta"});
-	const against = h("p", {class: "qp-type-caps"});
-	const milestone = h("qp-card", {class: "qp-streak-next"}, against, goal, bar, togo);
-	// the goals to choose from in a card of their own, under the caps label that names the group; the goal that
-	// stands is lit (None while none is on or ahead of the day), and what a click says is Rust's to weigh
-	// (`set_streak_goal`: None on a profile that said nothing is the player's None, what stands again is nothing)
-	const goalLabel = h("p", {class: "qp-type-caps", id: "qp-streak-goal-row", text: t("pump.streak.goal.pick")});
-	const goals = h("qp-choice-group", {named: goalLabel.id,
-		"on:qp-change": (e) => intent("streak.goal", {days: Number(e.detail)}).catch(console.error)});
-	const goalCard = h("qp-card", {class: "qp-streak-goal"}, goalLabel, goals);
-
-	const best = h("p", {class: "qp-type-body-strong"});
-	const bestCard = h("qp-card", {class: "qp-streak-best"},
-		h("p", {class: "qp-type-caps", text: t("pump.streak.best")}), best);
-
-	const share = h("qp-primary-button", {label: t("pump.streak.share"), glyph: "mark_share",
-		"on:click": () => openShare(streakCard(get("streak")?.days ?? 0))});
-	view.body.append(hero, month, tokens, milestone, goalCard, bestCard, share);
+	const best = h("qp-row", {heading: t("pump.streak.best"), trailing: "shown"});
+	view.body.append(hero, milestone, goalLabel, goals, month,
+		h("qp-section-label", {label: t("pump.streak.tokens")}), tokens, h("div", {class: "qp-streak-best"}, best));
 
 	watch(view, "streak", (s) => {
+		view.bar.action = s.days > 0 ? share : null;
 		number.textContent = count(s.days);
-		line.textContent = s.resting && !s.today
-			? t(s.days > 0 ? "pump.home.streak.resting" : "pump.home.streak.resting.none")
-			: t("pump.home.streak.line");
-		// a new month shows it; another draw keeps the month the player stepped to
-		const latest = s.months.at(-1);
-		if (latest?.year !== months.at(-1)?.year || latest?.month !== months.at(-1)?.month) back = 0;
-		months = s.months;
-		back = Math.min(back, Math.max(0, months.length - 1));
-		drawMonth();
-
-		slots.replaceChildren(...Array.from({length: s.token_max}, (_, i) => h("span",
-			{class: i < s.tokens ? "qp-streak-slot qp-streak-held" : "qp-streak-slot"},
-			i < s.tokens ? h("qp-art", {name: "mark_rest"}) : "")));
-		held.textContent = t("pump.streak.tokens.held", {count: s.tokens, max: s.token_max});
-		nextToken.textContent = s.next_token === null
-			? (s.tokens >= s.token_max ? t("pump.streak.tokens.full", {count: s.token_max}) : "")
-			: t("pump.streak.tokens.next", {count: s.next_token});
-		nextToken.hidden = !nextToken.textContent;
-		tokens.querySelector(".qp-streak-earn").textContent = t("pump.streak.tokens.earn",
-			{days: s.token_days, max: s.token_max});
 
 		const m = s.milestone;
-		against.textContent = t(m?.own ? "pump.streak.goal" : "pump.streak.next");
-		goal.textContent = m ? milestoneWords(m.next) : t("pump.streak.next.none");
+		against.textContent = m ? milestoneWords(m.next) : t("pump.streak.next.none");
 		bar.hidden = !m;
 		togo.hidden = !m;
 		if (m) {
@@ -167,12 +143,26 @@ register("desk.streak", () => {
 			...s.steps.map((days) => ({value: String(days), label: t("pump.streak.goal.days", {days})}))];
 		goals.value = String(s.goal);
 
-		best.textContent = t("pump.streak.best.days", {count: s.best});
-		share.hidden = s.days === 0;
+		// a new month shows it; another draw keeps the month the player stepped to
+		const latest = s.months.at(-1);
+		if (latest?.year !== months.at(-1)?.year || latest?.month !== months.at(-1)?.month) back = 0;
+		months = s.months;
+		back = Math.min(back, Math.max(0, months.length - 1));
+		drawMonth();
+
+		slots.replaceChildren(...Array.from({length: s.token_max}, (_, i) => h("span",
+			{class: i < s.tokens ? "qp-streak-slot qp-streak-held" : "qp-streak-slot"},
+			i < s.tokens ? h("qp-art", {name: "mark_rest"}) : "")));
+		held.textContent = t("pump.streak.tokens.held", {count: s.tokens, max: s.token_max});
+		earn.textContent = t("pump.streak.tokens.earn", {days: s.token_days, max: s.token_max});
+		nextToken.hidden = s.next_token === null;
+		if (s.next_token !== null) nextToken.textContent = t("pump.streak.tokens.next", {count: s.next_token});
+
+		best.value = t("pump.streak.best.days", {count: s.best});
 	});
 	watch(view, "book", (b) => {
 		figure.colour = b?.tint ?? null;
 	});
-	view.primary = () => (share.hidden ? null : share);
+	view.primary = () => (share.isConnected ? share : null);
 	return view;
 });

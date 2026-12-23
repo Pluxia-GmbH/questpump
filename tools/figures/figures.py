@@ -18,16 +18,16 @@
     python3 tools/figures/figures.py approve <moves>    record David's approval (contract/art/approvals.json)
     tools/figures/.venv/bin/python tools/figures/figures.py build [moves]
                                                         render, select, pack, icons, films, review (make figures); an
-                                                        extra (motion.py `extra`) its key pose's still alone, and a
-                                                        run naming extras alone leaves the game's files as they are
+                                                        extra (motion.py `extra`) its key pose's still alone, a
+                                                        reaction (`once`) its films, and a run naming extras alone
+                                                        leaves the game's files as they are
     tools/figures/.venv/bin/python tools/figures/figures.py films [moves]
-                                                        the films (both encodings) and the phones' fault pairs
-                                                        alone, then publish, when only the films' form changed:
-                                                        renders what is missing, never writes the pack, the icons or
-                                                        the fixture, and names a move whose frames would change its
-                                                        pack entry (make figures rebuilds both); a style, Blender,
-                                                        ground or fault-pose change needs make figures, as it keeps
-                                                        the entry
+                                                        the films (both encodings) alone, then publish, when only
+                                                        the films' form changed: renders what is missing, passes over
+                                                        a film that stands (so the same command goes on after a
+                                                        stop), never writes the pack, the pairs, the icons or the
+                                                        fixture, and names a move whose pack entry shows another
+                                                        motion or look (make figures rebuilds both)
     tools/figures/.venv/bin/python tools/figures/figures.py publish
                                                         the phones' and the desktop app's films, the stills and tint
                                                         stills cut from them, the fault pairs and the table in
@@ -51,6 +51,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -71,14 +72,17 @@ RENDER = os.path.join(HERE, "blender", "render.py")
 CLIP = os.path.join(HERE, "clip.py")               # outside blender/: build.render_key hashes every script there
 HELM = os.path.join(HERE, "helm.py")               # the same
 FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"   # labels on the contact sheets (macOS)
-JOBS = max(2, (os.cpu_count() or 8) // 3)          # EEVEE uses the GPU; a third of the cores keeps it fed
+JOBS = int(os.environ.get("FIGURE_JOBS", "6"))     # Blender processes at once on the Mac, any session's (blender)
 CHECK_JOBS = min(8, os.cpu_count() or 1)           # processes baking and checking moves (pure Python, CPU bound)
 BLENDER_TIMEOUT = 1800                             # s per Blender job: a stalled GPU fails the build, never hangs it
 GAME = "MacOS/World of Warcraft( -|$)"             # pgrep -f: a running WoW client of any flavour, never its launcher
-RENDERS = "blender/render.py"                      # pgrep -f: a figure render from any checkout or scratch copy
-GAME_JOBS = int(os.environ.get("FIGURE_GAME_JOBS", "1"))   # renders at once on the Mac while the game runs (0: none)
+RENDERS = "^[^ ]*MacOS/Blender .*-b "              # pgrep -f: a Blender at work without its window, any project's
+FLOOR = int(os.environ.get("FIGURE_FLOOR", "0"))   # this run's own jobs beside a full Mac: JOBS + FLOOR in all at most
+GAME_JOBS = int(os.environ.get("FIGURE_GAME_JOBS", "1"))   # JOBS while the game runs (0: none)
+MEMORY_FREE = 20                                   # % of the Mac's memory free, under which a run keeps to one job
 SHARD = os.environ.get("FIGURE_CHECK_SHARD")       # k/n: `check` of every nth motion file from the kth (CI's jobs)
 _gate = threading.Lock()                           # one job at a time counts the renders and starts its own
+_mine = []                                         # this run's Blender processes (Popen), the ended ones too
 
 
 def motion_paths(moves=None):
@@ -224,17 +228,41 @@ def running(pattern):
     return len(subprocess.run(["pgrep", "-f", pattern], capture_output=True, text=True).stdout.split())
 
 
+def memory_free():
+    """The share of the Mac's memory that is free, in %, as `memory_pressure -Q` says it; 100 where nothing says it."""
+    try:
+        said = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True).stdout
+    except OSError:
+        return 100
+    found = re.search(r"free percentage: (\d+)%", said)
+    return int(found.group(1)) if found else 100
+
+
+def turn():
+    """Whether a Blender job may start now. Fewer than JOBS run on the Mac, any session's and any project's (2026-12-21:
+    six of a film run beside two of another builder's), or fewer than FLOOR of this run's own and than JOBS + FLOOR in
+    all, so a long run goes on beside others that never wait. While a WoW client runs, fewer than GAME_JOBS: EEVEE's GPU
+    time comes straight out of the game's frame rate, and `nice` lowers only the CPU (2026-10-05: six renders beside the
+    game took up to 41 % of the GPU in a 5-s window). With the memory short (MEMORY_FREE), this run's one job alone."""
+    now, mine = running(RENDERS), sum(p.poll() is None for p in _mine)
+    if running(GAME):
+        return now < GAME_JOBS
+    if mine and memory_free() < MEMORY_FREE:
+        return False
+    return now < JOBS or mine < FLOOR and now < JOBS + FLOOR
+
+
 def blender(args, log):
-    """One Blender render. While a WoW client runs, the job first waits until fewer than GAME_JOBS figure renders run on
-    the Mac, any session's: EEVEE's GPU time comes straight out of the game's frame rate, and `nice` lowers only the CPU
-    (2026-10-05: six renders beside the game took up to 41 % of the GPU in a 5-s window)."""
+    """One Blender render, once its turn comes (turn)."""
     os.makedirs(os.path.dirname(log), exist_ok=True)
     with open(log, "w") as fh:
         with _gate:
-            while running(GAME) and running(RENDERS) >= GAME_JOBS:
+            while not turn():
                 time.sleep(15)
             p = subprocess.Popen(["nice", "-n", "10", "blender", "-b", "--factory-startup", "--python-exit-code", "1",
                                   "-P", RENDER, "--", *map(str, args)], stdout=fh, stderr=subprocess.STDOUT)
+            _mine.append(p)
+            time.sleep(1)                           # the next count sees it (nice and Homebrew's script exec it)
         try:
             code = p.wait(timeout=BLENDER_TIMEOUT)
         except subprocess.TimeoutExpired:
@@ -448,7 +476,8 @@ def main():
         import build
         import publish
         built, left = build.run(moves, films=cmd == "films")
-        publish.publish(built)                  # every build, the full one too: the build folder is a shared cache
+        # every build, the full one too, only what it built: the build folder is a shared cache
+        publish.publish(built, pairs=cmd == "build")
         if left:
             print(f"{len(left)} {'move needs' if len(left) == 1 else 'moves need'} another look:")
             for line in left:

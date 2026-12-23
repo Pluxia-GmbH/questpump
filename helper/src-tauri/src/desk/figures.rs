@@ -30,13 +30,14 @@
 //! The topic: `{"card", "crimson", "film": {"side", "tint"}, "moves": {<move>: {"owner", "key", "mirror", "fault"?,
 //! "gear"?: {<gear key>: {"owner", "key", "mirror", "fault"?}}}},
 //! "owners": {<owner>: {"box": [l, t, r, b], "fade": [l|null, r|null, b|null], "tile": [x, y, side]}},
-//! "extras": {<extra>: {"box", "fade", "tile"}}, "faults": {<caption key>: words}, "stills": prefix|null,
+//! "extras": {<extra>: {"box", "fade", "tile", "loop"?}}, "faults": {<caption key>: words}, "stills": prefix|null,
 //! "pairs": prefix|null, "films": prefix|null, "scenes": {"files": prefix|null, "scenes": {<scene>: {"file", "stand":
 //! [x, y], "height"}}, "places": {<template>: <scene>}, "streak", "fallback"}|null}`: the extras are the figures that
 //! are no library move (the streak card's standard-bearer, `streak_banner`), each a still and its tint in the stills'
-//! folder with no film. The scenes are the share cards' (docs/plan.md slice 51, "The share cards tell one true
-//! thing"; `contract/design/scenes/scenes.json`, built in), whose pages ship inside the app (`resources/scenes/`) and
-//! which the page draws the timed pump card and the streak card on.
+//! folder, a reaction to a win (`react_record`) with a film too, `loop` seconds long, which the pump's Result plays
+//! once (the pump topic's `reaction`). The scenes are the share cards' (docs/plan.md slice 51, "The share cards tell
+//! one true thing"; `contract/design/scenes/scenes.json`, built in), whose pages ship inside the app
+//! (`resources/scenes/`) and which the page draws the timed pump card and the streak card on.
 
 mod unzip;
 

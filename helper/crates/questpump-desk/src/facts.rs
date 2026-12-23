@@ -147,11 +147,8 @@ pub struct SwapWords {
 pub struct TargetWords {
 	pub first: String,
 	pub first_hold: String,
-	pub first_hi: String,
-	pub first_hi_hold: String,
 	pub placing: String,
 	pub allout: String,
-	pub count: String,
 	pub next: String,
 	pub next_one: String,
 	pub next_pose: String,
@@ -441,8 +438,6 @@ pub struct Constants {
 	pub best_day_min_days: i64,
 	pub day_rank_days: i64,
 	pub day_rank_shares: Vec<i64>,
-	/// Each focus's plan: its share of the day's moves (percent) by block (the Saga's kinds bar's ticks).
-	pub focus_share: BTreeMap<String, BTreeMap<String, i64>>,
 }
 
 /// `contract/library.json`: the library the engine composes from, as the addon holds it.

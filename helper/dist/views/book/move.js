@@ -1,7 +1,7 @@
-// A move's page (docs/ui.md, "Hero, the Book and the Log"; the phones' MoveJournal, slice 30), pushed from its window
-// in Book or a refused Start's Include in pumps: the DetailBar with the move's name; the hero card with its figure
-// (pausable; above the player's reach under "Above your step for now", David, 2026-10-14), its quality with the step's
-// pips and its record (Max set for a reachable rep or hold move before the first), and its Start (slice 38: the move
+// A move's page (docs/ui.md, "The Book's ladders and paths"; the phones' MoveJournal, slice 30), pushed from its window
+// in Book or a refused Start's Include in pumps: the DetailBar with the move's name; the move large (its figure,
+// pausable, its quality with its step's pips, its record at the line's end or Max set for a reachable rep or hold move
+// before the first, "Above your step for now" above the player's reach) with its Start at the foot (slice 38: the move
 // window's, ns.StartFor of the move, greyed with its reason by the pump's gate, its ladder's climb in the "To get here"
 // row above the reach); How to (the setup line first, then How's numbered steps, the gear's own where the player's
 // gear has them) and Tips (the move's own advice last), kit/move-how.js's, closed by a pose's goal pose, the stop line
@@ -11,8 +11,9 @@
 // player knows it, its last count, its record (a loaded move's with the weight each was done with) with Correct a
 // count under it (slice 44: the correction window, views/book/correct.js, on a move with a record or a set the window
 // lists, which the Book carries while the page stands, `book.move`; disabled while a pump runs) and Clear this record
-// under that, Favourite and Include in pumps). A redraw from `book` keeps the focus on the control it was on, and
-// keeps the hero's figure and How to's pair playing (only what the Book moves is drawn again). A Start that goes
+// under that, Favourite and Include in pumps). A wide window stands the move still at the left over its Start at the foot,
+// the rest at the right (common.js `moveFrame`). A redraw from `book` keeps the focus on the control it was on, and
+// keeps the move's figure and How to's pair playing (only what the Book moves is drawn again). A Start that goes
 // nowhere leaves the page as it was, its Start ready again.
 
 import {intent} from "../../lib/bridge.js";
@@ -24,12 +25,12 @@ import {h} from "../../kit/element.js";
 import {howSteps, markLine, stopLine, tipList} from "../../kit/move-how.js";
 import {page, watch} from "../page.js";
 import {lifted} from "../pump/words.js";
-import {loading, qualityLine} from "./book.js";
+import {loading} from "./book.js";
 import {goLink, startBlock, startMove} from "./card.js";
 import {openCorrectWindow} from "./correct.js";
 import {
-	MOVE, aboveReach, amount, confirmWindow, factsOf, familiarity, guideOf, lookup, moveName, moveValue, recordOf,
-	recordWords, switches, valueCell,
+	MOVE, aboveReach, amount, confirmWindow, factsOf, familiarity, guideOf, lookup, moveFrame, moveName, moveValue,
+	pageHero, qualityLine, recordOf, recordWords, switches, valueCell,
 } from "./common.js";
 import {ladderOf} from "./steps.js";
 
@@ -45,32 +46,25 @@ function sentence(text, lead) {
 function helps(w, fact) {
 	const pose = fact?.hint;
 	if (pose == null) return [];
-	return [h("qp-card", {rows: true}, h("qp-row", {heading: t("ladders.card.hint", {move: moveName(w, pose)}),
-		glyph: "action_book", trailing: "nav", "on:click": () => push(MOVE, {move: pose})}))];
+	return [h("qp-row", {heading: t("ladders.card.hint", {move: moveName(w, pose)}), glyph: "action_book",
+		trailing: "nav", "on:click": () => push(MOVE, {move: pose})})];
 }
 
-/** The hero card's parts round its figure (`before` it, `after` it): above the player's reach its line, then the
- * quality line, the record and the Start. */
-function heroParts(w, book, pump, move, fact, start) {
-	const m = w.moves.get(move);
+/** What stands under the move's figure: its quality with its step's pips, its record at the line's end, and above the
+ * player's reach its line. */
+function headOf(w, book, move, fact) {
 	const above = aboveReach(w, book, fact, move);
 	const quality = fact?.quality ?? (fact?.trained ? 1 : null);
 	const value = moveValue(w, move, recordOf(book, factsOf(book), move), above, fact);
-	const own = m?.ladder != null ? ladderOf(w, book, m.ladder) : null;
-	const begin = book.moves.find((x) => x.move === move)?.start ?? null;
-	return {
-		before: above ? [h("p", {class: "qp-type-subtitle qp-centred", text: t("ladders.move.locked")})] : [],
-		after: [h("div", {class: "qp-standing"}, quality ? qualityLine(w, quality, fact?.step ?? 0) : h("span"),
-			value ? valueCell(value) : ""),
-		startBlock({w, book, pump, start: (st, opens) => start(opens), go: goLink}, begin, own, move, true)],
-	};
+	return [h("div", {class: "qp-move-window-quality"}, quality ? qualityLine(w, quality, fact?.step ?? 0) : h("span"),
+		value ? valueCell(value) : ""),
+	...(above ? [h("p", {class: "qp-type-subtitle", text: t("ladders.move.locked")})] : [])];
 }
 
-/** Under "How to" a card of the setup line and How's numbered steps, for the gear that carries a loaded move's load
- * (`guideOf`); under "Tips" a card of the tips with the move's own advice last (moves.json's `hint`: under the Helps
- * row until 2026-10-22); then, closing the Tips card (How's where the move has no tips), a pose's goal pose (a twin's
- * and a path stage's too, 2026-10-14), the stop line and the right-versus-wrong pair, as the phones'
- * MoveGuide adds them. */
+/** Under "How to" the setup line and How's numbered steps, for the gear that carries a loaded move's load (`guideOf`);
+ * under "Tips" the tips with the move's own advice last (moves.json's `hint`); then, closing the Tips (How's where the
+ * move has no tips), a pose's goal pose (a twin's and a path stage's too, 2026-10-14), the stop line and the
+ * right-versus-wrong pair, as the phones' MoveGuide adds them. */
 function howTo(w, move, fact) {
 	const m = w.moves.get(move);
 	const {setup, how} = guideOf(m, fact);
@@ -171,6 +165,7 @@ register(MOVE, ({move}) => {
 	// what no Book moves, kept while the page stands so their figures play on: the hero's figure in its card, and How
 	// and Tips with the pair (made again only for new words or another implement)
 	let fixed = null;
+	const frame = moveFrame(view);
 	const draw = () => {
 		if (!w || !book) return;
 		const m = w.moves.get(move);
@@ -182,25 +177,25 @@ register(MOVE, ({move}) => {
 		const fact = factsOf(book).get(move);
 		const gear = fact?.implement ?? null;
 		if (fixed?.w !== w) {
-			const figure = h("qp-figure-stage", {move: m.key, pausable: true, label: m.name});
-			fixed = {w, figure, hero: h("qp-card", {class: "qp-book-hero"}, figure)};
+			fixed = {w, hero: pageHero(m)};
 		}
 		// How for the gear the setup holds now (a setup change picks another implement's steps)
 		if (fixed.how == null || fixed.gear !== gear) Object.assign(fixed, {gear, how: howTo(w, move, fact)});
-		const {figure, hero, how} = fixed;
-		const parts = heroParts(w, book, pump, move, fact, start);
-		for (const el of [...hero.children]) if (el !== figure) el.remove();
-		figure.before(...parts.before);
-		figure.after(...parts.after);
+		const {hero, how} = fixed;
+		hero.draw(null, ...headOf(w, book, move, fact));
+		frame.show(hero.el);
+		const own = m.ladder != null ? ladderOf(w, book, m.ladder) : null;
+		frame.start(startBlock({w, book, pump, start: (st, opens) => start(opens), go: goLink},
+			book.moves.find((x) => x.move === move)?.start ?? null, own, move, true));
 		const rest = [...helps(w, fact), h("qp-section-label", {label: t("ladders.journal.trains")}),
 			trains(w, book, move, fact),
 			h("qp-section-label", {label: t("ladders.journal.you")}), you(w, book, pump, move, fact, correct)];
 		const last = how.at(-1);
-		if (view.body.firstElementChild === hero && last.parentNode === view.body) {
+		if (frame.way.firstElementChild === how[0]) {
 			while (last.nextSibling) last.nextSibling.remove();
-			view.body.append(...rest);
+			frame.way.append(...rest);
 		} else {
-			view.body.replaceChildren(hero, ...how, ...rest);
+			frame.way.replaceChildren(...how, ...rest);
 		}
 	};
 	// the Book carries this move's sets for Correct a count while the page stands; its window goes with the page

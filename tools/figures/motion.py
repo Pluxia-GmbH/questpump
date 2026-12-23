@@ -28,6 +28,10 @@ An extra (`"extra": true`, slice 45) is a figure that is no library move: the st
 (`streak_banner`). It bakes and passes every check a move does but the dose's tempo (it has no dose: its name is no
 key of contract/moves.json), takes no fault and no rep_ends, and builds into its key pose's still alone, never a pack
 entry, a key-pose icon or a film (build.py `build_extra`, publish.py's `extras`): its timeline is usually a pose held.
+An extra that says `"once": true` (2026-12-21) is a reaction to a win (`react_record`): its timeline plays once, never
+as a loop, and ends in its key pose, held, which can stand still for as long as a screen shows it. It builds a film and
+the still that film ends on; its cloth starts at rest, its glow does not run round from its end into its start, and
+the checks hold its length, its end and its planted feet (checks.py `check_once`).
 
 A gear variant is a file of its own too, `<move>.<gear>.json`, its figure key "<move>.<gear>" (2026-10-09, loaded
 moves: the figure of a move whose load a real implement carries shows the one the player has, a dumbbell row's
@@ -119,7 +123,7 @@ LINE_DEFAULTS = {"pivot": "toes", "width": 10.0, "hips": 0.0, "gap": 0.3, "y": 0
 # (expand makes it that pole, so it blends with another pose's own).
 LEG_DEFAULTS = {"y": 0.0, "turn": 8.0, "lift": 0.0, "knee_out": 6.0, "pole": [0.0, 0.0, 0.0]}
 TOP_FIELDS = ("move", "view", "camera", "working", "ballistic", "breathe", "fast_phase", "props", "items", "poses",
-              "timeline", "key", "fault", "targets", "mirror", "note", "eyes", "rep_ends", "extra")
+              "timeline", "key", "fault", "targets", "mirror", "note", "eyes", "rep_ends", "extra", "once")
 EXTRA_TAKES_NOT = ("fault", "rep_ends")    # an extra shows no right-versus-wrong pair and counts no reps
 VARIANT_FIELDS = ("move", "variant_of", "phases", "pause", "mirror", "note")
 GEAR_FIELDS = ("move", "gear_of", "gear", "items", "poses", "note")
@@ -237,6 +241,8 @@ def validate(spec):
         for k in EXTRA_TAKES_NOT:
             if k in spec:
                 raise MotionError(f"{move}: an extra takes no {k} (no pair, no rep count: it builds a still)")
+    if "once" in spec and (spec["once"] is not True or not spec.get("extra")):
+        raise MotionError(f"{move}: once is true or absent, and an extra's alone (a move's film is a loop)")
     if spec.get("view", "side") not in VIEWS:
         raise MotionError(f"{move}: view must be one of {VIEWS}")
     fast = spec.get("fast_phase")
@@ -942,9 +948,10 @@ def sash_rest(p, boxes):
     return round(max(0.0, min(1.0, 1.0 - (p[1] - sash_top(p, boxes) - SASH_R) / SASH_REST)), 3)
 
 
-def simulate_sash(frames_J, props_list=(), at=None):
-    """A five-point chain hanging from the knot (Verlet, gravity, damping), run over three loops so it settles; the
-    last loop is kept, each frame's points with how much each rests on a surface (sash_rest). It starts trailing
+def simulate_sash(frames_J, props_list=(), at=None, once=False):
+    """A five-point chain hanging from the knot (Verlet, gravity, damping), run over three loops so it settles (with
+    `once`, a timeline that is no loop, over two seconds of its first pose and then the timeline); the last run is
+    kept, each frame's points with how much each rests on a surface (sash_rest). It starts trailing
     behind the knot (SASH_TRAIL), so cloth that reaches a surface lies along it instead of folding into a post; points
     stay off the floor and the props (sash_out; a moving prop where it stands at each frame, or at `at` for a still),
     slide on a surface only as SASH_GRIP lets them, and stay outside the near leg and off its plates (sash_off_leg)."""
@@ -960,8 +967,9 @@ def simulate_sash(frames_J, props_list=(), at=None):
         pts.append(sash_out(add(pts[-1], trail), pts[-1], boxes))
     prev = list(pts)
     out, rests = [], []
-    for loop in range(3):
-        for i in range(n):
+    settle = [[0] * (2 * HZ)] if once else [range(n)] * 2
+    for kept, run in [(False, r) for r in settle] + [(True, range(n))]:
+        for i in run:
             J = frames_J[i]
             knot = knots[i]
             boxes = still or sash_boxes(props_list, i / n, reach)
@@ -995,19 +1003,21 @@ def simulate_sash(frames_J, props_list=(), at=None):
                     p, q = pts[k], prev[k]
                     if p[1] - sash_top(p, boxes) <= SASH_R + 0.05:
                         prev[k] = (p[0] - (p[0] - q[0]) * slide, q[1], p[2] - (p[2] - q[2]) * slide)
-            if loop == 2:
+            if kept:
                 out.append([tuple(round(c, 3) for c in p) for p in pts])
                 rests.append([sash_rest(p, boxes) for p in pts])
     return out, rests
 
 
-def glow_curve(efforts):
-    """The runes' light per frame: 0.25 at rest to 1.0 at full effort, smoothed over 0.15 s (circular)."""
+def glow_curve(efforts, once=False):
+    """The runes' light per frame: 0.25 at rest to 1.0 at full effort, smoothed over 0.15 s (round the loop, or with
+    `once` between the timeline's own ends)."""
     n = len(efforts)
     w = max(1, int(0.15 * HZ))
     out = []
     for i in range(n):
-        s = sum(efforts[(i + k) % n] for k in range(-w, w + 1)) / (2 * w + 1)
+        near = [min(max(i + k, 0), n - 1) if once else (i + k) % n for k in range(-w, w + 1)]
+        s = sum(efforts[j] for j in near) / (2 * w + 1)
         out.append(round(0.25 + 0.75 * s, 3))
     return out
 
@@ -1100,16 +1110,51 @@ def prop_box(track, px):
     return [min(xs), min(ys), max(xs), max(ys)] if xs else None
 
 
-def bake(spec):
+def variant_ticks(spec, tick_phase):
+    """A timing variant's loop as ticks of its reference's, whose phases are `tick_phase`: [(tick, phase)], a tick a
+    30th of a second. `phases` retimes each named phase to its seconds, its ticks spread evenly over the reference's (a
+    fraction of a tick where the two run at different speeds), and `pause` stands at the phase's tick `at` of it for
+    `s` seconds. The pack's table shows each tick's whole part (build.py variant_entry), the film the pose at the very
+    tick (`retimed`)."""
+    out = [(float(t), p) for t, p in enumerate(tick_phase)]
+
+    def run(ph):
+        idx = [i for i, (_, p) in enumerate(out) if p == ph]
+        if not idx or idx != list(range(idx[0], idx[-1] + 1)):
+            raise MotionError(f"{spec['move']}: phase {ph} is not one run of ticks")
+        return idx[0], len(idx)
+    for ph, secs in (spec.get("phases") or {}).items():
+        a, n = run(ph)
+        m = max(1, round(secs * HZ))
+        out[a:a + n] = [(out[a][0] + i * n / m, ph) for i in range(m)]
+    pause = spec.get("pause")
+    if pause:
+        a, n = run(pause["phase"])
+        at = a + round(pause.get("at", 0.5) * (n - 1))
+        out[at:at] = [(out[at][0], pause["phase"])] * round(pause["s"] * HZ)
+    return out
+
+
+def retimed(spec, ref_spec, ref_track):
+    """The track of a timing variant's film: its reference's motion baked at the variant's own ticks (variant_ticks),
+    so a phase it slows is drawn at every tick instead of showing the reference's frames twice, the cloth swinging at
+    the variant's tempo; the camera is the reference's, whose crop, still and fault pair its film registers with."""
+    ticks = [t for t, _ in variant_ticks(spec, [fr["phase"] for fr in ref_track["frames"]])]
+    return dict(bake({k: v for k, v in ref_spec.items() if k != "fault"}, ticks), move=spec["move"],
+                camera=ref_track["camera"])
+
+
+def bake(spec, ticks=None):
     """The 30 Hz track of a motion file (see the module docstring), with its body-space joints for the checks and,
-    for a move with a fault, its fault still (`_fault`, fault_still)."""
+    for a move with a fault, its fault still (`_fault`, fault_still). `ticks` bakes the loop at those ticks of it in
+    their order instead of at each once (retimed)."""
     if spec.get("variant_of"):
-        raise MotionError(f"{spec['move']}: a variant is baked from its reference (variants.py)")
+        raise MotionError(f"{spec['move']}: a variant is baked from its reference (retimed)")
     segs, loop = timeline(spec)
     n = max(1, round(loop * HZ))
     view = spec.get("view", "side")
     body, frames, efforts, shorts, heads = [], [], [], [], []
-    for i in range(n):
+    for i in range(n) if ticks is None else ticks:
         t = i / HZ
         pose, seg = pose_at(segs, t)
         heads.append(head_lateral(pose, view))
@@ -1121,8 +1166,9 @@ def bake(spec):
         frames.append({"t": round(t, 4), "phase": seg[5], "contacts": pose.get("contacts", []), "touch": touch})
         if seg[7]:
             frames[-1]["dynamic"] = True
-    sash, rests = simulate_sash(body, spec.get("props", []))
-    glow = glow_curve(efforts)
+    once = bool(spec.get("once"))
+    sash, rests = simulate_sash(body, spec.get("props", []), once=once)
+    glow = glow_curve(efforts, once)
     view_joints = [to_view(J, view) for J in body]
     sash_view = [[to_view({"s": p}, view)["s"] for p in pts] for pts in sash]
     held = spec.get("items", [])
@@ -1144,7 +1190,7 @@ def bake(spec):
         "working": spec.get("working", []), "items": spec.get("items", []), "key": key_step(spec, segs, n)[0],
         "key_phase": key_step(spec, segs, n)[1],
         "mirror": bool(spec.get("mirror")),
-        "eyes": spec.get("eyes", "open"),
+        "eyes": spec.get("eyes", "open"), "_once": once,
         "_body": body, "_short": shorts,
     }
     if spec.get("fault"):

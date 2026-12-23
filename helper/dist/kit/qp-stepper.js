@@ -1,5 +1,5 @@
-// Stepper: the count (a pump's count view): − and + round 64 keys either side of the value in numCount over its unit in
-// caps (`unit`: reps or seconds; or the words of a count of something else, `unit-one` and `unit-other`, as the
+// Stepper: the count (a pump's count view): − and + round 64 keys either side of the value in numCount over its unit
+// (`unit`: reps or seconds; or the words of a count of something else, `unit-one` and `unit-other`, as the
 // phones' reminders a day), a key at the count's least (`least`) or most (`most`) refusing; the record chip under it
 // shown while the value passes the `record` (still under Reduce Motion). The value is a spin button: the arrows step
 // it, and the count view types digits and Backspace into it (`type`, `erase`). A change fires qp-change with the value.
@@ -14,11 +14,10 @@
 // RoundButton's size beside the value with no unit (the row names it), which steps through `steps` where it has them
 // (a list, ascending: its ends are the least and the most) and shows as its page's words where it has them (`text`,
 // read as the value too), the value and its keys named by the page (`label`, `less-label`, `more-label`). `none` is
-// what a 0 is (a counted set's "Not counted", 2026-10-23): it shows a dash and reads as those words. On the dial
-// (slice 66: the pump's count set on its TimerRing at Done, `ring`, given before it is built) the ring is its value,
-// − and + at its sides: the ring's face shows the value over its unit, its arc the value's share of `against` (the
-// goal, else the record; full for any count without one), and its gold chip takes the record chip's place; the wheel
-// steps it too.
+// what a 0 is (a counted set's "Not counted", 2026-10-23): it shows a dash and reads as those words. On a pump's stage
+// (slice 66: the count set on the move's own number at Done; `dial`, {number, mode}, given before it is built) the
+// StageNumber `number` is its value, drawn as `mode(value)` says, − and + at its sides, its line and its New record in
+// the record chip's place; the wheel steps it too.
 
 import {t} from "../lib/copy.js";
 import {kg} from "../lib/format.js";
@@ -32,7 +31,7 @@ export function countUnit(value, seconds) {
 	return seconds ? t(value === 1 ? "kit.second" : "kit.seconds") : t(value === 1 ? "kit.rep" : "kit.reps");
 }
 
-/** The wheel's travel one step takes on the dial (px; a line's travel, `deltaMode` 1, counts as one step). */
+/** The wheel's travel one step takes on the stage's number (px; a line's travel, `deltaMode` 1, counts as one step). */
 const WHEEL_STEP = 40;
 
 /** Typed kg ("12", "12.", "12.55") in tenths of a kg, to the nearest tenth (a second decimal of 5 or more rounds up);
@@ -48,11 +47,12 @@ class QpStepper extends KitElement {
 		this.less = h("button", {type: "button", class: "qp-step-key", text: "−", "on:click": () => this.step(-1)});
 		this.more = h("button", {type: "button", class: "qp-step-key", text: "+", "on:click": () => this.step(1)});
 		this.number = h("span", {class: "qp-type-num-count"});
-		this.unitWord = h("span", {class: "qp-type-caps"});
-		if (this.ring) this.ring.setAttribute("aria-hidden", "true");
+		this.unitWord = h("span", {class: "qp-type-small"});
+		const number = this.dial?.number;
+		number?.setAttribute("aria-hidden", "true");
 		this.control = h("div", {class: "qp-step-value", role: "spinbutton", tabindex: "0",
-			"on:keydown": (e) => this.key(e)}, ...(this.ring ? [this.ring] : [this.number, this.unitWord]));
-		if (this.ring) {
+			"on:keydown": (e) => this.key(e)}, ...(number ? [number] : [this.number, this.unitWord]));
+		if (number) {
 			this.wheeled = 0;
 			this.addEventListener("wheel", (e) => this.wheel(e), {passive: false});
 		}
@@ -154,7 +154,7 @@ class QpStepper extends KitElement {
 		this.update();
 	}
 
-	/** The wheel on the dial: up one step per `WHEEL_STEP` of travel up, down per one down. */
+	/** The wheel on the stage's number: up one step per `WHEEL_STEP` of travel up, down per one down. */
 	wheel(e) {
 		e.preventDefault();
 		this.wheeled += e.deltaMode === 0 ? e.deltaY : Math.sign(e.deltaY) * WHEEL_STEP;
@@ -197,11 +197,8 @@ class QpStepper extends KitElement {
 		if (this.most !== null || this.steps.length) this.control.setAttribute("aria-valuemax", String(most));
 		this.control.setAttribute("aria-valuetext", this.text ?? (blank ? this.none : `${value} ${unit}`.trim()));
 		const passed = this.record !== null && value > this.record;
-		this.chip.hidden = !passed || Boolean(this.ring);
-		if (this.ring) {
-			const share = this.against ? value / this.against : value > 0 ? 1 : 0;
-			this.ring.mode = {kind: "entry", text: this.number.textContent, unit, share, chip: passed};
-		}
+		this.chip.hidden = !passed || Boolean(this.dial);
+		if (this.dial) this.dial.number.mode = this.dial.mode(value);
 	}
 
 	/** The minus and the plus disabled at their ends; a key that disables while it holds the focus hands it to the
@@ -231,4 +228,4 @@ class QpStepper extends KitElement {
 
 define("qp-stepper", QpStepper, {value: Number, least: Number, most: Number, record: Number, unit: String,
 	"unit-one": String, "unit-other": String, decimal: Boolean, first: Number, stride: Number, compact: Boolean,
-	text: String, label: String, "less-label": String, "more-label": String, none: String, against: Number});
+	text: String, label: String, "less-label": String, "more-label": String, none: String});

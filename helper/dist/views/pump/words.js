@@ -65,41 +65,81 @@ export function sizes() {
 	];
 }
 
-/** The Result's Continue: a work pump's Back to work, which brings the app that was in front back (`pump.back`, slice
+/** The Result's press: a work pump's Back to work, which brings the app that was in front back (`pump.back`, slice
  * 67: on the computer alone); a move pump returns where it started (the ladder's page, the move's window or page, the
- * list); any other pump's Continue. */
+ * list); any other pump's Done. */
 export function continueWords(pump) {
 	if (pump.back) return t("desk.pump.done.work");
 	switch (pump.what === "move" ? pump.from?.place : null) {
 		case "ladder": return t("pump.done.back.ladder");
 		case "move": return t("pump.done.back.move");
 		case "list": return t("pump.done.back.list");
-		default: return t("pump.done.continue");
+		default: return t("common.done");
 	}
 }
 
-/** A move's goal on its Ready view, the game's goalOf in the phones' words: its value (`text`), the caps word under it
- * (`word`: Each side on a side move, else Goal for a count or a hold's time to reach, "Goal · set 2 today" where its
- * ladder had sets this game day (`target.set`, 2026-10-28), a counted set's time; none where the value says it all) and
- * whether the value is a number (`number`: "16+", a time) or words (a loaded move's "16+ reps with 11 kg", All out,
- * Max set, One set). */
-export function goalOf(m) {
-	const value = m.target.value ?? 0;
-	const each = m.sides ? t("kit.eachside") : null;
-	const goal = m.target.set ? t("kit.goal.set", {set: m.target.set}) : t("kit.goal");
-	switch (m.target.kind) {
-		case "goal":
-			if (m.load?.plan != null) {
-				const load = {target: value, kg: kg(m.load.plan)};
-				const text = t(m.load.each ? "pump.ready.load.each" : "pump.ready.load", load);
-				return {text, word: each ?? goal};
-			}
-			return {text: t("kit.goal.value", {goal: value}), word: each ?? goal, number: true};
-		case "time": return {text: clock(value), word: each ?? (m.hold ? goal : null), number: true};
-		case "allout": return {text: t("pump.ready.allout"), word: clock(value)};
-		case "max": return {text: t("kit.maxset"), word: each};
-		default: return {text: t("kit.set"), word: each};
+/** The goal in the number's place (kit/qp-stage-number.js; the iPhone's PumpGoal.number): a count to reach, a time, or
+ * the word of a set with no count to reach, Max set or One set. */
+export function goalNumber(m) {
+	const {kind, value} = m.target;
+	switch (kind) {
+		case "goal": return {kind: "reps", goal: value ?? 0};
+		case "time": case "allout": return {kind: "timed", total: value ?? 0, left: value ?? 0};
+		case "max": return {kind: "word", word: t("kit.maxset")};
+		default: return {kind: "word", word: t("kit.set")};
 	}
+}
+
+/** Facts on one line, a middle dot between them; none for none. */
+function facts(...parts) {
+	return parts.filter(Boolean).join(" · ") || null;
+}
+
+/** The record a move's goal is measured against, in the line under its number; none without one. */
+function recordFact(m) {
+	const record = recordWords(m);
+	return record ? t("kit.stage.record", {record}) : null;
+}
+
+/** A max set's own words: as many as the form holds, up to the count that is enough where its step has a top. */
+function mostFact(m) {
+	if (m.top == null) return m.hold ? t("kit.stage.max.hold") : t("kit.stage.max");
+	return m.hold ? t("kit.stage.max.hold.top", {time: clock(m.top)}) : t("kit.stage.max.top", {top: m.top});
+}
+
+/** The line under the goal before Start (the iPhone's PumpGoal.facts): what the number counts, the weight planned, the
+ * record: "reps or more with 11 kg · record 10 kg × 12", "each side · record 0:45", a max set's "up to 25 clean reps",
+ * a steady move's pace in words. */
+export function goalFacts(m) {
+	const side = m.sides ? t("kit.stage.side") : null;
+	const asked = {
+		goal: () => (m.sides ? t("kit.stage.reps.side") : t("kit.stage.reps")),
+		time: () => (m.pace != null ? paceLine(m.pace) : side),
+		max: () => mostFact(m),
+		allout: () => t("pump.phase.count"),
+		set: () => side,
+	}[m.target.kind]?.();
+	const load = m.load?.plan == null ? null
+		: t(m.load.each ? "kit.stage.load.each" : "kit.stage.load", {kg: kg(m.load.plan)});
+	return facts([asked, load].filter(Boolean).join(" "), recordFact(m));
+}
+
+/** The line under the number while the move runs, and under its count as it is set (the iPhone's PumpGoal.running): the
+ * goal, or on a set of no goal what the count is, and the record; a timed move's as on its Ready view, its pace. A move
+ * that `ran` its whole time says no goal, which its number is. */
+export function runningFacts(m, ran = false) {
+	const {kind, value} = m.target;
+	if (kind === "time" && !m.hold) return goalFacts(m);
+	if (kind === "time" && ran) return recordFact(m);
+	const goal = kind === "goal" ? t("kit.sweep.goal.reps", {count: value})
+		: kind === "time" && m.hold ? t("kit.sweep.goal", {time: clock(value)}) : null;
+	return facts(goal ?? countWord(m), recordFact(m));
+}
+
+/** What a set of no goal counts: a counted set's clean reps, a max set, or one set. */
+function countWord(m) {
+	if (m.counted) return t("pump.count.clean.label");
+	return m.target.kind === "max" ? t("kit.maxset") : t("kit.set");
 }
 
 /** A steady move's pace in words by its cadence rung (`pump.pace.rung<n>`, rungs 1 to 6, Rust's `cadence_rung`: from
@@ -134,34 +174,38 @@ function poseDays(l) {
 	return short ? `${days} ${short}` : days;
 }
 
-/** A line under the goal of the move on Ready, its values alone (2026-10-22): since slice 42 a counted set's goal with
- * no number ("All out, clean reps") and its best clean count (a record, never a goal), since its fix round a steady
- * move's pace in words, and since slice 47 a pose's family's days; none for the lines that only explained (a first
- * clean count's, a stretch check's, a lighter goal's reason). A side move's record and goal each side stand in its
- * goal and record (2026-10-24, as the phones'). */
+/** A line about the goal of the move up next, its values alone (2026-10-22): what it needs said before Start (Rust's
+ * `asks`: a placement's record, an all-out window's build, a carry's seconds with its load) and the reasons its How
+ * window adds (`reasons`: the form it comes from, a heavier weight, a pose's family's days, what the next step still
+ * needs). */
 export function line(l) {
 	switch (l.kind) {
 		case "words": return l.text;
 		case "carry": return t("pump.ready.carry", {seconds: l.seconds});
 		case "carry_side": return t("pump.ready.carry.side", {seconds: l.seconds});
-		case "flow_side": return t("pump.ready.flow.side", {seconds: l.seconds});
 		case "form": return t("pump.ready.goal.form",
 			{form: l.load == null ? amount(l.form, l.hold) : lifted(l.load, l.form, l.each)});
-		case "load_start":
-			return t(l.each ? "pump.ready.load.start.each" : "pump.ready.load.start", {lo: l.lo, hi: l.hi});
 		case "load_heavier": return t("pump.ready.load.heavier", {reps: l.reps, kg: kg(l.load)});
-		case "allout_clean": return t("pump.ready.allout.clean");
-		case "best": return t("pump.ready.best", {count: l.count});
 		case "pose_days": return poseDays(l);
-		case "pace": return paceLine(l.rung);
 		default: return null;
 	}
 }
 
-/** The count step's question, naming the move: a counted set's form step's "did your form hold?" (slice 42). */
+/** The count's question on the pump's stage, under the move's name and its number: a counted set's form step's "All out
+ * and clean?" (slice 42). */
+export function countAsk(count) {
+	switch (count.question) {
+		case "form": return t("pump.count.form.ask");
+		case "hold_side": return t("pump.count.hold.side.ask");
+		case "hold": return t("pump.count.hold.ask");
+		case "reps_side": return t("pump.count.reps.side.ask");
+		default: return t("pump.count.reps.ask");
+	}
+}
+
+/** The same question where nothing else names the move (Correct a count, a screen reader on the count). */
 export function question(count) {
 	switch (count.question) {
-		case "form": return t("pump.count.form", {move: count.name});
 		case "hold_side": return t("pump.count.hold.side", {move: count.name});
 		case "hold": return t("pump.count.hold", {move: count.name});
 		case "reps_side": return t("pump.count.reps.side", {move: count.name});
@@ -183,32 +227,20 @@ export function checkWords(check) {
 	return {line: fill(check.line, value, record), yes: fill(check.yes, value)};
 }
 
-/** What Save will keep on a loaded move with a weight in its box: "16 reps with 11 kg", "12 reps with 6 kg each". */
-export function preview(count, load, each) {
-	return t(each ? "pump.count.preview.load.each" : "pump.count.preview.load", {count, kg: kg(load)});
-}
-
 /** A move done with a weight's next fresh set: "Next time: 11 kg, 15+ reps". */
 export function nextTime(n) {
 	return t(n.each ? "pump.done.load.next.each" : "pump.done.load.next", {kg: kg(n.load), target: n.target});
 }
 
-/** The running move's line in Big view at `elapsed` seconds: an all-out window's part from its go (its build, then all
- * out; a counted set has no build, all out from its go), else the move's stop line, empty for a timed move that has
- * none, which the empty line hides (David, 2026-10-24: only what is legally necessary). */
-export function phase(move, elapsed) {
+/** What the running move asks now, under its number: an all-out window's part from its go (its build, then all out; a
+ * counted set has no build, all out from its go), a side move's side; none on any other. */
+export function phase(move, elapsed, side) {
 	if (move.allout) {
 		if (elapsed < (move.build ?? 0)) return t("pump.phase.build");
 		return move.counted ? t("pump.phase.count") : t("pump.phase.fast");
 	}
-	return move.stop ?? "";
-}
-
-/** The move's name in Big view, with its side on a side move. */
-export function sideName(move, side) {
-	if (side === "first") return t("pump.side.first", {move: move.name});
-	if (side === "other") return t("pump.side.other", {move: move.name});
-	return move.name;
+	if (side === "first") return t("pump.countdown.first");
+	return side === "other" ? t("pump.running.other") : null;
 }
 
 /** What still holds what a passed stretch check opens, in the wait's own words, as the card says each (slice 42's fix
@@ -236,13 +268,14 @@ function waitWords(w) {
 
 /** A move's row (Rust's `Reward::Moved`, 2026-10-29) in words: what it did (a set with a weight as "11 kg × 16", a
  * hold's count or a timed move's seconds as a clock; none for one done with neither), its tag with the record it passed
- * ("was 35"), its notes (a first record's next goal, each other note in its row's words), its next weight, and its
- * steps with their days (`brought`: this pump brought the last one in; the days at the top are counted so far). */
+ * (`before`, and as "was 35"), its notes (a first record's next goal, each other note in its row's words), its next
+ * weight, and its steps with their days (`brought`: this pump brought the last one in; the days at the top are counted
+ * so far). */
 function moved(r) {
 	const did = r.count == null ? null : r.load != null ? lifted(r.load, r.count, r.each) : amount(r.count, r.clock);
-	const was = r.was == null ? null
-		: t("kit.reward.was", {value: r.was.load != null ? lifted(r.was.load, r.was.value, r.was.each)
-			: amount(r.was.value, r.was.hold)});
+	const before = r.was == null ? null : r.was.load != null ? lifted(r.was.load, r.was.value, r.was.each)
+		: amount(r.was.value, r.was.hold);
+	const was = before === null ? null : t("kit.reward.was", {value: before});
 	const lines = r.notes.map((note) => {
 		const n = reward(note);
 		return n.kind === "first_record" ? (n.next ? t("kit.reward.next", {goal: n.next}) : null) : rewardWords(n);
@@ -251,7 +284,33 @@ function moved(r) {
 	const steps = r.steps.map((step) => ({words: step.kind === "top_day"
 		? t("kit.reward.topday", {have: step.have, need: step.need, n: step.step}) : rewardWords(reward(step)),
 	have: step.have, need: step.need, brought: step.kind !== "top_day"}));
-	return {kind: r.kind, amount: did ?? (r.time != null ? clock(r.time) : null), tag: r.tag, was, lines, steps};
+	return {kind: r.kind, amount: did ?? (r.time != null ? clock(r.time) : null), tag: r.tag, before, was, lines, steps};
+}
+
+/** What a saved move's count is once its row is written: "record", "first" (its first record) or null, which its number
+ * says (`qp-stage-number` `tag`). */
+export function savedTag(e) {
+	return e.rows.find((row) => row.reward.kind === "moved")?.reward.tag ?? null;
+}
+
+/** The rows of a move's saved view (`pump.saved.earned`), each with its instant: the move's own one says only what the
+ * name, the number and the `bar` over it do not, the record it passed where the bar has no post for it, its lines and
+ * its steps (none where it has none of them); the stats it raised and its XP are one row. */
+export function savedRows(e, bar) {
+	const all = e.rows.map((row, i) => ({reward: reward(row.reward), move: row.move, at: e.rows_at[i]}));
+	const own = all.find((row) => row.reward.kind === "moved");
+	if (own) {
+		const {tag, was, lines, steps} = own.reward;
+		own.move = null;
+		own.reward = {kind: "moved", tag, was: bar.best == null ? was : null, lines, steps, own: true};
+	}
+	const stats = all.find((row) => row.reward.kind === "stats");
+	const xp = all.find((row) => row.reward.kind === "xp");
+	if (xp) {
+		xp.reward = {kind: "stats", stats: stats?.reward.stats ?? [], xp: xp.reward.xp};
+		if (stats) stats.merged = true;
+	}
+	return all.filter(({reward: r, merged}) => !merged && !(r.own && !r.was && !r.lines.length && !r.steps.length));
 }
 
 /** A reward row as RewardRow takes it: its values put in words (a hold's as a clock, a set with a weight as "11 kg ×

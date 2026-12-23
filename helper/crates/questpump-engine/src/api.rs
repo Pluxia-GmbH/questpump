@@ -851,13 +851,14 @@ pub struct Ring {
 /// What a Start from a step's card or a move's window starts (slice 36; Progress.lua `ns.StartFor` through
 /// `tools/apppump.lua` `A.start`): the move, a counted set or another all-out window (`allout`), its kind (`as`: own,
 /// held, climb, path, check, earn or place; `path` the `proof` until slice 42), the ladder and the rung its slot is
-/// dosed at, its goal and the goal's kind (none on a max set, a pose or a timed move), when a set is fresh again,
-/// whether the day's sets on it made it `tired`, when and why the climb's day counts again (`dayKind`: session or day),
-/// an orange or gold step's earning count, a check's least answer to "How close to the goal pose?" (`ask`, slice 42),
-/// the ladder whose climb it runs instead (`via`: opens, needs, reach, check or path), whether it climbs back to a
-/// step the player had (`back`) and a Long Haul's length (`haul`, seconds; slice 55); or why it starts nothing (`refused`: setup, off or pain) with what stops it (its `move`, `ladder` and
-/// `rung`), Your setup's first rule that leaves that move out (`gap`) and whether the player's own list leaves it out
-/// too (`off`). Every word a string, never a variant a later kind would break.
+/// dosed at, its goal and the goal's kind (none on a max set, a pose or a timed move), when a set is fresh again and on
+/// a repeat the higher goal it asks from then on (`freshGoal`), whether the day's sets on it made it `tired`, when and
+/// why the climb's day counts again (`dayKind`: session or day), an orange or gold step's earning count, a check's
+/// least answer to "How close to the goal pose?" (`ask`, slice 42), the ladder whose climb it runs instead (`via`:
+/// opens, needs, reach, check or path), whether it climbs back to a step the player had (`back`) and a Long Haul's
+/// length (`haul`, seconds; slice 55); or why it starts nothing (`refused`: setup, off or pain) with what stops it (its
+/// `move`, `ladder` and `rung`), Your setup's first rule that leaves that move out (`gap`) and whether the player's own
+/// list leaves it out too (`off`). Every word a string, never a variant a later kind would break.
 #[expect(clippy::struct_excessive_bools, reason = "the driver's start: one flag a field, as A.start answers it")]
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
@@ -878,6 +879,8 @@ pub struct Start {
 	pub goal_kind: Option<String>,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub fresh_from: Option<i64>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub fresh_goal: Option<i64>,
 	#[serde(default, skip_serializing_if = "is_false")]
 	pub tired: bool,
 	#[serde(default, skip_serializing_if = "Option::is_none")]

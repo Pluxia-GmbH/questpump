@@ -1,10 +1,11 @@
-// StepsBar: one 4-high bar per move of a pump: done goldLo, now gold with a glow, the rest the track; an unfinished
-// move riding a match's pump (slice 61) in the Legendary orange, done, now (its glow) or not yet, under the word Banked
-// centred above the riders' bars (Rapha, 2026-11-02); read as "Move 2 of 4", or where riders ride
-// beside the pump's own moves as the game's line reads it (Panel.lua `stepsText`): "Move 2 of 6, then 3 unfinished" on
-// a move of its own, "Unfinished 1 of 3, move 4 of 6" on a rider. `now` counts from 1; `riders` (a property: a
-// boolean a move, in the pump's order) marks the riders, and a pump whose every move is one (a catch-up) reads and
-// draws as before.
+// StepsBar: a pump's moves as one line, a bar a move: done text2, the one on screen text, the rest the track; an
+// unfinished move riding a match's pump (slice 61) in the Legendary orange, done, now or not yet (Rapha, 2026-11-02).
+// On a pump's stage it is the line the figure stands on (docs/design/principles.md), and the bar of the move on screen
+// fills with what is `filled` of it (0 to 1), the reps or the clock. Read as "Move 2 of 4", or where riders ride beside
+// the pump's own moves as the game's line reads it (Panel.lua `stepsText`): "Move 2 of 6, then 3 banked" on a move of
+// its own, "Banked 1 of 3, move 4 of 6" on a rider. `now` counts from 1; `riders` (a property: a boolean a move, in the
+// pump's order) marks the riders, and a pump whose every move is one (a catch-up) reads and draws as before.
+// `finished`: every move done (a pump's end).
 
 import {t} from "../lib/copy.js";
 import {KitElement, define, h, styled} from "./element.js";
@@ -20,6 +21,18 @@ class QpStepsBar extends KitElement {
 		return this._riders ?? [];
 	}
 
+	/** What is done of the move on screen, 0 to 1. */
+	set filled(value) {
+		const share = Math.min(1, Math.max(0, value ?? 0));
+		if (share === this.share) return;
+		this.share = share;
+		styled(this, {"--qp-filled": share});
+	}
+
+	get filled() {
+		return this.share ?? 0;
+	}
+
 	update() {
 		const total = Math.max(1, this.total ?? 1);
 		const now = Math.max(1, Math.min(total, this.now ?? 1));
@@ -31,22 +44,11 @@ class QpStepsBar extends KitElement {
 		this.setAttribute("aria-label", !mixed ? t("kit.steps.move", {now, total})
 			: rider(now - 1) ? t("kit.steps.rider", {at: marks.slice(0, now).filter(Boolean).length, riders, now, total})
 				: t("kit.steps.riders", {now, total, riders}));
-		const bars = Array.from({length: total}, (_, i) => {
-			const state = i + 1 < now ? "qp-done" : i + 1 === now ? "qp-now" : null;
-			return h("i", {class: rider(i) ? ["qp-rider", state].filter(Boolean).join(" ") : state});
-		});
-		if (!mixed) {
-			this.replaceChildren(...bars);
-			return;
-		}
-		// the riders ride together after the pump's own moves (Engine.lua ns.Compose), the pump's own all-out window
-		// after them at most: the word spans the bars from the first rider to the last
-		const from = marks.indexOf(true);
-		const span = marks.lastIndexOf(true) - from + 1;
-		const label = styled(h("b", {class: "qp-steps-banked", text: t("kit.steps.banked"), "aria-hidden": "true"}),
-			{"--qp-steps-total": total, "--qp-steps-from": from, "--qp-steps-span": span});
-		this.replaceChildren(label, ...bars);
+		this.replaceChildren(...Array.from({length: total}, (_, i) => {
+			const state = this.finished || i + 1 < now ? "qp-done" : i + 1 === now ? "qp-now" : null;
+			return h("i", {class: [rider(i) ? "qp-rider" : null, state].filter(Boolean).join(" ") || null});
+		}));
 	}
 }
 
-define("qp-steps-bar", QpStepsBar, {total: Number, now: Number});
+define("qp-steps-bar", QpStepsBar, {total: Number, now: Number, finished: Boolean});

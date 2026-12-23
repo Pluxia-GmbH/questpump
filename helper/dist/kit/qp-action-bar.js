@@ -1,9 +1,9 @@
-// ActionBar: the five tabs (design v3 §3; Games the desktop's fifth, slice 56): a glyph over its caps label each, the
-// chosen one gold with its 26 × 3 gold marker and its glow on the bar's gold-fading top edge, the others text3; a gold
+// ActionBar: the five tabs (design v3 §3; Games the desktop's fifth, slice 56): a glyph over its label each, the
+// chosen one in text, the others in text2, on the page's own ground under a hairline: gold is the action's; a light
 // dot on a tab's glyph while its root has something waiting (`mark`: Pump's unfinished moves, the games found since the
 // Games tab was last opened), which a screen reader hears after the tab's name. A navigation landmark of buttons, the
 // chosen one the current page. In a window 720 CSS px wide or more it is the left rail (its rail state, desk.css): the
-// same glyphs, labels and gold marker in a column. A tab fires qp-tab with its root, pressed by a click or by `press`
+// same glyphs and labels in a column. A tab fires qp-tab with its root, pressed by a click or by `press`
 // (Cmd/Ctrl+1 to 5, the macOS View menu; lib/router.js).
 
 import {t} from "../lib/copy.js";

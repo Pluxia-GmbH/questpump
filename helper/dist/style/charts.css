@@ -51,8 +51,8 @@ qp-card.qp-charts {
 }
 
 .qp-chart-axis {
-	font: var(--qp-type-caps-font);
-	letter-spacing: var(--qp-type-caps-tracking);
+	font: var(--qp-type-small-font);
+	letter-spacing: var(--qp-type-small-tracking);
 	fill: var(--qp-surface-chart-axis);
 }
 
@@ -77,13 +77,13 @@ qp-card.qp-charts {
 
 .qp-chart-line {
 	fill: none;
-	stroke: var(--qp-surface-chart-mark);
+	stroke: var(--qp-color-text);
 	stroke-width: var(--qp-surface-chart-line-width);
 	stroke-linejoin: round;
 }
 
-.qp-chart-dot.qp-gold {
-	fill: var(--qp-surface-chart-mark);
+.qp-chart-dot.qp-mark {
+	fill: var(--qp-color-text);
 }
 
 .qp-chart-count {
@@ -98,7 +98,7 @@ qp-card.qp-charts {
 .qp-chart-star, svg.qp-chart-star {
 	width: var(--qp-surface-chart-star);
 	height: var(--qp-surface-chart-star);
-	color: var(--qp-surface-chart-mark);
+	color: var(--qp-color-text);
 }
 
 .qp-scrub {

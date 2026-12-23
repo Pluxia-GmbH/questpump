@@ -628,6 +628,7 @@ impl Helper {
 					Out::Backup => self.publish_backup(),
 					Out::OffersPaused => self.offers_repaint(),
 					Out::OfferStarted(offer) => self.offer_answered(&offer),
+					Out::OfferPutOff(offer) => self.offer_put_off(&offer),
 					Out::OfferTaken(offer) => self.offer_taken(&offer),
 					Out::Board { board, game, resting } => self.reminders_board(board, game, resting),
 					Out::ReminderOfferDue => self.reminder_offer_due(),

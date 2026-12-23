@@ -7,7 +7,7 @@ returns the list, `figures.py build` prints it last).
 
 Per move, in build/render/<move>/<track sha8>/ (a changed motion or style renders into a new folder; prune deletes
 the old ones):
-  1. the crimson figure pass of every 30 Hz frame of one loop (the frame selection, the icon and the fault pair);
+  1. the crimson figure pass of every 30 Hz frame of one loop (the frame selection, the crop, the icon and the pair);
   2. the frame selection on those figure-only cells (pack.select, at the motion file's `fast_phase`): the stored
      frames and the run table;
   3. the stored frames again at the five grey cloth levels, and their floor and prop layers (with the key frame);
@@ -23,28 +23,33 @@ gear variant's key pose stays its move's icon. A build of some moves writes only
 entry as it stands and the icon sheets every other cell (write_icons), read from the committed files, never from the
 build folder, which holds only what this machine rendered.
 
-The phones' film (write_loop; slice 29) is the same split at the film's size: each stored frame's five grey levels
-composited at publish.SIDE px for the 192 px box and split as the sheets are, the base on the card over the tint on
-black, stacked in one frame with a black band between (publish.py's SIDE, GUARD and TINT), so one decoder plays both
-in step and a phone adds the tint in the class colour; its colour is tagged as what it is (FILM_COLOUR). The same
-frames are encoded twice (ENCODINGS; slice 35): HEVC for the phones (build/loops/<move>.mp4) and H.264 for the desktop
-app (build/films/<move>.mp4), whose Windows web view plays HEVC only through an extra Windows extension. A timing
-variant gets films of its own (2026-10-09), its run table over its reference move's frames, written whenever its
-reference is built, so the apps play it at its own tempo as the game does.
+The phones' film (film_frames, write_loop; slice 29) is the same split at the film's size, of every tick of the motion
+since 2026-12-21, whatever cells the sheets keep: each tick's cloth at its two ends (pack.ENDS), composited at
+publish.SIDE px for the 192 px box and split, the levels between them foretold (pack.split_ends), the base on the card
+over the tint on black, stacked in one frame with a black band between (publish.py's SIDE, GUARD and TINT), so one
+decoder plays both in step and a phone adds the tint in the class colour; its colour is tagged as what it is
+(FILM_COLOUR). Ticks of a quiet stretch that show the same pose share a render (drawn). The same frames are encoded
+twice (ENCODINGS; slice 35): HEVC for the phones (build/loops/<move>.mp4) and H.264 for the desktop app
+(build/films/<move>.mp4), whose Windows web view plays HEVC only through an extra Windows extension. A timing variant
+gets films of its own (2026-10-09), its reference's motion rendered at the variant's times (motion.retimed), written
+whenever its reference is built, so the apps play it at its own tempo as the game does. A film's renders are deleted
+once its pictures are made, and the pictures stay beside a record of what they are (film.json), so an encoding is
+tried again without a render and a run over many moves goes on where it stopped.
 
 A move with a fault (motion.py, `fault`; slice 22) also renders that one still, in build/render/<move>/fault.<sha8>/
 (the fault pose in the key frame's place of the loop's track, so a changed fault renders one frame and never the
 loop). The still is cut with the loop's crop and laid out as the last cell of both sheets, after the stored frames
 (the entry's `fault`, with `fault_cap`, its caption key), and the phones get the pair as two stills with their tints
 (build/stills/<move>.key.png and <move>.fault.png, <move>.key.t.png and <move>.fault.t.png), for which the key tick
-renders at the grey levels too.
+renders at the cloth's two ends too.
 
-`run(films=True)` (figures.py films) renders what is missing and writes only the films and the phones' pairs, never the
-pack, the icons, the fixture, the contact sheets or the review page, and only for a move whose selection gives its
-pack entry as it stands, with each of its timing variants whose table then still gives its own: one it would change is
-named, and make figures rebuilds both. It is for a change to the films' form alone: a style, Blender script, ground or
-fault-pose change gives new pixels under the same entry, which its guard cannot see, so it needs make figures, or the
-phones would show what the pack's sheets do not.
+`run(films=True)` (figures.py films) renders and writes only the films, never the pack, the pairs, the icons, the
+fixture, the contact sheets or the review page, and only for a move whose pack entry shows the same motion: its length,
+captions and counts are the motion's (table_problem), its crop the film's, and every cell of its sheet a picture of the
+film at a tick that plays it (unlike_pack), with each of its timing variants whose table still gives its own. A move
+that fails is named, and make figures rebuilds both. It is for a change to the films' form alone, and since a move
+whose film already stands is passed over, the same command goes on after a stop. A change too small for that reading (a
+shade in the style, the ground's) needs make figures, or the phones would show what the pack's sheets do not.
 """
 import glob
 import hashlib
@@ -120,9 +125,9 @@ def render_folder(track, prefix=""):
 
 
 QUIET_S = 3600   # a render folder touched this recently may be another session's build at work: never pruned
-# build/loops/<move>/: film_frame's frames (f), by render folder and size, and what no build reads since slice 29: the
-# crimson loops' cells (c; by render folder, or before that by size alone) and a grey level's (.g###) a stopped run
-# left, as loop_cell writes into a run's own folder now
+# build/loops/<move>/: the films' pictures (f; film_frame), by render folder and size, and what no build reads since
+# slice 29: the crimson loops' cells (c) and a grey level's (.g###) a stopped run left, as loop_cell writes into a run's
+# own folder now
 LOOP_CELL = re.compile(r"^([cf])\d{4}_(?:(.+)_)?[0-9a-f]{8}(\.g\d{3})?\.png$")
 SCRATCH = "cut-"   # a run's own folder in build/loops/<move>/ (scratch), deleted after use
 
@@ -159,18 +164,14 @@ def drop(path):
         pass
 
 
-def unread(name, render):
-    """Whether build/loops/<move>/`name` is one no build reads (prune): a frame of a render folder no longer in
-    `render` (build/render/<move>/), a cell of the crimson loops or a grey level's (LOOP_CELL), the listing of a film
-    from before the listings went into a run's own folder (list.txt), or what a stopped run left (a .part.png, a
-    SCRATCH folder)."""
+def unread(name):
+    """Whether build/loops/<move>/`name` is one no build reads (prune): a cell of the crimson loops or a grey level's
+    (LOOP_CELL), the listing of a film from before the listings went into a run's own folder (list.txt), or what a
+    stopped run left (a .part.png, a SCRATCH folder). An old picture of a film goes when write_loop films the move."""
     if name == "list.txt" or name.startswith(SCRATCH) or name.endswith(".part.png"):
         return True
     m = LOOP_CELL.match(name)
-    if not m:
-        return False
-    kind, folder, level = m.groups()
-    return kind == "c" or bool(level) or not folder or not os.path.isdir(os.path.join(render, folder))
+    return bool(m) and (m.group(1) == "c" or bool(m.group(3)) or not m.group(2))
 
 
 def prune(baked, moves=None, dry=False):
@@ -178,7 +179,7 @@ def prune(baked, moves=None, dry=False):
     rule to clean up after yourself"): in build/render/<move>/ every folder but the move's current ones, the folder of
     a move no motion file names, and in build/loops/<move>/ and build/stills/ what no build reads (`unread`, and a
     pair's .part.png a stopped run left), and without `moves` a retired move's films (build/loops/ and build/films/)
-    and its loop folder in build/loops/ (the film frames of an older layout go when write_loop films the move).
+    and its loop folder in build/loops/ (a film's older pictures go when write_loop films the move).
     `moves` limits it to those (a build prunes the moves it built); a move whose file did not bake keeps its folders,
     since its current ones cannot be named. A folder or file touched in the last QUIET_S is left, as another session's
     build from another tree may be writing it. `dry` deletes nothing. Returns the render folders deleted (or, dry, that
@@ -204,7 +205,7 @@ def prune(baked, moves=None, dry=False):
         if dry:
             continue
         cells = os.path.join(BUILD, "loops", move)
-        left = [e.path for e in os.scandir(cells) if unread(e.name, d)] if os.path.isdir(cells) else []
+        left = [e.path for e in os.scandir(cells) if unread(e.name)] if os.path.isdir(cells) else []
         for path in left + glob.glob(os.path.join(BUILD, "stills", f"{move}.*.part.png")):
             if quiet(path):
                 drop(path)
@@ -240,14 +241,15 @@ def render_figure(tp, d, frames, cloths, log):
         figures.blender([tp, figures.STYLE, d, CELL, "figure", ",".join(map(str, frames)), ",".join(todo)], log)
 
 
-def render_ground(tp, d, frames, props, log):
-    """The ground layers of `frames` (render.py's ground pass), rendered unless every frame's floor, and with `props`
-    (the track has some) its prop, is whole: the pass writes a frame's floor before its prop, so a pass cut off between
-    the two is rendered again."""
+def render_ground(tp, d, frames, props, log, samples=None):
+    """The ground layers of `frames` (render.py's ground pass, at `samples` in place of the style's), rendered unless
+    every frame's floor, and with `props` (the track has some) its prop, is whole: the pass writes a frame's floor
+    before its prop, so a pass cut off between the two is rendered again."""
     g = os.path.join(d, "ground")
     if not all(whole(os.path.join(g, "floor", f"g{i:04d}.png")) and
                (not props or whole(os.path.join(g, "prop", f"p{i:04d}.png"))) for i in frames):
-        figures.blender([tp, figures.STYLE, g, CELL, "ground", ",".join(map(str, frames))], log)
+        figures.blender([tp, figures.STYLE, g, CELL, "ground", ",".join(map(str, frames)),
+                         *([str(samples)] if samples else [])], log)
 
 
 # ---------------------------------------------------------------- one move
@@ -256,26 +258,33 @@ def fig_paths(d, cloth, i):
     return (os.path.join(d, cloth, "main", f"f{i:04d}.png"), os.path.join(d, cloth, "glow", f"glow_{i:04d}.png"))
 
 
-def render_fault(track):
-    """The fault still's renders, in a folder of their own: frame `key` of motion.fault_track, crimson and the five
-    grey levels with its floor and prop layers, as a stored frame has them. Returns (the folder, its armour's alpha
-    box), the box for the loop's crop to hold (pack.geometry's `hold`), as the still is cut with that crop."""
+def fault_box(track):
+    """(the fault still's render folder, its armour's alpha box): one crimson render of frame `key` of
+    motion.fault_track, in a folder of its own. The loop's crop holds the box (pack.geometry's `hold`), as the still is
+    cut with that crop."""
     still = motion.fault_track(track)
-    tp = figures.write_track(still, ".fault")
-    d = render_folder(still, "fault.")
-    key = track["key"]
-    render_figure(tp, d, [key], ["crimson"] + LEVELS, os.path.join(d, "log_figure.txt"))
-    render_ground(tp, d, [key], bool(track["props"]), os.path.join(d, "log_ground.txt"))
+    d, key = render_folder(still, "fault."), track["key"]
+    render_figure(figures.write_track(still, ".fault"), d, [key], ["crimson"], os.path.join(d, "log_figure.txt"))
     return d, P.bbox(fig_paths(d, "crimson", key)[0])
 
 
-def build_move(move, spec, track, sheets=True):
-    """Everything one move contributes: its manifest entry, its sheets (paths), its icon cell and film frames, and
-    with a fault the still's render folder, its crimson cell and the phones' pair (write_stills). The crop holds the
-    fault still; one whose armour still passes the crop's margin, where the render's own edge cuts it, is left out:
-    the move is packed as one without a fault, its report naming the overshoot (`fault_dropped`, render px). Without
-    `sheets` (run's films) it stops before the sheets: the entry, what the film needs and the pair, no sheets, icon or
-    contact cells."""
+def render_fault(track):
+    """fault_box with the rest of the still's renders, the five grey levels and the floor and prop layers, as a stored
+    frame has them."""
+    tp = figures.write_track(motion.fault_track(track), ".fault")
+    d, box = fault_box(track)
+    key = track["key"]
+    render_figure(tp, d, [key], LEVELS, os.path.join(d, "log_cloth.txt"))
+    render_ground(tp, d, [key], bool(track["props"]), os.path.join(d, "log_ground.txt"))
+    return d, box
+
+
+def build_move(move, spec, track):
+    """Everything one move contributes to the game: its manifest entry, its sheets (paths) and its icon cell, and with a
+    fault the still's render folder, its crimson cell and the phones' pair (write_stills). The crop (`geo`, its film's
+    too) holds the fault still; one whose armour still passes the crop's margin, where the render's own edge cuts it,
+    is left out: the move is packed as one without a fault, its report naming the overshoot (`fault_dropped`, render
+    px)."""
     tp = figures.write_track(track)
     d = render_folder(track)
     work = os.path.join(d, "work")
@@ -290,14 +299,14 @@ def build_move(move, spec, track, sheets=True):
     scroll = any(p.get("scroll") or p.get("belt") for p in track["props"])
     # the ground of the key frame (the icon's prop) and, under a moving prop, of every frame (the selection)
     render_ground(tp, d, frames if scroll else [key], bool(track["props"]), os.path.join(d, "log_ground_key.txt"))
-    fault, fault_d, fault_box = spec.get("fault"), None, None
+    fault, fault_d, still_box = spec.get("fault"), None, None
     if fault:
-        fault_d, fault_box = render_fault(track)
+        fault_d, still_box = render_fault(track)
     # the crop: the figure over the whole loop and its fault still, grown toward the props as the camera holds them
     # where the cell has room
     geo = P.geometry([fig_paths(d, "crimson", i)[0] for i in frames], motion.prop_box(track, 2 * CELL),
                      room_2x=0 if track["props"] else 40,             # a few px of floor in front of the feet
-                     hold=fault_box)
+                     hold=still_box)
     w, h = geo["w"], geo["h"]
     tag = sha8(geo)
 
@@ -317,7 +326,7 @@ def build_move(move, spec, track, sheets=True):
     glow = np.array([fr["glow"] for fr in track["frames"]], np.float32)
     over = 0
     if fault:
-        x0, y0, x1, y1 = fault_box
+        x0, y0, x1, y1 = still_box
         cx, cy, cw, ch = geo["crop"]
         over = max(0, max(cx - x0, cy - y0, x1 - cx - cw, y1 - cy - ch) + P.MARGIN_2X)
         if over:
@@ -331,11 +340,11 @@ def build_move(move, spec, track, sheets=True):
     key_cell = assign[key]                             # the key pose: the cell shown at the key's tick
     runs = P.rle(assign)
     err = [float(dist[p, stored[assign[p]]]) for p in range(n)]
-    # 3. grey cloth and ground for the stored frames, and the key tick's grey cloth for the phones' pair, whose key
+    # 3. grey cloth and ground for the stored frames, and the key tick's cloth ends for the phones' pair, whose key
     #    side is that tick (as the fault still's pose stands in its place)
     render_figure(tp, d, stored_frames, LEVELS, os.path.join(d, "log_cloth.txt"))
     if fault and key not in stored_frames:
-        render_figure(tp, d, [key], LEVELS, os.path.join(d, "log_cloth_key.txt"))
+        render_figure(tp, d, [key], P.ENDS, os.path.join(d, "log_cloth_key.txt"))
     render_ground(tp, d, stored_frames, bool(track["props"]), os.path.join(d, "log_ground.txt"))
     cells = [(d, i) for i in stored_frames] + ([(fault_d, key)] if fault else [])
     lay = P.layout(len(cells), w, h)
@@ -349,7 +358,7 @@ def build_move(move, spec, track, sheets=True):
               "pose_err_mean": round(float(np.mean(err)), 3)}
     if loose > 1:
         report["loose"] = round(loose, 2)  # the pose tolerance widened to fit one sheet
-    out = {"move": move, "entry": entry, "report": report, "tick_phase": tick_phase, "stored": stored_frames,
+    out = {"move": move, "entry": entry, "report": report, "stored": stored_frames,
            "geo": geo, "d": d, "key": key}
     if over:
         report["fault_dropped"] = over
@@ -360,8 +369,6 @@ def build_move(move, spec, track, sheets=True):
             report["sheet_grew"] = lay["sheet"]        # no stored frame could make room for the still
         out["fault_d"] = fault_d
         write_stills(move, out)
-    if not sheets:
-        return out
     win = P.window_png(w, h, os.path.join(work, f"window_{w}x{h}.png"))
 
     def cell(cloth, i, depth=16, scale=1, src=d):
@@ -538,26 +545,12 @@ def write_icons(cells, kept, ids):
 
 
 def variant_entry(spec, ref_entry, tick_phase, ends=None):
-    """A timing variant's table on its reference move's cells: `phases` retimes each named phase to its seconds (the
-    ticks resampled), `pause` holds the phase's frame at `at` of it for `s` seconds; 0 bytes of art. The key pose, the
-    fault still and the phases that end a rep (`ends`, the reference's rep_ends) are its reference's."""
-    shown = P.shown_at_ticks([ref_entry["seq"][i:i + 2] for i in range(0, len(ref_entry["seq"]), 2)])
-    phase = list(tick_phase)
-    for ph, secs in (spec.get("phases") or {}).items():
-        idx = [t for t, p in enumerate(phase) if p == ph]
-        a, b = idx[0], idx[-1]
-        assert idx == list(range(a, b + 1)), f"{spec['move']}: phase {ph} is not one run of ticks"
-        seg = shown[a:b + 1]
-        m = max(1, round(secs * P.HZ))
-        shown = shown[:a] + [seg[min(len(seg) - 1, int(i * len(seg) / m))] for i in range(m)] + shown[b + 1:]
-        phase = phase[:a] + [ph] * m + phase[b + 1:]
-    pause = spec.get("pause")
-    if pause:
-        idx = [t for t, p in enumerate(phase) if p == pause["phase"]]
-        at = idx[0] + round(pause.get("at", 0.5) * (len(idx) - 1))
-        m = round(pause["s"] * P.HZ)
-        shown = shown[:at] + [shown[at]] * m + shown[at:]
-        phase = phase[:at] + [pause["phase"]] * m + phase[at:]
+    """A timing variant's table on its reference move's cells: at each of its ticks the cell its reference shows at that
+    tick of its own (motion.variant_ticks); 0 bytes of art. The key pose, the fault still and the phases that end a rep
+    (`ends`, the reference's rep_ends) are its reference's."""
+    cells = P.shown_at_ticks([ref_entry["seq"][i:i + 2] for i in range(0, len(ref_entry["seq"]), 2)])
+    ticks = motion.variant_ticks(spec, tick_phase)
+    shown, phase = [cells[int(t)] for t, _ in ticks], [p for _, p in ticks]
     runs = P.rle(shown)
     starts = np.cumsum([0] + [n for _, n in runs])[:-1]
     entry = {"ref": spec["variant_of"], "ticks": len(shown), "seq": [x for r in runs for x in r],
@@ -648,13 +641,17 @@ def scratch(move):
     return tempfile.mkdtemp(prefix=SCRATCH, dir=d)
 
 
+def cell_px(geo, px=LOOP_PX):
+    """The move's cell (w, h) where the 192 px box is `px` square, both sides even."""
+    return tuple(round(geo[k] * px / P.BOX / 2) * 2 for k in ("w", "h"))
+
+
 def loop_cell(geo, src, i, cloth, into, px=LOOP_PX):
     """Frame i of render folder `src` as the phones see it: the figure in `cloth` (crimson, or a grey level at 16 bits
     for the split) on the card at `px` (the film's LOOP_PX, an extra's still publish.EXTRA_SIDE) for the 192 px box, its
     floor under it and its prop over it (figures.layers), cut with the loop's crop (`geo`, a move's own), so every such
     cell of a move registers with the others. Written into `into`, a folder of the caller's own (scratch)."""
-    scale = px / P.BOX
-    geo = dict(geo, w=round(geo["w"] * scale / 2) * 2, h=round(geo["h"] * scale / 2) * 2)
+    geo = dict(geo, **dict(zip("wh", cell_px(geo, px))))
     p = os.path.join(into, f"{i:04d}_{os.path.basename(src)}_{cloth}.png")
     g = os.path.join(src, "ground")
     prop = os.path.join(g, "prop", f"p{i:04d}.png")
@@ -663,37 +660,165 @@ def loop_cell(geo, src, i, cloth, into, px=LOOP_PX):
 
 
 def loop_split(move, geo, src, i, px=LOOP_PX):
-    """Frame i of render folder `src` at the loop's size (or `px`, loop_cell's) split into base and tint (pack.split
-    over its five grey levels, as the sheets' cells are): two 8-bit RGB arrays. The level cells live only for the
-    split, in a folder of this call's own: the film frame, the pair's tint or the extra's still keeps it (at 16 bits
-    they would add about 40 MB a move to the cache)."""
+    """Frame i of render folder `src` at the loop's size (or `px`, loop_cell's) split into base and tint from its
+    cloth's two ends (pack.split_ends): two 8-bit RGB arrays. The end cells live only for the split, in a folder of
+    this call's own: the film's picture, the pair's tint or the extra's still keeps it."""
     d = scratch(move)
     try:
-        base, tint = P.split({lv: P.load16(loop_cell(geo, src, i, lv, d, px)) for lv in LEVELS})
+        base, tint = P.split_ends(*(P.load16(loop_cell(geo, src, i, end, d, px)) for end in P.ENDS))
     finally:
         shutil.rmtree(d, ignore_errors=True)
     return P.q8(base), P.q8(tint)
 
 
-def film_frame(move, geo, src, i):
-    """Frame i of render folder `src` as a frame of the phones' film: the base on the card in the top LOOP_PX square,
-    the tint on black in the square from row publish.TINT, black between, each centred as the loop's cell. In
-    build/loops/<move>/, named by its render folder and size, written through a .part.png of this process's own (two
-    runs may make one frame at once)."""
-    size = dict(geo, film=[LOOP_PX, publish.TINT])
-    p = os.path.join(BUILD, "loops", move, f"f{i:04d}_{os.path.basename(src)}_{sha8(size)}.png")
-    if not os.path.exists(p):
-        base, tint = loop_split(move, geo, src, i)
-        h, w = base.shape[:2]
-        y, x = (LOOP_PX - h) // 2, (LOOP_PX - w) // 2
-        frame = np.zeros((publish.TINT + LOOP_PX, LOOP_PX, 3), np.uint8)
-        frame[:LOOP_PX] = P.BG
-        frame[y:y + h, x:x + w] = base
-        frame[publish.TINT + y:publish.TINT + y + h, x:x + w] = tint
-        part = f"{p}.{os.getpid()}.part.png"
-        Image.fromarray(frame).save(part, compress_level=1)
-        os.replace(part, p)
-    return p
+def film_place(geo):
+    """Where a film's square holds the move's cell: (left, top, width, height), centred."""
+    w, h = cell_px(geo)
+    return (LOOP_PX - w) // 2, (LOOP_PX - h) // 2, w, h
+
+
+def film_path(move, geo, folder, i):
+    """The picture of tick i in build/loops/<move>/, named by its render folder (`folder`) and its size."""
+    return os.path.join(BUILD, "loops", move, f"f{i:04d}_{folder}_{sha8(dict(geo, film=[LOOP_PX, publish.TINT]))}.png")
+
+
+def film_frame(move, geo, src, i, path):
+    """Frame i of render folder `src` as a picture of the film: the base on the card in the top LOOP_PX square, the tint
+    on black in the square from row publish.TINT, black between, each centred as the loop's cell (film_place). Written
+    to `path` through a .part.png of this process's own (two runs may make one picture at once)."""
+    x, y, w, h = film_place(geo)
+    base, tint = loop_split(move, geo, src, i)
+    frame = np.zeros((publish.TINT + LOOP_PX, LOOP_PX, 3), np.uint8)
+    frame[:LOOP_PX] = P.BG
+    frame[y:y + h, x:x + w] = base
+    frame[publish.TINT + y:publish.TINT + y + h, x:x + w] = tint
+    part = f"{path}.{os.getpid()}.part.png"
+    Image.fromarray(frame).save(part, compress_level=6)
+    os.replace(part, path)
+
+
+FILM_FLOOR = 16                 # a film's floor in half the style's samples: a level off on 0.7 % of its pixels, two
+#                                 thirds of the time (2026-12-21); its props keep the samples they have
+FILM_JOB = 120                  # the ticks one Blender job renders for a film at most, so six at work beside other
+#                                 sessions' builds stay under figures.BLENDER_TIMEOUT and a stopped run loses little
+# A film's quiet stretches (drawn): how many ticks to each side, and how little (cm) everything moves in them, for a
+# tick to be quiet; and how near (cm; a quarter of a pixel at LOOP_PX) two quiet ticks lie to share a picture
+QUIET_TICKS, QUIET_CM, SAME_CM = 10, 3.0, 0.1
+
+
+def drawn(track):
+    """The tick whose render the film shows at each tick: its own, but in a quiet stretch (a hold's breath, a pause)
+    the first quiet tick of the loop that lies within SAME_CM of it at every joint, the cloth, the held items and the
+    light: a breath passes each of its poses four times and more. Only quiet ticks share, since the renderer eases an
+    arm past its tasset over the ticks round it (armor_model.arm_turns), so the same joints in the middle of a move may
+    draw another arm. A loop whose prop moves (a belt, stairs), or whose items change their form, draws every tick."""
+    frames = track["frames"]
+    n = len(frames)
+    every = list(range(n))
+    if n <= 2 * QUIET_TICKS or any(p.get("scroll") or p.get("belt") for p in track["props"]):
+        return every
+
+    def numbers(v):
+        if isinstance(v, dict):
+            for k in sorted(v):
+                yield from numbers(v[k])
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                yield from numbers(x)
+        elif isinstance(v, (int, float)):
+            yield float(v)
+    # in cm: a helm's turn as its edge's way (30 cm from the neck), 0.01 of light as 0.1, the ribbon's lie as its edge's
+    rows = [[*numbers([fr["joints"], fr["sash"], fr["items"]]), *(30 * x for x in fr["head_l"]), 10 * fr["glow"],
+             *(3 * r for r in fr["sash_rest"])] for fr in frames]
+    if len({len(r) for r in rows}) > 1:
+        return every
+    at = np.array(rows, np.float32)
+    quiet = np.ones(n, bool)
+    for k in range(1, QUIET_TICKS + 1):
+        for shift in (k, -k):
+            quiet &= np.abs(at - np.roll(at, shift, 0)).max(1) <= QUIET_CM
+    shown, kept = every, []
+    for i in np.nonzero(quiet)[0].tolist():
+        near = [j for j in kept if np.abs(at[i] - at[j]).max() <= SAME_CM]
+        if near:
+            shown[i] = near[0]
+        else:
+            kept.append(i)
+    return shown
+
+
+def film_record(move):
+    """build/loops/<move>/film.json, what the move's pictures and films in the build folder were made from: `folder`,
+    its track's render folder, `geo`, its crop, `every`, whether each tick has a picture of its own, and once the films
+    are written `form` (film_form) and each film's sha256 (publish.LOOPS, publish.FILMS); empty when there is none."""
+    path = os.path.join(BUILD, "loops", move, "film.json")
+    try:
+        with open(path) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def record_film(move, rec):
+    path = os.path.join(BUILD, "loops", move, "film.json")
+    part = f"{path}.{os.getpid()}.part"
+    with open(part, "w") as fh:
+        json.dump(rec, fh)
+    os.replace(part, path)
+
+
+def film_form():
+    """What decides a film's bytes besides its pictures."""
+    return sha8([FILM_COLOUR, ENCODINGS])
+
+
+def film_stands(move, track):
+    """The crop of the move's films in the build folder when they are this track's in this form, whole, else None: a
+    stopped run of many films goes on past them."""
+    rec = film_record(move)
+    if rec.get("folder") != os.path.basename(render_folder(track)) or rec.get("form") != film_form():
+        return None
+    for folder in ENCODINGS:
+        path = os.path.join(BUILD, folder, f"{move}.mp4")
+        if not os.path.exists(path) or P.sha256(path) != rec.get(folder):
+            return None
+    return rec["geo"]
+
+
+def film_frames(move, track, geo=None, hold=None, every=False):
+    """The pictures of a move's film, one a tick (a path each; quiet ticks share theirs, `drawn`, but with `every`), and
+    its crop: `geo` where the caller has it (the pack's own of this build, a timing variant's reference's), else the
+    pack's rule over these renders (pack.geometry, the fault still's box in `hold`). So a film shows each tick of its
+    motion and never the game pack's few stored frames (2026-12-21: 12 different pictures a second until then, a hold
+    still for most of its loop). It renders the cloth's two ends (pack.ENDS) and the ground of each tick it draws into
+    build/render/<move>/<track sha8>/film/, FILM_JOB ticks a job, a tick whose layers are whole never again, and
+    deletes them once the pictures are made (5 MB a tick: about 500 GB over the library)."""
+    top = render_folder(track)
+    folder, rec = os.path.basename(top), film_record(move)
+    n = len(track["frames"])
+    show = list(range(n)) if every else drawn(track)
+    ticks = sorted(set(show))
+    if rec.get("folder") == folder and rec.get("every") == every and geo in (None, rec.get("geo")):
+        paths = {i: film_path(move, rec["geo"], folder, i) for i in ticks}
+        if all(map(os.path.exists, paths.values())):
+            return [paths[i] for i in show], rec["geo"]
+    d, props = os.path.join(top, "film"), bool(track["props"])
+    tp = figures.write_track(track)
+    os.makedirs(os.path.join(BUILD, "loops", move), exist_ok=True)
+    for k in range(0, len(ticks), FILM_JOB):
+        job = ticks[k:k + FILM_JOB]
+        render_figure(tp, d, job, P.ENDS, os.path.join(d, f"log_figure_{k}.txt"))
+        render_ground(tp, d, job, props, os.path.join(d, f"log_ground_{k}.txt"), FILM_FLOOR)
+    if geo is None:
+        geo = P.geometry([fig_paths(d, P.ENDS[0], i)[0] for i in ticks], motion.prop_box(track, 2 * CELL),
+                         room_2x=0 if props else 40, hold=hold)
+    paths = {i: film_path(move, geo, folder, i) for i in ticks}
+    list(P.POOL.map(lambda i: film_frame(move, geo, d, i, paths[i]), ticks))
+    record_film(move, {"folder": folder, "geo": geo, "every": every})
+    shutil.rmtree(d, ignore_errors=True)
+    if not os.listdir(top):
+        os.rmdir(top)
+    return [paths[i] for i in show], geo
 
 
 # The films' colour, tagged as what it is: ffmpeg's RGB to YUV with BT.601's matrix in the limited range (its own
@@ -704,22 +829,25 @@ def film_frame(move, geo, src, i):
 FILM_COLOUR = ("scale=out_color_matrix=bt601:out_range=tv,format=yuv420p,"
                "setparams=colorspace=smpte170m:color_primaries=bt709:color_trc=bt709:range=tv")
 # The two encodings of every film, by the folder each goes to (build/<folder>/<move>.mp4, publish.py's
-# contract/figures/<folder>/): the phones' HEVC (hvc1) at crf 28 with x265's dark-biased adaptive quantisation
-# (aq-mode 3), which keeps the encoder's ghosts of a moving cloth out of the tint half, where a phone would light them
-# in the class colour (README, "The films"), and its 64-px coding tree blocks pinned (ctu 64, its default), on which
-# publish.py lays the tint; and the desktop app's H.264 (avc1, slice 35) at crf FILM_H264_CRF with x264's own aq-mode
-# 3, its index first in the file (faststart) for the web view's player.
-FILM_H264_CRF = "24"
+# contract/figures/<folder>/): the phones' HEVC (hvc1) with x265's dark-biased adaptive quantisation (aq-mode 3), which
+# keeps the encoder's ghosts of a moving cloth out of the tint half, where a phone would light them in the class colour
+# (README, "The films"), and its 64-px coding tree blocks pinned (ctu 64, its default), on which publish.py lays the
+# tint; and the desktop app's H.264 (avc1, slice 35) with x264's own aq-mode 3, its index first in the file (faststart)
+# for the web view's player. The slow presets and the crf are 2026-12-21's: a picture for every tick at the size and
+# the scores the few stored ones had (README, "The encoders"). One key frame a film (`-g`, longer than any loop), as the
+# players' seeks assume (figure.js): the encoders' default sets a second one after 250 frames, and in a hold that frame
+# flickered, the still figure's edges drawn anew (2026-12-22).
 ENCODINGS = {
-    publish.LOOPS: ["-c:v", "libx265", "-crf", "28", "-x265-params", "aq-mode=3:ctu=64", "-tag:v", "hvc1"],
-    publish.FILMS: ["-c:v", "libx264", "-crf", FILM_H264_CRF, "-x264-params", "aq-mode=3", "-tag:v", "avc1",
-                    "-movflags", "+faststart"],
+    publish.LOOPS: ["-c:v", "libx265", "-preset", "slower", "-crf", "31", "-g", "900", "-x265-params",
+                    "aq-mode=3:ctu=64", "-tag:v", "hvc1"],
+    publish.FILMS: ["-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", "25", "-g", "900",
+                    "-x264-params", "aq-mode=3", "-tag:v", "avc1", "-movflags", "+faststart"],
 }
 
 
-def encode(frames, tick, into):
-    """The film of `frames` played by `tick` (each tick's index into `frames`) at P.HZ in FILM_COLOUR, once in each of
-    ENCODINGS, into `into` (a folder of the caller's own): {folder: its file}. Raises when ffmpeg fails.
+def encode(frames, into):
+    """The film of `frames` (a picture a tick, a path each) at P.HZ in FILM_COLOUR, once in each of ENCODINGS, into
+    `into` (a folder of the caller's own): {folder: its file}. Raises when ffmpeg fails.
 
     The listing names one image a tick and ffmpeg stamps them itself, P.HZ a second (`-r` before the input), never
     a `duration` a tick: that is rounded into the images' own 1/25 s time base, where every sixth tick's stamp falls
@@ -727,39 +855,76 @@ def encode(frames, tick, into):
     jacks, each film frame matched to its stored frame, 2026-11-18)."""
     listing = os.path.join(into, "list.txt")
     with open(listing, "w") as fh:
-        for c in tick:
-            fh.write(f"file '{frames[c]}'\n")
+        for path in frames:
+            fh.write(f"file '{path}'\n")
     made = {}
     for folder, codec in ENCODINGS.items():
         made[folder] = os.path.join(into, f"{folder}.mp4")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-r", str(P.HZ), "-f", "concat", "-safe", "0",
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-r", str(P.HZ), "-f", "concat", "-safe", "0",
                         "-i", listing, "-vf", FILM_COLOUR, *codec, made[folder]], check=True)
     return made
 
 
-def write_loop(move, out, entry):
-    """A move's films (slice 29; a crimson loop from slice 11): one rep, the stored frames of `out` (the build of the
-    move whose cells `entry` plays: the move's own, or a timing variant's reference move's) played by `entry`'s run
-    table at 30 fps, each a film_frame (the base over the tint, publish.py's layout), in both ENCODINGS, which replace
-    the last good pair of `move`'s films only once both are written. So a timing variant's film is its own table over
-    its reference's frames, at the variant's tempo (2026-10-09). Then the frames of that render folder the films do not
-    use (another layout's, an older build's, which prune cannot tell from this one's) go, but for one touched in the
-    last QUIET_S."""
-    tick = P.shown_at_ticks([entry["seq"][i:i + 2] for i in range(0, len(entry["seq"]), 2)])
-    d = os.path.join(BUILD, "loops", out["move"])
-    frames = list(P.POOL.map(lambda i: film_frame(out["move"], out["geo"], out["d"], i), out["stored"]))
-    own = scratch(out["move"])
+def write_loop(move, frames):
+    """A move's films (slice 29; a crimson loop from slice 11) of its pictures `frames` (film_frames; publish.py's
+    layout), in both ENCODINGS, which replace the last good pair only once both are written, and their record
+    (film_stands). Then the move's pictures these films do not use (another motion's, an older layout's) go, but for
+    one touched in the last QUIET_S."""
+    own = scratch(move)
     try:
-        for folder, part in encode(frames, tick, own).items():
+        rec = dict(film_record(move), form=film_form())
+        for folder, part in encode(frames, own).items():
             os.makedirs(os.path.join(BUILD, folder), exist_ok=True)
+            rec[folder] = P.sha256(part)
             os.replace(part, os.path.join(BUILD, folder, f"{move}.mp4"))
+        record_film(move, rec)
     finally:
         shutil.rmtree(own, ignore_errors=True)
-    folder, used = os.path.basename(out["d"]), set(frames)
-    for e in os.scandir(d):
+    used = set(frames)
+    for e in os.scandir(os.path.join(BUILD, "loops", move)):
         m = LOOP_CELL.match(e.name)
-        if m and m.group(1) == "f" and m.group(2) == folder and e.path not in used and quiet(e.path):
+        if m and m.group(1) == "f" and e.path not in used and quiet(e.path):
             drop(e.path)
+
+
+# A pack cell is in a film where one of its ticks' pictures lies within PACK_MEAN levels of it in the mean over what
+# the cell draws (its pixels off the card) inside the floor's faded edge: the sheet's palette and the film's second
+# scaling move a cell by 3 to 4, the pose of a few ticks on by 5 (a slow press) to 40 (a jump)
+PACK_MEAN = 5.0
+
+
+def unlike_pack(entry, sheet, geo, frames):
+    """What keeps a film from showing what the game shows, or None: its length or its crop not the pack entry's, or a
+    cell of the pack (`sheet`, the owner's entry) no picture of the ticks that play it shows (PACK_MEAN). So
+    `figures.py films` never pairs a film with a pack built from another motion, style or armour. A timing variant's
+    cells are its reference's, whose own film was read against them: its table shows the nearest whole tick where its
+    film draws the tick itself, a few levels off in a fast phase."""
+    runs = [entry["seq"][i:i + 2] for i in range(0, len(entry["seq"]), 2)]
+    cell_at = P.shown_at_ticks(runs)
+    if len(cell_at) != len(frames):
+        return f"its motion has {len(frames)} ticks, its pack entry {len(cell_at)}"
+    if [geo["w"], geo["h"]] != sheet["size"]:
+        return f"its crop is {geo['w']} x {geo['h']}, its pack entry's {sheet['size'][0]} x {sheet['size'][1]}"
+    if entry is not sheet:
+        return None
+    cells = P.unpack(P.load8(os.path.join(PACK_DIR, sheet["file"])), sheet)
+    x, y, w, h = film_place(geo)
+    e = P.FADE_PX
+    seen = {}
+
+    def small(path):
+        if path not in seen:
+            base = Image.open(path).convert("RGB").crop((x, y, x + w, y + h))
+            seen[path] = np.asarray(base.resize((geo["w"], geo["h"]), Image.Resampling.LANCZOS)).astype(np.int16)
+        return seen[path]
+    card, worst = np.array(P.BG, np.int16), (0.0, 0)
+    for c in sorted(set(cell_at)):
+        want = cells[c].astype(np.int16)
+        ink = (np.abs(want - card).max(2) > 2)[e:-e, e:-e]
+        worst = max(worst, (min(float(np.abs(small(f) - want)[e:-e, e:-e][ink].mean())
+                                for f in {frames[t] for t, k in enumerate(cell_at) if k == c}), c))
+    return f"its pack entry's cell {worst[1]} is {worst[0]:.1f} levels from every picture of its ticks" \
+        if worst[0] > PACK_MEAN else None
 
 
 def write_stills(move, out):
@@ -791,16 +956,22 @@ def write_stills(move, out):
 
 
 def build_extra(name, track):
-    """An extra (motion.py `extra`; slice 45): its key pose alone, rendered in crimson and the five grey levels with its
-    floor and props, cut with a crop of that frame (the figure with its held items, a few px of floor before the feet
-    where it has no prop, grown toward the props as a move's crop is) into publish.EXTRA_SIDE's square, split into base
-    and tint (pack.split, as a film's frame is) and written as the still the apps draw: build/stills/<name>.png in
-    crimson with the card keyed out, and its tint <name>.t.png (publish.write_still), which replace the old two only
-    once both are written. No pack entry, icon, film or contact sheet. Returns its report line."""
+    """An extra (motion.py `extra`; slice 45). A reaction (`once`, 2026-12-21) builds its films alone, as a move's are
+    (film_frames, write_loop): publish.py cuts its still from the last picture, on which the film ends. Any other extra
+    builds its key pose alone, rendered in crimson and the cloth's two ends with its floor and props, cut with a crop
+    of that frame (the figure with its held items, a few px of floor before the feet where it has no prop, grown toward
+    the props as a move's crop is) into publish.EXTRA_SIDE's square, split into base and tint (loop_split, as a film's
+    picture is) and written as the still the apps draw: build/stills/<name>.png in crimson with the card keyed out, and
+    its tint <name>.t.png (publish.write_still), which replace the old two only once both are written. No pack entry,
+    icon or contact sheet. Returns its report line."""
+    if track["_once"]:
+        if film_stands(name, track) is None:
+            write_loop(name, film_frames(name, track)[0])
+        return {"move": name, "extra": True, "frames": len(track["frames"])}
     tp = figures.write_track(track)
     d = render_folder(track)
     key = track["key"]
-    render_figure(tp, d, [key], ["crimson"] + LEVELS, os.path.join(d, "log_figure.txt"))
+    render_figure(tp, d, [key], ["crimson", *P.ENDS], os.path.join(d, "log_figure.txt"))
     render_ground(tp, d, [key], bool(track["props"]), os.path.join(d, "log_ground.txt"))
     geo = P.geometry([fig_paths(d, "crimson", key)[0]], motion.prop_box(track, 2 * CELL),
                      room_2x=0 if track["props"] else 40)
@@ -852,19 +1023,54 @@ def contact_sheet(move, out, entry):
 
 # ---------------------------------------------------------------- run
 
+def table_problem(spec, track, entry):
+    """What of a pack entry is not its motion's, or None: its length, its reps' ends, its captions or its fault's (its
+    poses are unlike_pack's to read)."""
+    phase = [fr["phase"] for fr in track["frames"]]
+    if entry["ticks"] != len(phase):
+        return f"its pack entry has {entry['ticks']} ticks, its motion {len(phase)}"
+    starts = np.cumsum([0] + entry["seq"][1::2])[:-1]
+    want = {"counts": motion.rep_counts(spec.get("rep_ends"), phase).get("counts"), "caps": [phase[t] for t in starts],
+            "key_cap": track.get("key_phase")}
+    wrong = [k for k, v in want.items() if entry.get(k) != v]
+    if entry.get("fault_cap") not in (None, (spec.get("fault") or {}).get("caption")):
+        wrong.append("fault_cap")
+    return f"its pack entry's {', '.join(wrong)} differ from its motion's" if wrong else None
+
+
+def film_for_pack(move, track, entry, sheet, geo=None):
+    """A move's films under its pack entry as it stands (`figures.py films`), unless they already are this track's
+    (film_stands); `sheet` is the entry that owns its cells and `geo` the reference's crop for a timing variant. The
+    crop holds the fault still as the pack's does. Where sharing the quiet ticks' pictures (drawn) leaves the film
+    unlike the pack, in the crop's size or in an arm the renderer already turns before its joints move (the bound
+    twist's release), every tick is drawn. Returns the crop; raises, naming the difference, where a film would not show
+    what the pack does (unlike_pack)."""
+    stands = film_stands(move, track)
+    if stands:
+        return stands
+    hold = fault_box(track)[1] if "_fault" in track else None
+    frames, crop = film_frames(move, track, geo, hold)
+    wrong = unlike_pack(entry, sheet, crop, frames)
+    if wrong and geo is None:
+        frames, crop = film_frames(move, track, geo, hold, every=True)
+        wrong = unlike_pack(entry, sheet, crop, frames)
+    if wrong:
+        raise ValueError(f"{wrong} (make figures rebuilds both)")
+    write_loop(move, frames)
+    return crop
+
+
 def run(moves=None, films=False):
     """The build of `moves` (default: every motion file; a timing variant named builds with its reference move, whose
-    frames it plays). Returns the moves it filmed (their files in the build folder are this build's, publish.py takes
-    only theirs: a rebuilt move's and each of its timing variants', whose film is its own table over the reference's
-    frames) and a line per move that needs another look: a move left unbuilt by its checks or by a failure in its
-    build (its pack entry kept as it was), one packed without its fault still, one whose film or contact sheet failed,
-    and a timing variant left out of the pack because its reference was rebuilt while its own file does not load,
-    fails its check or does not fit the new table (an old table would point at the old cells; without an entry the
-    game shows the key-pose icon). With `films` it writes only the films and pairs (the module's docstring), each
-    move's films, its variants' with them, as soon as its build returns. An extra (motion.py `extra`) builds its still
-    alone (build_extra) and is returned with the moves filmed, for publish.py to take; a run that names extras alone
-    leaves the game's pack, icons, fixture and review page as they are, and `films` builds none (an extra has no
-    film)."""
+    cells it plays and whose crop its film takes). Returns the moves it filmed (their files in the build folder are this
+    build's, publish.py takes only theirs: a rebuilt move's and each of its timing variants') and a line per move that
+    needs another look: a move left unbuilt by its checks or by a failure in its build (its pack entry kept as it was),
+    one packed without its fault still, one whose film or contact sheet failed, and a timing variant left out of the
+    pack because its reference was rebuilt while its own file does not load, fails its check or does not fit the new
+    table (an old table would point at the old cells; without an entry the game shows the key-pose icon). With `films`
+    it writes only the films (the module's docstring). An extra (motion.py `extra`) builds its still, a reaction its
+    films (build_extra), and is returned with the moves filmed, for publish.py to take; a run that names extras alone
+    leaves the game's pack, icons, fixture and review page as they are."""
     specs, broken = figures.load_all()                    # every motion file: the variants and the pack's moves
     old = {}                                              # the pack as it stands
     pj = os.path.join(PACK_DIR, "pack.json")
@@ -887,71 +1093,92 @@ def run(moves=None, films=False):
     ids = moves_json()
     left = {m: f"not built, its motion check fails: {found[0]}" for m, found in problems.items()}
     results, filmed = {}, []        # filmed: whole in the build folder (a failed film may be another run's)
-    stills = []                     # the extras whose stills this run wrote
+    stills = []                     # the extras whose stills or films this run wrote
     if films:
-        left.update({m: "not built: an extra has no film (make figures MOVES=... builds its still)"
-                     for m in extras if moves})
-        extras = []
+        left.update({m: "not built: this extra has no film (make figures MOVES=... builds its still)"
+                     for m in extras if moves and not baked[m][0].get("once")})
+        extras = [m for m in extras if baked[m][0].get("once")]
 
     def variants(ref):
         return sorted(m for m, r in ref_of.items() if r == ref)
 
-    def table(m):
-        """A timing variant's table on its rebuilt reference's cells (variant_entry); raises when its file does not
-        load, fails its check or does not fit."""
+    def table(m, ref_entry):
+        """A timing variant's table on its reference's cells (variant_entry); raises when its file does not load, fails
+        its check or does not fit."""
         if m in problems or m in broken:
             raise ValueError((problems.get(m) or broken[m])[0])
-        ref = results[ref_of[m]]
-        return variant_entry(specs[m], ref["entry"], ref["tick_phase"], specs[ref_of[m]].get("rep_ends"))
+        ref, track = baked[ref_of[m]]
+        return variant_entry(specs[m], ref_entry, [fr["phase"] for fr in track["frames"]], ref.get("rep_ends"))
 
-    def film(move, out, entry):
+    def film(move, make):
+        """One move's films in a worker: `make` writes them; whatever it raises is that move's line."""
         try:
-            write_loop(move, out, entry)
+            out = make()
             filmed.append(move)
+            print(json.dumps({"filmed": move, "of": len(todo)}), flush=True)
+            return out
         except Exception as err:
             left[move] = f"its film failed: {type(err).__name__}: {err}"
 
-    def packed(move):
-        return {k: v for k, v in old.get(move, {}).items() if k not in ("file", "tint")}
+    def variant_track(m):
+        return motion.retimed(specs[m], *baked[ref_of[m]])
+
+    def packed(m):
+        """The films of a move and its timing variants under the pack as it stands (`films`)."""
+        if m not in old:
+            left[m] = "not filmed: the pack does not hold it (make figures builds both)"
+            return
+        spec, track = baked[m]
+        wrong = table_problem(spec, track, old[m])
+        if wrong:
+            left[m] = f"not filmed: {wrong} (make figures rebuilds both)"
+            return
+        geo = film(m, lambda: film_for_pack(m, track, old[m], old[m]))
+        for v in variants(m) if geo else []:
+            try:
+                same = json.loads(json.dumps(table(v, old[m]))) == old.get(v)
+            except Exception as err:
+                left[v] = f"not filmed, its table does not fit {m}: {err}"
+                continue
+            if not same:
+                left[v] = "not filmed: its table is not its pack entry (make figures rebuilds both)"
+                continue
+            film(v, lambda v=v: film_for_pack(v, variant_track(v), old[v], old[m], geo))
+
+    def built(m):
+        """One move's build and then its films, its timing variants' with them, in the build's crop: the pack takes the
+        entry and the sheets whatever becomes of a film."""
+        spec, track = baked[m]
+        out = build_move(m, spec, track)
+        film(m, lambda: write_loop(m, film_frames(m, track, out["geo"])[0]))
+        for v in variants(m):
+            if v not in problems and v not in broken:
+                film(v, lambda v=v: write_loop(v, film_frames(v, variant_track(v), out["geo"])[0]))
+        return out
 
     with ThreadPoolExecutor(figures.JOBS) as pool:
-        running = {m: pool.submit(build_move, m, *baked[m], sheets=not films) for m in todo}
+        running = {m: pool.submit(packed if films else built, m) for m in todo}
         posing = {m: pool.submit(build_extra, m, baked[m][1]) for m in extras}
         for m in extras:
             try:
                 print(json.dumps(posing[m].result()), flush=True)
                 stills.append(m)
             except Exception as err:
-                left[m] = f"its still was not built: {type(err).__name__}: {err}"
+                left[m] = f"its still or film was not built: {type(err).__name__}: {err}"
         for move in todo:
             try:
                 out = running[move].result()
             except Exception as err:
                 left[move] = f"not built, its pack entry kept: {type(err).__name__}: {err}"
                 continue
+            if films:
+                continue
             results[move] = out
             print(json.dumps({"move": move, **out["report"]}), flush=True)
             if out["report"].get("fault_dropped"):
                 left[move] = (f"packed without its fault still: its armour passes the loop's crop margin by "
                               f"{out['report']['fault_dropped']} render px")
-            if not films:
-                continue
-            if json.loads(json.dumps(out["entry"])) != packed(move):
-                left[move] = ("not filmed: its frames would change its pack entry (make figures rebuilds both, as "
-                              "it must after a style, Blender, ground or fault-pose change, which this cannot see)")
-                continue
-            film(move, out, out["entry"])
-            for v in variants(move):
-                try:
-                    entry = table(v)
-                except Exception as err:
-                    left[v] = f"not filmed, its table could not follow {move}: {err}"
-                    continue
-                if json.loads(json.dumps(entry)) != packed(v):
-                    left[v] = "not filmed: its table would change its pack entry (make figures rebuilds both)"
-                    continue
-                film(v, out, entry)
-    pruned = len(prune(baked, sorted(results) + stills))
+    pruned = len(prune(baked, sorted(filmed if films else results) + stills))
     if pruned:
         print(f"pruned {pruned} old render {'folder' if pruned == 1 else 'folders'}")
     if films or not game:
@@ -962,15 +1189,15 @@ def run(moves=None, films=False):
     for m, out in results.items():
         entries[m] = out["entry"]
         files[m] = (out["base"], out["tint"])
-    derived = []                                          # the timing variants of the rebuilt moves
-    for m in sorted(ref_of):
+    for m in sorted(ref_of):                              # the timing variants of the rebuilt moves
         if ref_of[m] not in results:
             continue
         try:
-            entries[m] = table(m)
-            derived.append(m)
+            entries[m] = table(m, results[ref_of[m]]["entry"])
         except Exception as err:
             entries.pop(m, None)
+            if m in filmed:
+                filmed.remove(m)
             left[m] = f"left out of the pack, {ref_of[m]} was rebuilt and its table could not follow: {err}"
     for m in list(entries):
         if m not in specs and m not in broken:            # its motion file is gone
@@ -989,13 +1216,9 @@ def run(moves=None, films=False):
     write_icons(cells, kept, ids)
     for m, out in results.items():
         try:
-            write_loop(m, out, data["moves"][m])
             contact_sheet(m, out, data["moves"][m])
-            filmed.append(m)
         except Exception as err:
-            left[m] = f"packed, but its film or contact sheet failed: {type(err).__name__}: {err}"
-    for m in derived:                                     # their own tables over their references' frames
-        film(m, results[ref_of[m]], data["moves"][m])
+            left[m] = f"packed, but its contact sheet failed: {type(err).__name__}: {err}"
     steps.write_fixture(data)
     import review
     review.write(data, {m: out["report"] for m, out in results.items()}, specs)

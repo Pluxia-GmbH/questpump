@@ -27,7 +27,7 @@ import {t} from "../../lib/copy.js";
 import {announce} from "../../lib/focus.js";
 import {kg, LOCALE} from "../../lib/format.js";
 import {h} from "../../kit/element.js";
-import {ANSWERS, amount, checkWords, lifted, preview, question} from "../pump/words.js";
+import {ANSWERS, amount, checkWords, lifted, question} from "../pump/words.js";
 import {factsOf, moveName, recordWords} from "./common.js";
 
 /** Each Save's number, which its outcome on the `book.correct` topic carries back: the window shows its latest alone. */
@@ -163,14 +163,9 @@ export function openCorrectWindow(w, move, clear) {
 		const unit = t(shape.each ? "pump.count.kg.each" : "pump.count.kg");
 		const box = shape.loaded ? h("qp-stepper", {decimal: true, value: load, first: set.load ?? limits.kgStep,
 			most: limits.kgMost, stride: limits.kgStep, "unit-one": unit, "unit-other": unit, label: unit}) : null;
-		const kept = box ? h("p", {class: "qp-type-subtitle qp-pump-centre"}) : null;
 		const max = h("p", {class: "qp-type-meta qp-pump-centre", text: most.line});
 		const show = () => {
 			max.hidden = (stepper.value ?? 0) < most.most;
-			if (kept) {
-				kept.textContent = load != null && value > 0 ? preview(value, load, shape.each) : "";
-				kept.hidden = !kept.textContent;
-			}
 		};
 		stepper.addEventListener("qp-change", (e) => {
 			value = e.detail;
@@ -189,7 +184,7 @@ export function openCorrectWindow(w, move, clear) {
 		control = stepper.control;
 		show();
 		parts.push(h("p", {class: "qp-type-heading qp-pump-centre", text: ask}),
-			box ? h("div", {class: "qp-pump-boxes"}, stepper, box) : stepper, kept, max);
+			box ? h("div", {class: "qp-pump-boxes"}, stepper, box) : stepper, max);
 		// a count corrected to 0 reads as typing 0 does, done without a count (slice 44's review), never Could not do one
 		if (!shape.counted && set.value !== 0) {
 			parts.push(h("qp-quiet-button", {label: limits.empty,

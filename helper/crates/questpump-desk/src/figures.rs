@@ -23,7 +23,8 @@ pub struct Table {
 	pub files: BTreeMap<String, String>,
 	pub moves: BTreeMap<String, Move>,
 	pub owners: BTreeMap<String, Owner>,
-	/// The figures that are no library move, by name: a still each, no film (`streak_banner`).
+	/// The figures that are no library move, by name: a still each (`streak_banner`), a reaction to a win
+	/// (`react_record`, the pump's `Reaction`) a film too, which plays once and ends on that still.
 	#[serde(default)]
 	pub extras: BTreeMap<String, Extra>,
 }
@@ -34,6 +35,9 @@ pub struct Extra {
 	pub r#box: [f64; 4],
 	pub fade: [Option<f64>; 3],
 	pub tile: [f64; 3],
+	/// Its film's length in seconds, where it has one: a reaction's.
+	#[serde(default, rename = "loop", skip_serializing_if = "Option::is_none")]
+	pub film_s: Option<f64>,
 }
 
 /// The films' layout: the square's side and the tint's first row.

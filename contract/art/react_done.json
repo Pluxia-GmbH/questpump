@@ -1,0 +1,57 @@
+{
+  "move": "react_done",
+  "extra": true,
+  "once": true,
+  "view": "side",
+  "camera": {"yaw": 38, "pitch": 6},
+  "working": ["chest", "abdomen"],
+  "poses": {
+    "stand": {
+      "pelvis": [1, 93.6, 0],
+      "trunk": [6, 0, 0],
+      "chest": [4, 0, 0],
+      "head": [6, 0, 0],
+      "arms": {"fk": [10, 8, 24]},
+      "legs": {"foot": [0, 15], "turn": 18, "knee_out": 9},
+      "contacts": ["toe_near", "toe_far", "ankle_near", "ankle_far"]
+    },
+    "salute": {
+      "from": "stand",
+      "pelvis": [3, 94.4, 0],
+      "trunk": [-1, 0, 0],
+      "chest": [-6, 0, 0],
+      "head": [-2, 0, 0],
+      "arm_near": {"ik": [21, -19, -2], "rel": "neck", "pole": [-0.2, -0.6, 1], "hand": [0.1, 0.25, -1]},
+      "arm_far": {"fk": [4, 8, 10]}
+    },
+    "nod": {"from": "salute", "trunk": [2, 0, 0], "chest": [-3, 0, 0], "head": [13, 0, 0]},
+    "rest": {
+      "from": "stand",
+      "pelvis": [2, 93.0, 0],
+      "trunk": [4, 0, 0],
+      "chest": [5, 0, 0],
+      "head": [4, 0, 0],
+      "arms": {"fk": [9, 7, 16]}
+    },
+    "full": {
+      "from": "stand",
+      "pelvis": [2, 94.8, 0],
+      "trunk": [0, 0, 0],
+      "chest": [-8, 0, 0],
+      "head": [-4, 0, 0],
+      "arms": {"fk": [-2, 13, 20]}
+    }
+  },
+  "timeline": [
+    {"pose": "stand"},
+    {"hold": 0.1, "phase": "stand", "effort": 0.7},
+    {"to": "salute", "s": 0.45, "phase": "salute", "effort": 0.7},
+    {"to": "nod", "s": 0.3, "phase": "salute", "effort": 0.6},
+    {"hold": 0.1, "phase": "salute", "effort": 0.5},
+    {"to": "full", "s": 0.5, "phase": "breathe_in", "effort": 0.4},
+    {"to": "rest", "s": 0.65, "phase": "breathe_out", "effort": 0.1},
+    {"hold": 0.35, "phase": "breathe_out", "effort": 0.05}
+  ],
+  "key": "rest",
+  "note": "A pump done: the fist to the breastplate, a nod, and a long breath out as the runes calm."
+}

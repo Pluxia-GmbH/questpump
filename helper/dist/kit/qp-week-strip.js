@@ -1,9 +1,9 @@
 // WeekStrip (the Saga, 2026-10-15; Tokens.Surface.WeekStrip; contract/fixtures/history.json `saga` rule 17): the game
-// week holding a day as seven bars of its moves over each weekday's initial, the day `ringed` (its bar gold and ringed,
-// its initial gold), a day without a move no bar but a short rest bar in WeekDots' rest where a rest token kept it
-// (`rested`, the days' places; today's week's alone, from the streak's board), and the dashed Old best line at `best`
-// moves where the day had one; the bars scale to the larger of the week's most and the old best. `days`
-// [{day, moves}] are its data; it reads as its `label`.
+// week holding a day as seven bars of its moves over each weekday's initial, the day `ringed` (its bar and its initial
+// in text, the others' quieter), a day without a move no bar but a short rest bar in WeekDots' rest where a rest token
+// kept it (`rested`, the days' places; today's week's alone, from the streak's board), and the dashed Old best line at
+// `best` moves where the day had one; the bars scale to the larger of the week's most and the old best. `days` [{day,
+// moves}] are its data; it reads as its `label`.
 
 import {initial} from "../lib/saga.js";
 import {KitElement, define, h, styled} from "./element.js";

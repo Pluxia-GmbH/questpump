@@ -1,6 +1,6 @@
 // The focus window (slice 30; iOS FocusWindow, Android's twin; the game's Sheet.lua focus window, docs/ui.md "The focus
-// window"), one module wherever it opens: Hero's focus Chip, Your setup's Focus row, and the QP 10 ask, once a launch,
-// over whatever page shows (the `hero` topic's `ask_focus`, which Rust raises as the phones' HomeView.askFocus does).
+// window"), one module wherever it opens: Your setup's Focus row and the QP 10 ask, once a launch, over whatever page
+// shows (the `hero` topic's `ask_focus`, which Rust raises as the phones' HomeView.askFocus does).
 // "Your focus" (the ask's "QP {level}: pick your focus"), then the focuses in contract/sheet.json's order, each led by
 // its glyph with its name, Balanced as "Balanced (recommended)", the one in force checked where the player opened it
 // and none in the ask, whose primary, Keep Balanced, chooses Balanced so the ask never comes back. A click chooses the

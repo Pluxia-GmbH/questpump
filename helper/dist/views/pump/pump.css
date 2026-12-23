@@ -1,12 +1,12 @@
-/* The pump on the computer (docs/ui.md, "The pump on the computer"): a stage is its head (the steps, the "···"), its
- * body in the one centred column (Ready's laid out by surface.PumpReady, below), and its foot (the primary, Back last)
- * held at the window's foot, the body scrolling under it. Big view (the countdown, a running move, the timed ask, the
- * count on its dial, a hold's longer ask, the pour), read from the floor 1-3 m away, by the tablets' shares
- * (--qp-wide-big-view-*, tokens.json `wide`): the PumpStage, the move's figure whole and taking the height, with the
- * move's name (the count's question in its place), the TimerRing (its dial) and the words around it (2026-10-23), the
- * words at 5 % of the shorter side, in text on the night ground (well past 7:1), nothing else in the middle; sized by
- * the window (vh, vw), so the zoom never changes the proportions. The head and the foot keep their desk size. On a
- * short window the figure gives up its height first (Ready's and "A short window" below). */
+/* The pump on the computer (docs/ui.md, "The pump on the computer"; docs/design/principles.md, "The axis is one"): the
+ * stages of a move are one page (views/pump/axis.js), read from the floor 1-3 m away. Its head (Back, a timed pump's
+ * round, the window's full screen, the "···"), the stage, and its foot: one row of quiet words over the gold press. The
+ * stage is the figure standing on the line, the move's name, its one number with what changes it at its sides, the line
+ * under it and two lines' room for words. Every row keeps its height through the move's stages, so the number never
+ * moves. In a small window or one higher than it is wide they stand one under the other down the middle; in one at
+ * least 760 wide and no higher than that the figure and its line take the left half over the whole height and the rest
+ * the right half, over the press: from there on the suit and the number both stand larger so. The breather is the next
+ * move's stage; the end stands in the same places (`.qp-result`). */
 
 qp-page.qp-pump {
 	position: relative;
@@ -14,88 +14,6 @@ qp-page.qp-pump {
 	overflow: hidden;
 	/* the pump comes over the page as a window's dim does, never cut in */
 	animation: qp-fade-in var(--qp-motion-window) both;
-}
-
-/* The dial giving way to a move's rows on its pour (lib/morph.js, stages.js `saved`): the parts that take a new place
-   there (the move's name, the dial, the pour's bar) carry one name each, so the web view moves each to it in the
-   rows' own time (motion.chip) while the rest of the page stays live. A name stands on one drawn element at a time:
-   never on a stage that is fading out (lib/stage.js) */
-.qp-pump > :not(.qp-stage-out) .qp-saved .qp-big-name {
-	view-transition-name: qp-pump-name;
-}
-
-.qp-pump > :not(.qp-stage-out) .qp-saved .qp-big-dial {
-	view-transition-name: qp-pump-dial;
-}
-
-.qp-pump > :not(.qp-stage-out) .qp-saved-bar {
-	view-transition-name: qp-pump-bar;
-}
-
-:root.qp-morph {
-	view-transition-name: none;
-}
-
-:root.qp-morph::view-transition {
-	pointer-events: none;
-}
-
-:root.qp-morph::view-transition-group(*), :root.qp-morph::view-transition-old(*),
-:root.qp-morph::view-transition-new(*) {
-	animation-duration: var(--qp-motion-chip-duration);
-	animation-timing-function: var(--qp-motion-chip-easing);
-}
-
-/* the name and the dial at their own size in the middle of their travelling box, smaller where the box is, one
-   fading into the other: never the count blown up to the size of the dial it stood in */
-::view-transition-old(qp-pump-name), ::view-transition-new(qp-pump-name),
-::view-transition-old(qp-pump-dial), ::view-transition-new(qp-pump-dial) {
-	height: 100%;
-	object-fit: scale-down;
-}
-
-::view-transition-old(qp-pump-name), ::view-transition-new(qp-pump-name) {
-	object-position: 50% 0;
-}
-
-/* What only one change brings (session.js `data-from`, the stage this one came from): at Start and at Go the dial's
-   arc sweeps in from nothing; at Done its keys come out from behind it; at Save, and as a pose is asked about, the
-   figure dims (a pose's pour finds it dimmed) */
-.qp-pump:is([data-from="ready"], [data-from="countdown"]) .qp-big-stage .qp-ring-arc {
-	animation: qp-dial-sweep var(--qp-motion-dial-sweep) both;
-}
-
-@keyframes qp-dial-sweep {
-	from {
-		stroke-dasharray: 0 100;
-	}
-}
-
-.qp-pump[data-from="running"] .qp-dial-count .qp-step-key {
-	--qp-key-from: 100%;
-	animation: qp-key-out var(--qp-motion-stage) both;
-}
-
-.qp-pump[data-from="running"] .qp-dial-count .qp-step-key:last-child {
-	--qp-key-from: -100%;
-}
-
-@keyframes qp-key-out {
-	from {
-		opacity: 0;
-		transform: translateX(var(--qp-key-from));
-	}
-}
-
-.qp-pump:not([data-from="marking"]) .qp-saved .qp-big-figure, .qp-marking .qp-big-figure {
-	animation: qp-figure-dim var(--qp-motion-stage) both;
-}
-
-@keyframes qp-figure-dim {
-	from {
-		opacity: 1;
-		transform: none;
-	}
 }
 
 .qp-pump-stage {
@@ -106,22 +24,15 @@ qp-page.qp-pump {
 
 .qp-pump-head, .qp-pump-foot {
 	width: 100%;
-	max-width: var(--qp-wide-column);
-	margin-inline: auto;
 	padding-inline: var(--qp-layout-margin);
 }
 
 .qp-pump-head {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: var(--qp-layout-space12);
 	min-height: var(--qp-layout-top-bar);
 	padding-top: var(--qp-layout-space8);
-}
-
-.qp-pump-head qp-steps-bar {
-	flex: 1;
 }
 
 .qp-pump-head:empty {
@@ -129,10 +40,15 @@ qp-page.qp-pump {
 	padding: 0;
 }
 
-.qp-round-room {
-	flex: none;
-	width: var(--qp-layout-round-button-pump);
-	height: var(--qp-layout-round-button-pump);
+/* what stands over the whole pump: a timed pump's round and its time left, a stretch check's name */
+.qp-pump-over {
+	min-width: 0;
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.qp-pump-gap {
+	flex: 1;
 }
 
 .qp-pump-full {
@@ -145,48 +61,34 @@ qp-page.qp-pump {
 	overscroll-behavior: contain;
 }
 
-.qp-pump-column {
-	gap: var(--qp-layout-space16);
-	min-height: 100%;
-}
-
 .qp-pump-foot {
 	display: flex;
 	flex-direction: column;
-	gap: var(--qp-layout-space8);
-	padding-block: var(--qp-layout-space8) var(--qp-layout-space16);
+	gap: var(--qp-pump-gaps, var(--qp-layout-space8));
+	max-width: var(--qp-wide-column);
+	margin-inline: auto;
+	padding-block: var(--qp-pump-gaps, var(--qp-layout-space8)) var(--qp-pump-end, var(--qp-layout-space16));
 	background: var(--qp-surface-page-fill);
 }
 
-.qp-pump-foot:empty {
-	padding-block: 0 var(--qp-layout-space16);
+/* one row of quiet words, its room kept where a stage has none */
+.qp-pump-words {
+	min-height: var(--qp-pump-words, var(--qp-layout-pump-words));
+}
+
+/* the press, its room kept where a stage's answers stand elsewhere */
+.qp-pump-press {
+	min-height: var(--qp-pump-press);
+}
+
+.qp-pump-press .qp-primary {
+	min-height: var(--qp-pump-press);
+	font-size: calc(var(--qp-type-button-size) * 1.25);
 }
 
 .qp-pump-centre {
 	text-align: center;
 	overflow-wrap: anywhere;
-}
-
-/* Big view's foot keeps its primary's room from the countdown on, where Back and the read-aloud button stand alone,
-   so the stage above it is one size from Start to the pour (a short window's foot, below, is a row) */
-@media (min-height: 420px) {
-	.qp-big .qp-pump-foot:not(:empty) {
-		justify-content: flex-end;
-		min-height: calc(var(--qp-layout-primary-height) + var(--qp-layout-quiet-height) + var(--qp-layout-space8) * 2
-			+ var(--qp-layout-space16));
-	}
-}
-
-/* Big view's foot under its primary: the quiet ways in one row, each an equal share of it (the read-aloud button
-   beside Back; the count's Could not do one and Change it before them) */
-.qp-pump-ways {
-	display: flex;
-	gap: var(--qp-layout-space8);
-}
-
-.qp-pump-ways > * {
-	flex: 1 1 0;
-	min-width: 0;
 }
 
 .qp-pump-chips {
@@ -195,749 +97,725 @@ qp-page.qp-pump {
 	gap: var(--qp-layout-space4) var(--qp-layout-space8);
 }
 
-/* the asks' figure gives up its room to the words (the phones' pose, at most 152) */
-.qp-pump-figure {
-	width: min(calc(var(--qp-layout-space4) * 38), 22vh);
-	margin-inline: auto;
+/* The axis --------------------------------------------------------------------------------------------------------- */
+
+.qp-axis {
+	--qp-pump-press: var(--qp-layout-pump-primary);
+	--qp-pump-words: var(--qp-layout-pump-words);
+	--qp-pump-gaps: var(--qp-layout-space8);
+	--qp-pump-end: var(--qp-layout-space16);
+	/* the foot's height, which the wide stage's right half keeps free under its words */
+	--qp-pump-foot: calc(var(--qp-pump-words) + var(--qp-pump-press) + var(--qp-pump-gaps) * 2 + var(--qp-pump-end));
 }
 
-/* Correct a count's loaded move (book/correct.js): the reps and the weight box side by side on one line at any width,
-   never one under the other (Rapha, 2026-11-02: "when i add or decrease to .5 it needs to not line break"): their
-   numbers, keys and gaps give way with the line's width (cqi) under their full size, so a half kg's wider "4.5" or a
-   three-digit count still fits */
-.qp-pump-boxes {
-	container-type: inline-size;
-	width: 100%;
-	display: flex;
+.qp-axis > .qp-pump-body {
+	container: qp-stage / size;
+}
+
+/* the number's size (its row's font size, which kit.css `qp-stage-number` draws in em): the body's height (`--qp-high`,
+   less what a stage's foot leaves it more than the others) gives it its share, its place between the sides, some room
+   free at each, its width for the widest number the move shows, a clock's four figures (`.qp-timed`) or a count's two,
+   so no digit that comes changes it */
+.qp-move-stage {
+	--qp-side: var(--qp-surface-stage-number-side);
+	--qp-side-free: var(--qp-layout-space16);
+	--qp-widest: 0.96;
+	--qp-column: min(100cqw - 2 * var(--qp-layout-margin), var(--qp-wide-column));
+	--qp-high: 100cqh;
+	--qp-number-room: calc(var(--qp-surface-stage-number-room-fraction) * var(--qp-high) * 0.8);
+	display: grid;
+	grid-template-columns: minmax(0, var(--qp-wide-column));
+	grid-template-rows: minmax(0, 1fr) auto auto auto auto auto;
 	justify-content: center;
-	align-items: flex-start;
-	gap: var(--qp-layout-space16);
+	min-height: 100%;
+	padding-inline: var(--qp-layout-margin);
+	text-align: center;
 }
 
-.qp-pump-boxes .qp-stepper-row {
-	gap: min(var(--qp-surface-stepper-gap), 3cqi);
+.qp-move-stage.qp-timed {
+	--qp-widest: 1.7;
 }
 
-.qp-pump-boxes .qp-step-key {
-	width: min(var(--qp-surface-stepper-key), 10cqi);
-	height: min(var(--qp-surface-stepper-key), 10cqi);
-	font-size: min(var(--qp-surface-stepper-sign), 5.5cqi);
+/* what stands over the figure takes its room, never more: it scrolls inside it */
+.qp-stage-figure, .qp-stage-over {
+	grid-area: 1 / 1;
+	min-width: 0;
+	min-height: 0;
 }
 
-.qp-pump-boxes .qp-type-num-count {
-	font-size: min(var(--qp-type-num-count-size), 14cqi);
+/* the feet and their shadow meet the line: the figure's room goes on a little under it */
+.qp-stage-figure {
+	margin-bottom: calc(var(--qp-surface-pump-stage-floor-spill) * -1);
 }
 
-/* Ready (2026-10-24, surface.PumpReady; the game's shape since 2026-11-05): the move up next in full, its figure, its
-   words and under the figure the game's right column's rest (`.qp-ready-below`: on a first appearance the
-   right-versus-wrong pair, the swap row under it), in that order on the page, so the keys and a screen reader meet
-   them as they are seen. On a narrow window one column: the figure on top, figureHeightFraction of the body's height
-   between the head and the pinned foot and at least figureLeast where that leaves the words wordsLeast (the phones' rule too),
-   the words under it, then the pair and the swap row, the body scrolling; a body under `desktop.pumpFigureFrom` (a
-   container query reads no custom property: 200px) leaves the figure out, so at the page's largest sizes the words
-   share the first view with the foot; from besideFrom wide (below) the figure and the rest at the words' right */
-.qp-ready .qp-pump-body {
-	container: qp-ready / size;
+.qp-dimmed > .qp-stage-figure {
+	opacity: 0.3;
+}
+
+.qp-stage-floor {
+	grid-area: 2 / 1;
+	position: relative;
+	z-index: 1;
+}
+
+.qp-stage-name {
+	grid-area: 3 / 1;
+	margin: var(--qp-layout-space12) 0 0;
+	font: var(--qp-type-display-font);
+	color: var(--qp-type-display-color);
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.qp-stage-row {
+	grid-area: 4 / 1;
+	display: grid;
+	grid-template-columns: var(--qp-side) minmax(0, 1fr) var(--qp-side);
+	align-items: center;
+	column-gap: var(--qp-layout-space8);
+	margin-top: var(--qp-layout-space8);
+	font-size: min(max(var(--qp-number-least, var(--qp-surface-stage-number-least)),
+			min(var(--qp-number-room), var(--qp-type-num-giant-size) * 2)),
+		(var(--qp-column) - 2 * (var(--qp-side) + var(--qp-side-free))) / var(--qp-widest));
+	/* a side key is as high as its two stills and its words, on every stage alike */
+	min-height: calc(var(--qp-layout-tile) * 2 + var(--qp-layout-space6) * 2 + var(--qp-type-small-size)
+		* var(--qp-type-small-line-height));
+}
+
+.qp-stage-row > qp-stage-number {
+	grid-column: 2;
+}
+
+/* a running set's stopwatch has the whole row, so in a set of reps, whose row is sized for a count, it stands at the
+   count's size */
+.qp-stage-row > qp-stage-number[data-clock]:only-child {
+	grid-column: 1 / -1;
+}
+
+.qp-stage-facts, .qp-stage-room {
+	display: grid;
+}
+
+.qp-stage-facts > *, .qp-stage-room > * {
+	grid-area: 1 / 1;
+	margin: 0;
+}
+
+.qp-stage-facts {
+	grid-area: 5 / 1;
+}
+
+/* what stands unseen only to keep its room; on the breather the next move's figure, name and words before its round is
+   composed */
+.qp-kept, .qp-stage-coming > :is(.qp-stage-figure, .qp-stage-name, .qp-stage-room) {
+	visibility: hidden;
+}
+
+.qp-number-line {
+	min-height: 1lh;
+	font: var(--qp-type-body-font);
+	font-size: clamp(var(--qp-type-body-size), 0.03 * var(--qp-high), var(--qp-type-title-size));
+	color: var(--qp-color-text2);
+	text-wrap: balance;
+}
+
+.qp-number-line.qp-number-says, .qp-number-line.qp-number-won {
+	font-weight: var(--qp-type-body-strong-weight);
+	color: var(--qp-color-text);
+}
+
+.qp-number-line.qp-number-won {
+	color: var(--qp-color-gold);
+}
+
+.qp-stage-room {
+	grid-area: 6 / 1;
+	margin-top: var(--qp-layout-space8);
+	min-height: 2lh;
+	font: var(--qp-type-subtitle-font);
+	font-size: clamp(var(--qp-type-subtitle-size), 0.026 * var(--qp-high), var(--qp-type-heading-size));
+	color: var(--qp-color-text2);
+	text-wrap: pretty;
+}
+
+.qp-stage-stop, .qp-stage-says {
+	color: var(--qp-color-text);
+}
+
+.qp-stage-says {
 	display: flex;
 	flex-direction: column;
+	gap: var(--qp-layout-space4);
 }
 
-.qp-ready .qp-pump-body > * {
-	flex: none;
+/* "Is that right?": bodyStrong on the room's own two lines, smaller where its words (a letter about half an em) would
+   take a third */
+.qp-stage-check {
+	font-size: clamp(var(--qp-type-small-size), 2 * var(--qp-column) / (var(--qp-check-length) * 0.54),
+		max(var(--qp-type-body-strong-size), 1em));
+	font-weight: var(--qp-type-body-strong-weight);
+	line-height: 1lh;
+	text-wrap: balance;
 }
 
-.qp-ready-below {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space12);
-	width: 100%;
-	max-width: var(--qp-wide-column);
-	margin-inline: auto;
-	padding: 0 var(--qp-layout-margin) var(--qp-layout-space24);
+/* a wide window: two halves, the figure over its line at the left, down to where the press ends,
+   and at the right the name, the number and the words in the middle of what the foot leaves them, the foot under them */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 760px) {
+	.qp-axis {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.qp-axis > .qp-pump-head {
+		grid-column: 1 / -1;
+	}
+
+	.qp-axis > .qp-pump-body {
+		grid-area: 2 / 1 / 4 / -1;
+	}
+
+	.qp-axis > .qp-pump-foot {
+		grid-area: 3 / 2;
+		z-index: 1;
+		padding-inline-start: calc(var(--qp-layout-space24) / 2);
+	}
+
+	.qp-move-stage {
+		--qp-column: min((100cqw - 2 * var(--qp-layout-margin) - var(--qp-layout-space24)) / 2, var(--qp-wide-column));
+		/* what the name, the lines, the words' room and their gaps leave the number of the height over the foot */
+		--qp-number-room: calc((100cqh - var(--qp-pump-foot) - 11rem) / var(--qp-surface-stage-number-box-fraction));
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		/* over the line, the foot's own room: what stands beside the figure keeps clear of the words and the press */
+		grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr)
+			calc(var(--qp-pump-foot) - var(--qp-pump-end) - var(--qp-surface-steps-bar-floor-height)) auto;
+		column-gap: var(--qp-layout-space24);
+		padding-block-end: var(--qp-pump-end);
+	}
+
+	.qp-stage-figure, .qp-stage-over {
+		grid-area: 1 / 1 / 8 / 2;
+	}
+
+	.qp-stage-floor {
+		grid-area: 8 / 1;
+	}
+
+	.qp-stage-name {
+		grid-area: 2 / 2;
+		margin-top: 0;
+		font-size: max(var(--qp-type-display-size), min(var(--qp-wide-big-view-side-name-fraction) * 100vh,
+			var(--qp-wide-big-view-side-name-width-fraction) * 100vw));
+	}
+
+	.qp-stage-row {
+		grid-area: 3 / 2;
+	}
+
+	.qp-stage-facts {
+		grid-area: 4 / 2;
+	}
+
+	.qp-stage-room {
+		grid-area: 5 / 2;
+	}
 }
 
-.qp-ready-figure {
-	height: max(calc(var(--qp-surface-pump-ready-figure-height-fraction) * 100cqh),
-		min(var(--qp-surface-pump-ready-figure-least), calc(100cqh - var(--qp-surface-pump-ready-words-least))));
-}
+/* a low window: the press at the button's own height, the words' row at a quiet button's, the side keys' pictures
+   smaller, so the figure keeps its room (a media query reads no custom property) */
+@media (max-height: 559.98px), (max-height: 659.98px) and (max-width: 759.98px) {
+	.qp-axis {
+		--qp-pump-press: var(--qp-layout-primary-height);
+		--qp-pump-words: var(--qp-layout-quiet-height);
+		--qp-pump-gaps: 0px;
+		--qp-pump-end: var(--qp-layout-space12);
+	}
 
-.qp-ready-below qp-move-figure-pair {
-	width: min(100%, calc(var(--qp-surface-pump-ready-figure-height-fraction) * 100cqh));
-	margin-inline: auto;
-}
+	/* the row as high as the swap's picture over three lines, on every stage alike */
+	.qp-move-stage {
+		--qp-small-line: calc(var(--qp-type-small-size) * var(--qp-type-small-line-height));
+		--qp-row: calc(var(--qp-surface-stage-number-tile) + var(--qp-layout-space6) + 3 * var(--qp-small-line));
+		--qp-still: calc((var(--qp-row) - 2 * var(--qp-layout-space6) - var(--qp-small-line)) / 2);
+	}
 
-@container qp-ready (height < 200px) {
-	.qp-ready .qp-ready-figure {
+	.qp-stage-name {
+		margin-top: var(--qp-layout-space8);
+	}
+
+	.qp-stage-row {
+		margin-top: 0;
+		min-height: var(--qp-row);
+	}
+
+	.qp-stage-room {
+		margin-top: var(--qp-layout-space4);
+	}
+
+	/* an ask's answers stand over the figure, so its empty foot gives them its room */
+	.qp-axis:has(.qp-pump-ask) > .qp-pump-foot:has(> .qp-pump-press:empty) {
 		display: none;
 	}
 }
 
-.qp-ready-words {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space12);
-	width: 100%;
-	max-width: var(--qp-wide-column);
-	margin-inline: auto;
-	padding: var(--qp-layout-space8) var(--qp-layout-margin) var(--qp-layout-space24);
-}
-
-.qp-ready-words p {
-	margin: 0;
-}
-
-.qp-ready-name {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--qp-layout-space4);
-}
-
-.qp-ready-name h1 {
-	margin: 0;
-	overflow-wrap: anywhere;
-}
-
-/* the name and, on the move's first appearance, NEW beside it (the game's NEW) */
-.qp-ready-title {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--qp-layout-space4) var(--qp-layout-space12);
-}
-
-/* the goal over its caps word, the record over its own at the row's end */
-.qp-ready-goal {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: var(--qp-layout-space8) var(--qp-layout-space24);
-}
-
-.qp-ready-cell {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
-
-.qp-ready-cell + .qp-ready-cell {
-	align-items: flex-end;
-	text-align: end;
-}
-
-.qp-ready-cell .qp-type-caps {
-	color: var(--qp-color-text2);
-}
-
-.qp-ready-pills {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--qp-layout-space8);
-}
-
-/* the game's bar: its ways at the left, each as wide as its words, wrapping among themselves where they do not fit
-   on one line; Start at the right, at least three times its height wide and on the bar's first line, so a short
-   window's foot, which scrolls from its top, always shows it */
-.qp-ready-bar {
-	display: flex;
-	align-items: center;
-	gap: var(--qp-layout-space16);
-}
-
-.qp-ready-ways {
-	flex: 1 1 auto;
-	min-width: 0;
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--qp-layout-space8);
-}
-
-.qp-ready-start {
-	flex: 0 0 auto;
-	align-self: flex-start;
-	min-width: calc(var(--qp-layout-primary-height) * 3);
-}
-
-/* from surface.PumpReady's besideFrom (a media query reads no custom property: 720px is `besideFrom`): the head and
-   the bar the window's width; the body two columns, the words scrolling on their own at the left, and at their right,
-   figureWidthFraction of the window's width, the figure over the pair and the swap row, taking the height they leave
-   but never under `desktop.pumpFigureFrom` (the body scrolling past that) */
-@media (min-width: 720px) {
-	.qp-ready .qp-pump-head, .qp-ready .qp-pump-foot {
-		max-width: none;
+/* the lowest windows, one column (480 x 600 at the page's own 125 %): the figure keeps about 120 px, so the number
+   gives way first, then the gaps and the name, and the row is as high as the count's − and + and as Swap for over a
+   name of three lines (the side keys below), so the number stands where Ready had it */
+@media (max-height: 559.98px) and (max-width: 759.98px) {
+	.qp-move-stage {
+		--qp-row: max(var(--qp-surface-stepper-key), 4 * var(--qp-small-line));
+		--qp-still: calc(var(--qp-row) - var(--qp-small-line) - var(--qp-layout-space2));
+		--qp-number-least: 56px;
+		/* of the window, so an ask, whose empty foot goes, keeps its size */
+		--qp-number-room: calc(var(--qp-surface-stage-number-room-fraction) * 45vh);
 	}
 
-	.qp-ready .qp-pump-body {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) calc(var(--qp-surface-pump-ready-figure-width-fraction) * 100%);
-		grid-template-rows: minmax(var(--qp-desktop-pump-figure-from), 1fr) auto;
-		grid-template-areas: "words figure" "words below";
+	.qp-stage-name {
+		margin-top: var(--qp-layout-space4);
+		font: var(--qp-type-display-small-font);
 	}
 
-	/* its size taken from its cell alone, so its length never stretches the figure's row. Its scrollbar shows only
-	   while the pointer is on the words or the keyboard's focus is in them, as the system's overlay scrollbars do, never
-	   a standing bar down the window's middle where a mouse makes macOS keep scrollbars (2026-11-06, David: "if the text
-	   on the side is too large it permanently shows a grey line in the middle"); while more lies below, the words fade
-	   out over their last space32, the cue the best-day page and the carousel give, the fade sliding off with the last
-	   space32 of scrolling (a scroll timeline acts only while the words overflow, so words that fit never fade) */
-	.qp-ready-words {
-		grid-area: words;
-		contain: size;
-		min-height: 0;
-		max-width: none;
-		margin: 0;
-		padding-inline: calc(max(0px, (100% - var(--qp-wide-column)) / 2) + var(--qp-layout-margin));
-		overflow-y: auto;
-		overscroll-behavior: contain;
-		scrollbar-color: transparent transparent;
-		-webkit-mask-image: linear-gradient(to top, transparent, #000 var(--qp-layout-space32));
-		mask-image: linear-gradient(to top, transparent, #000 var(--qp-layout-space32));
-		mask-size: 100% calc(100% + var(--qp-layout-space32));
-		mask-repeat: no-repeat;
-		mask-position: 0 0;
-		animation: qp-more-below linear both;
-		animation-timeline: scroll(self);
-		animation-range: calc(100% - var(--qp-layout-space32)) 100%;
-	}
-
-	.qp-ready-words:hover, .qp-ready-words:has(:focus-visible) {
-		scrollbar-color: var(--qp-color-text3) transparent;
-	}
-
-	.qp-ready .qp-ready-figure {
-		grid-area: figure;
-		min-height: 0;
-		height: auto;
-		margin: var(--qp-layout-space8) var(--qp-layout-margin) 0 0;
-	}
-
-	.qp-ready-below {
-		grid-area: below;
-		max-width: none;
-		margin: 0;
-		padding: var(--qp-layout-space12) var(--qp-layout-margin) var(--qp-layout-space16) 0;
-	}
-
-	/* beside the words the pair takes the column's width, each still about half the figure's as the game's, where the
-	   body's height allows: at most twice figureHeightFraction of it wide, its stills then about that fraction high */
-	.qp-ready-below qp-move-figure-pair {
-		width: min(100%, calc(var(--qp-surface-pump-ready-figure-height-fraction) * 200cqh));
+	.qp-stage-room {
+		margin-top: 0;
 	}
 }
 
-/* Ready's words' fade at their foot, on their own scroll: the mask a space32 taller than the words, its transparent
-   foot inside them while more lies below and pushed out under them at the end */
-@keyframes qp-more-below {
-	from {
-		mask-position: 0 calc(var(--qp-layout-space32) * -1);
-	}
-
-	to {
-		mask-position: 0 0;
+/* where the words leave the figure no room to read as the move (the page's largest sizes, a long setup line in the
+   lowest window) it leaves with its pause key, never a crumb of it; past that the body scrolls. A saved move keeps it
+   down to the kit's own least, over its bar */
+@container (height < 108px) {
+	.qp-move-stage:not(.qp-saved) > .qp-stage-figure > :is(.qp-figure-square, .qp-figure-mark) {
+		visibility: hidden;
 	}
 }
 
-/* A short window (under `desktop.pumpFootRowUnder`; a media query reads no custom property: 420px), as the page's large
-   sizes make one: the foot's parts in a row where their words fit, on at most 45 % of the window, what passes that
-   scrolling inside the foot under its primary, so the stage's own room never falls to nothing; on Ready the name with
-   its quality on one line, the goal in numMedium and the stop line straight under it */
-@media (max-height: 419.98px) {
-	.qp-pump-foot {
-		flex-flow: row wrap;
-		align-items: center;
-		max-height: 45vh;
-		padding-block-end: var(--qp-layout-space8);
-		overflow-y: auto;
+/* a narrow window (a 480-px one from 160 % on): the sides give way, so the number stays, and the full screen's words,
+   so the head keeps to its line */
+@media (max-width: 319.98px) {
+	.qp-move-stage {
+		--qp-side: 60px;
+		--qp-side-free: var(--qp-layout-space8);
 	}
 
-	.qp-pump-foot:empty {
-		padding-block: 0 var(--qp-layout-space8);
-	}
-
-	.qp-pump-foot > * {
-		flex: 1 1 auto;
-		min-width: 0;
-	}
-
-	.qp-pump-foot > qp-primary-button {
-		flex-basis: 40%;
-	}
-
-	.qp-pump-foot > p {
-		flex-basis: 100%;
-	}
-
-	.qp-pump-foot .qp-quiet {
-		padding-inline: var(--qp-layout-space8);
-	}
-
-	.qp-pump-column {
-		padding-bottom: var(--qp-layout-space8);
-	}
-
-	.qp-ready-words > * {
-		order: 1;
-	}
-
-	.qp-ready-words > .qp-ready-name, .qp-ready-words > .qp-ready-goal, .qp-ready-words > .qp-move-stop {
-		order: 0;
-	}
-
-	.qp-ready-name {
-		flex-flow: row wrap;
-		align-items: baseline;
-		column-gap: var(--qp-layout-space12);
-	}
-
-	.qp-ready-goal .qp-type-num-large {
-		font-size: var(--qp-type-num-medium-size);
+	.qp-pump-head > .qp-pump-full {
+		display: none;
 	}
 }
 
-/* the narrowest windows (a 480-px one at the largest sizes, under 240 CSS px): the head's gaps give way, so the "···"
-   stays inside the window (the count's dial's keys below) */
+/* the narrowest (the largest sizes, under 240 CSS px): the head's and the words' gaps give way */
 @media (max-width: 239.98px) {
 	.qp-pump-head {
 		gap: var(--qp-layout-space4);
+	}
+
+	.qp-pump-head, .qp-pump-foot, .qp-move-stage {
 		padding-inline: var(--qp-layout-space8);
 	}
 
-	.qp-pump-head .qp-quiet {
-		padding-inline: var(--qp-layout-space4);
+	.qp-move-stage {
+		--qp-column: calc(100cqw - 2 * var(--qp-layout-space8));
 	}
 }
 
-/* The end ---------------------------------------------------------------------------------------------------------- */
+@media (max-width: 479.98px) {
+	.qp-pump-words {
+		gap: 0;
+	}
 
-.qp-pump-gain {
-	display: flex;
-	justify-content: center;
-	align-items: baseline;
-	gap: var(--qp-layout-space4);
-	margin: 0;
-	font: var(--qp-type-num-large-font);
+	.qp-pump-words .qp-quiet, .qp-pump-head .qp-quiet {
+		padding-inline: var(--qp-layout-space8);
+	}
 }
 
-/* a streak milestone's Share under the banner (slice 45) */
-.qp-pump-banner-share {
-	align-self: center;
-}
-
-qp-card.qp-pump-rows {
-	display: flex;
-	flex-direction: column;
-}
-
-/* The full-screen Result fits its window without a scroll down to the smallest one the app opens (slice 74: the
-   streak's goals joined its tallest state, a streak's day with a level and four rows). Its body is the container the
-   steps read: under the first the column's gaps close and the XP and the streak's count take the medium numerals, as
-   the floating card has them; under the second, the smallest windows', the banner's bars stand beside its words, the
-   XP beside its word, the streak's count beside its week, and the rows stand bare. Nothing is left out. */
-.qp-result .qp-pump-body {
-	container: qp-result / size;
-}
-
-.qp-pump-gained {
+/* Ready's side keys: a small picture that does something over what it does */
+.qp-side-key {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: var(--qp-layout-space16);
+	gap: var(--qp-layout-space6);
+	width: var(--qp-side);
+	min-width: 0;
+	border-radius: var(--qp-layout-tile-radius);
+	transition: filter var(--qp-motion-press);
 }
 
-@container qp-result (height < 780px) {
-	.qp-result .qp-pump-column {
-		gap: var(--qp-layout-space8);
-		padding-bottom: var(--qp-layout-space16);
-	}
-
-	.qp-result .qp-pump-gained {
-		gap: var(--qp-layout-space4);
-	}
-
-	.qp-result .qp-pump-gain, .qp-result .qp-pump-gain .qp-type-num-large,
-	.qp-result qp-streak-day .qp-type-num-large {
-		font: var(--qp-type-num-medium-font);
-	}
+.qp-side-key:first-child {
+	grid-column: 1;
 }
 
-@container qp-result (height < 640px) {
-	.qp-result .qp-pump-column {
-		padding-bottom: var(--qp-layout-space8);
-	}
-
-	.qp-result qp-fanfare {
-		flex-direction: row;
-		justify-content: center;
-		gap: var(--qp-layout-space12);
-	}
-
-	.qp-result qp-fanfare qp-art {
-		flex: 1 1 0;
-		min-width: 0;
-	}
-
-	.qp-result .qp-pump-gained {
-		flex-direction: row;
-		justify-content: center;
-		align-items: baseline;
-		gap: var(--qp-layout-space12);
-	}
-
-	.qp-result qp-streak-day .qp-streak-moment {
-		display: grid;
-		grid-template-columns: max-content
-			minmax(0, calc(var(--qp-surface-week-dots-size) * 7 + var(--qp-layout-space12) * 6));
-		grid-template-areas: "count week" "label week" "line line";
-		justify-content: center;
-		column-gap: var(--qp-layout-space16);
-		row-gap: 0;
-	}
-
-	.qp-result .qp-streak-moment > .qp-type-num-large {
-		grid-area: count;
-		align-self: end;
-	}
-
-	.qp-result .qp-streak-moment > .qp-type-caps {
-		grid-area: label;
-		align-self: start;
-	}
-
-	.qp-result .qp-streak-moment > qp-week-dots {
-		grid-area: week;
-		margin-block: 0;
-	}
-
-	.qp-result .qp-streak-moment > .qp-type-meta {
-		grid-area: line;
-	}
-
-	.qp-result qp-card.qp-pump-rows {
-		padding: 0;
-		background: none;
-		box-shadow: none;
-	}
+.qp-stage-row > .qp-side-key:last-child {
+	grid-column: 3;
 }
 
-qp-card.qp-pump-calm {
+.qp-side-key:hover:not(:disabled) {
+	filter: brightness(1.15);
+}
+
+.qp-side-key:active:not(:disabled) {
+	filter: brightness(0.85);
+}
+
+.qp-side-key:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.qp-side-words {
 	display: flex;
 	flex-direction: column;
-	gap: var(--qp-layout-space8);
-	margin-top: var(--qp-layout-space32);
-	padding: var(--qp-layout-space20);
+	max-width: 100%;
+	font: var(--qp-type-small-font);
+	color: var(--qp-color-text);
+	overflow-wrap: anywhere;
 }
 
-.qp-pump-calm-head {
+.qp-side-over {
+	color: var(--qp-color-text2);
+}
+
+.qp-side-pair {
 	display: flex;
-	align-items: center;
-	gap: var(--qp-layout-space12);
+	flex-direction: column;
+	gap: var(--qp-layout-space6);
 }
 
-.qp-pump-calm-head qp-art {
-	width: var(--qp-layout-glyph);
-	height: var(--qp-layout-glyph);
+.qp-side-still {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	width: min(var(--qp-surface-stage-number-tile), var(--qp-side));
+	height: var(--qp-still, var(--qp-layout-tile));
+	padding: var(--qp-layout-space4);
+	border-radius: var(--qp-layout-tile-radius-small);
+	background: var(--qp-color-card);
+}
+
+.qp-side-still canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	mix-blend-mode: lighten;
+}
+
+.qp-side-still qp-art {
+	position: absolute;
+	right: var(--qp-layout-space4);
+	bottom: var(--qp-layout-space4);
+	width: var(--qp-layout-space14);
+	height: var(--qp-layout-space14);
+	color: var(--qp-color-ok);
+}
+
+.qp-side-is-fault qp-art {
 	color: var(--qp-color-stop);
 }
 
-/* Big view --------------------------------------------------------------------------------------------------------- */
-
-.qp-big .qp-pump-column {
-	/* the body's own height, so the stage below gives up its height before the line leaves the first view */
-	height: 100%;
-	max-width: none;
-	align-items: center;
-	text-align: center;
-	gap: 2vh;
+.qp-side-key qp-move-tile[data-size="68"] {
+	width: min(var(--qp-surface-stage-number-tile), var(--qp-side));
+	height: auto;
+	aspect-ratio: 1;
 }
 
-/* centred by auto margins, which an over-tall column drops: it then starts at the name and scrolls down from it, where
-   `justify-content: center` would push its top above the scroll's origin, out of reach */
-.qp-big .qp-pump-column > :first-child {
-	margin-block-start: auto;
-}
-
-.qp-big .qp-pump-column > :last-child {
-	margin-block-end: auto;
-}
-
-.qp-big-name {
-	margin: 0;
-	max-width: 100%;
-	font: var(--qp-type-display-font);
-	font-size: min(calc(var(--qp-wide-big-view-name-fraction) * 100vh),
-		calc(var(--qp-wide-big-view-name-width-fraction) * 100vw));
-	line-height: 1.1;
-	color: var(--qp-color-text);
-	overflow-wrap: anywhere;
-}
-
-/* a heading the focus lands on for a screen reader (no key answers there) draws no ring: nothing to press */
-.qp-big-name[tabindex="-1"]:focus-visible {
-	outline: none;
-}
-
-/* the words' size, `bigViewLineFraction` of the window's shorter side: registered as a length, so it computes to px and
-   the name's fit (stages.js `fitName`) reads it as its least */
-@property --qp-big-line-size {
-	syntax: "<length>";
-	inherits: true;
-	initial-value: 0px;
-}
-
-:root {
-	--qp-big-line-size: calc(var(--qp-wide-big-view-line-fraction) * 100vmin);
-}
-
-.qp-big-line {
-	margin: 0;
-	max-width: 100%;
-	font: var(--qp-type-subtitle-font);
-	font-size: var(--qp-big-line-size);
-	line-height: 1.2;
-	color: var(--qp-color-text);
-	overflow-wrap: anywhere;
-}
-
-.qp-big-line:empty {
-	display: none;
-}
-
-/* the PumpStage (2026-10-23, David: "why sprawl so much smaller than push up"): the figure takes the height, since most
-   moves' boxes stand about as high as they are wide. On a window wider than `bigViewStackWidthFraction` (0.8) of its
-   height the figure the whole body high and `bigViewFigureWidthFraction` of the width at the right, where Ready and
-   the game stand it (2026-11-11; at the left until then, so Start threw it across the window), and at its left one
-   column, its parts together in its middle (the empty rows take what is left): the name at `bigViewSideName…`, the dial as large as
-   the column's width and the height the name and the words leave it (the track grows to the column's width, its
-   padding included, before the empty rows take any), at least the clock alone's least room (kit.css
-   `--qp-ring-clock-room`: the clock at half its size), which the dial takes under TimerRing's least, so the line
-   stays in the first view and the body scrolls only past that, the words */
-.qp-big-stage {
-	--qp-big-side: calc(100vw - 2 * var(--qp-layout-margin) - var(--qp-wide-big-view-figure-width-fraction) * 100vw - 4vw);
-	display: grid;
-	flex: 1 1 0;
-	grid-template-columns: minmax(0, 1fr) calc(var(--qp-wide-big-view-figure-width-fraction) * 100vw);
-	grid-template-rows: 1fr auto minmax(calc(var(--qp-ring-clock-room) + 4vh), calc(var(--qp-big-side) + 4vh)) auto 1fr;
-	grid-template-areas: ". figure" "name figure" "dial figure" "words figure" ". figure";
-	column-gap: 4vw;
-	width: 100%;
-	min-height: var(--qp-surface-pump-stage-figure-least);
-}
-
-.qp-big-stage .qp-big-name {
-	grid-area: name;
-	font-size: min(calc(var(--qp-wide-big-view-side-name-fraction) * 100vh),
-		calc(var(--qp-wide-big-view-side-name-width-fraction) * 100vw));
-}
-
-.qp-big-figure {
-	grid-area: figure;
-	min-width: 0;
-	min-height: 0;
-}
-
-/* the dial's room: a size container (qp-dial, which TimerRing's clock alone queries), so the dial is the smaller of its
-   width and its height */
-.qp-big-dial {
-	--qp-ring-side: min(100cqw, 100cqh);
-	grid-area: dial;
-	display: grid;
-	place-items: center;
-	min-height: 0;
-	padding-block: 2vh;
-	container: qp-dial / size;
-}
-
-.qp-big-words {
-	grid-area: words;
-	display: flex;
-	flex-direction: column;
-	gap: 1vh;
-	min-width: 0;
-}
-
-/* a tall window (a media query reads no custom property: 4 / 5 is `bigViewStackWidthFraction`): the name on top as
-   on the timed ask, the figure at most `bigViewStackedFigureWidthFraction` of the width and the height the others
-   leave it, at least `surface.PumpStage.figureLeast`, and under it the dial (`bigViewStackedDial…`) with the words
-   beside it */
-@media (max-aspect-ratio: 4 / 5) {
-	.qp-big-stage {
-		--qp-big-dial: min(calc(var(--qp-wide-big-view-stacked-dial-fraction) * 100vh),
-			calc(var(--qp-wide-big-view-stacked-dial-width-fraction) * 100vw));
-		grid-template-columns: var(--qp-big-dial) minmax(0, 1fr);
-		grid-template-rows: auto minmax(var(--qp-surface-pump-stage-figure-least), 1fr) auto;
-		grid-template-areas: "name name" "figure figure" "dial words";
-		gap: 2vh 4vw;
-		min-height: auto;
+/* in the lowest windows How's word over the right pose alone, and Swap for over the other move's name, which says more
+   than a picture the row has no room for beside it */
+@media (max-height: 559.98px) and (max-width: 759.98px) {
+	.qp-side-key {
+		flex-direction: column-reverse;
+		gap: var(--qp-layout-space2);
 	}
 
-	.qp-big-stage .qp-big-name {
-		font-size: min(calc(var(--qp-wide-big-view-name-fraction) * 100vh),
-			calc(var(--qp-wide-big-view-name-width-fraction) * 100vw));
-	}
-
-	.qp-big-figure {
-		justify-self: center;
-		width: min(calc(var(--qp-wide-big-view-stacked-figure-width-fraction) * 100vw), 100%);
-	}
-
-	/* the dial's square, or the clock alone's least room where that is higher, centred on the words beside it */
-	.qp-big-dial {
-		align-self: center;
-		height: max(var(--qp-big-dial), var(--qp-ring-clock-room));
-		padding-block: 0;
-	}
-
-	.qp-big-words {
-		align-self: center;
-		text-align: start;
-	}
-}
-
-/* The count on the dial (slice 66, `desk.pump.count`): the Stepper in the dial's room, − and + at the ring's sides and
-   the ring the room's height or what its width leaves beside them, its value's focus ring round; on a tall window the
-   dial's column wider by the keys. Under a room of the clock alone (TimerRing's least, kit.css) the keys at the
-   RoundButton's size beside the clock */
-.qp-dial-count {
-	--qp-dial-key: var(--qp-surface-stepper-key);
-	--qp-dial-gap: var(--qp-surface-stepper-gap);
-	--qp-ring-side: min(calc(100cqw - 2 * (var(--qp-dial-key) + var(--qp-dial-gap))), 100cqh);
-	width: 100%;
-	gap: 0;
-}
-
-.qp-dial-count .qp-stepper-row {
-	justify-content: center;
-	gap: var(--qp-dial-gap);
-	width: 100%;
-}
-
-.qp-dial-count .qp-step-key {
-	flex: none;
-	width: var(--qp-dial-key);
-	height: var(--qp-dial-key);
-}
-
-.qp-dial-count .qp-step-value {
-	min-width: 0;
-	border-radius: 50%;
-}
-
-/* the narrowest windows (as the head's, above) and a room of the clock alone: the keys at the RoundButton's size */
-@media (max-width: 239.98px) {
-	.qp-dial-count {
-		--qp-dial-key: var(--qp-layout-round-button);
-		--qp-dial-gap: var(--qp-layout-space4);
-	}
-}
-
-@container qp-dial (width < 140px) or (height < 140px) {
-	.qp-dial-count {
-		--qp-dial-key: var(--qp-layout-round-button);
-		--qp-dial-gap: var(--qp-layout-space4);
-	}
-
-	.qp-dial-count .qp-step-value {
-		flex: 1 1 0;
-		border-radius: var(--qp-layout-tile-radius);
-	}
-}
-
-@media (max-aspect-ratio: 4 / 5) {
-	.qp-big-stage:has(.qp-dial-count) {
-		grid-template-columns: calc(var(--qp-big-dial) + 2 * (var(--qp-surface-stepper-key)
-			+ var(--qp-surface-stepper-gap))) minmax(0, 1fr);
-	}
-}
-
-/* a move's pour (slices 65 and 66, `desk.pump.saved`): the figure dimmed and the CountBar under the dial beside it; the
-   StepReveal over the figure's room; the move's rows under the bar once they come in on a wide window, the dial
-   giving way to them as its count alone (TimerRing's clock alone, in the clock's least room), and in the figure's
-   place on a tall one; the grains fly over everything, the window's own px */
-.qp-big-stage.qp-saved {
-	grid-template-rows: 1fr auto minmax(calc(var(--qp-ring-clock-room) + 4vh), calc(var(--qp-big-side) + 4vh)) auto auto
-		1fr;
-	grid-template-areas: ". figure" "name figure" "dial figure" "bar figure" "rows figure" ". figure";
-	cursor: pointer;
-}
-
-@media not (max-aspect-ratio: 4 / 5) {
-	.qp-big-stage.qp-saved.qp-saved-rows-in {
-		grid-template-rows: 1fr auto var(--qp-ring-clock-room) auto auto 1fr;
-	}
-
-	.qp-saved-rows-in .qp-big-dial {
-		padding-block: 0;
-	}
-
-	/* the move's own row says New record under the count */
-	.qp-saved-rows-in .qp-ring-chip {
+	.qp-side-is-fault, .qp-side-key:has(.qp-side-over) > qp-move-tile {
 		display: none;
 	}
+
+	.qp-side-over + span {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		overflow: hidden;
+	}
+
+	.qp-side-key qp-move-tile[data-size="68"] {
+		width: var(--qp-still);
+		height: var(--qp-still);
+	}
 }
 
-.qp-saved .qp-big-figure, .qp-marking .qp-big-figure {
-	opacity: 0.3;
-	transform: scale(0.96);
+/* the count: the Stepper is the number's row, its − and + in the side keys' places, its value the number (the focus
+   ring round it) */
+.qp-stage-count, .qp-stage-count > .qp-stepper-row {
+	display: contents;
 }
 
-/* a pose's "How close to the goal pose?" (`desk.pump.marking`): over the dimmed figure, which shows through its answers,
-   never a page of its own, so the move's pour plays in the same places once it is answered */
-.qp-mark-ask {
-	grid-area: figure;
-	place-self: center;
+.qp-stage-count .qp-step-key {
+	justify-self: center;
+	width: min(var(--qp-surface-stepper-key), var(--qp-side) - var(--qp-layout-space8));
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.qp-stage-count .qp-step-value {
+	display: block;
+	min-width: 0;
+}
+
+/* over the figure: an ask's card in the middle of its room, or in a narrow window a loaded move's weight box at its
+   foot */
+.qp-stage-over {
 	z-index: 1;
 	display: flex;
 	flex-direction: column;
-	gap: var(--qp-layout-space12);
-	box-sizing: border-box;
-	width: min(100%, var(--qp-wide-column));
-	max-height: 100%;
 	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-block: var(--qp-layout-space8);
+	text-align: start;
 }
 
-.qp-mark-ask qp-card {
+/* auto margins, which an over-tall card drops: it then starts at its question and scrolls down from it */
+.qp-stage-over > :first-child {
+	margin-top: auto;
+}
+
+.qp-stage-over.qp-stage-middle > :last-child {
+	margin-bottom: auto;
+}
+
+.qp-pump-ask {
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space12);
+	flex: none;
+	width: min(100%, var(--qp-wide-column));
+	margin-inline: auto;
+}
+
+.qp-pump-ask > * {
+	flex: none;
+	margin: 0;
+}
+
+.qp-pump-ask > :not(qp-card) {
+	text-align: center;
+	text-wrap: balance;
+}
+
+/* the figure shows through the cards over it */
+.qp-stage-over qp-card {
 	background: color-mix(in srgb, var(--qp-surface-card-fill) 60%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-	.qp-mark-ask qp-card {
+	.qp-stage-over qp-card {
 		background: var(--qp-surface-card-fill);
 	}
 }
 
-.qp-saved-bar {
-	grid-area: bar;
-	padding-block: 2vh;
+/* the weight in the middle under the count, never as large as it, and Don't know the weight at its end, or under it
+   where that end has no room for the words */
+.qp-pump-weight {
+	container: qp-weight / size;
 }
 
-/* the rows read from their tile, as the Result's do: never the big column's centring, which set a move's name and its
-   XP adrift in the middle of their rows */
-.qp-saved-rows {
-	grid-area: rows;
-	align-self: center;
-	display: flex;
-	flex-direction: column;
-	gap: 1vh;
-	min-width: 0;
+.qp-weight-line {
+	flex: none;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: var(--qp-layout-space8);
+	text-align: center;
+}
+
+.qp-weight-line > qp-stepper {
+	grid-column: 2;
+}
+
+.qp-weight-line > qp-quiet-button {
+	justify-self: start;
 	text-align: start;
+	text-wrap: balance;
 }
 
-.qp-saved-rows[hidden], .qp-saved .qp-big-words {
+.qp-pump-weight .qp-step-value .qp-type-num-count {
+	font-size: min(var(--qp-type-num-hero-size), 46cqh);
+	line-height: 1;
+}
+
+.qp-pump-weight .qp-step-key {
+	width: clamp(var(--qp-layout-quiet-height), 46cqh, var(--qp-surface-stepper-key));
+	height: auto;
+	aspect-ratio: 1;
+}
+
+@container qp-weight (width < 400px) {
+	.qp-weight-line {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+	}
+
+	.qp-weight-line > qp-stepper {
+		grid-column: 1;
+	}
+
+	.qp-weight-line > qp-quiet-button {
+		justify-self: center;
+		text-align: center;
+	}
+
+	.qp-pump-weight .qp-step-value .qp-type-num-count {
+		font-size: min(var(--qp-type-num-hero-size), 34cqh);
+	}
+
+	.qp-pump-weight .qp-step-key {
+		width: clamp(var(--qp-layout-quiet-height), 34cqh, var(--qp-surface-stepper-key));
+	}
+}
+
+/* a wide window: under the number and its question, the figure beside them whole */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 760px) {
+	.qp-move-stage.qp-loaded {
+		--qp-number-room: calc((100cqh - var(--qp-pump-foot) - 12rem) / var(--qp-surface-stage-number-box-fraction));
+	}
+
+	/* the question's two lines and the box under them */
+	.qp-loaded > .qp-stage-room {
+		min-height: calc(2lh + var(--qp-layout-space8) + var(--qp-type-title-size) * 2);
+	}
+
+	.qp-stage-over.qp-pump-weight {
+		container: none;
+		grid-area: 5 / 2;
+		align-self: end;
+		padding-block: 0;
+		overflow: visible;
+	}
+
+	/* the word's end never under its two lines' width, which moves the box a little off the middle in the narrowest */
+	.qp-weight-line {
+		grid-template-columns: minmax(0, 1fr) auto minmax(7.25rem, 1fr);
+	}
+
+	.qp-pump-weight .qp-step-value .qp-type-num-count {
+		font-size: var(--qp-type-title-size);
+	}
+
+	.qp-pump-weight .qp-step-key {
+		width: var(--qp-layout-quiet-height);
+	}
+
+	.qp-dimmed:has(> .qp-pump-weight) > .qp-stage-figure {
+		opacity: 1;
+	}
+}
+
+/* a move's pour (slices 65 and 66, `desk.pump.saved`) on the count's own stage, whose name and number keep their
+   places: the CountBar in the line's place, the reveal alone over the whole stage, which steps aside for it until it
+   folds, and what the set brought under the number, in the words' room and the quiet row's, which this stage has no
+   words for (`--qp-saved-spare`); the grains fly over everything, the window's own px */
+.qp-saved {
+	cursor: pointer;
+}
+
+.qp-axis:has(.qp-saved) > .qp-pump-foot > .qp-pump-words {
 	display: none;
 }
 
-.qp-saved-room {
-	grid-area: figure;
+.qp-move-stage.qp-saved {
+	--qp-saved-spare: calc(var(--qp-pump-words) + var(--qp-pump-gaps));
+	--qp-high: calc(100cqh - var(--qp-saved-spare));
+	/* the spare room gives way where the rows need it (the page's largest sizes) */
+	grid-template-rows: minmax(0, 1fr) auto auto auto auto auto minmax(0, var(--qp-saved-spare));
+	height: 100%;
+}
+
+.qp-saved-bar {
+	grid-area: 2 / 1;
 	position: relative;
-	min-width: 0;
-	min-height: 0;
+	z-index: 1;
+}
+
+.qp-saved > :is(.qp-stage-figure, .qp-stage-name, .qp-stage-row, .qp-stage-facts, .qp-saved-bar) {
+	transition: opacity var(--qp-motion-stage);
+}
+
+.qp-saved.qp-revealing > :is(.qp-stage-figure, .qp-stage-name, .qp-stage-row, .qp-stage-facts, .qp-saved-bar) {
+	opacity: 0;
+}
+
+/* back once the reveal's words have gone, its hero on its way to its row; the figure once that has landed */
+.qp-revealed > :is(.qp-stage-name, .qp-stage-row, .qp-stage-facts, .qp-saved-bar) {
+	transition-delay: calc(var(--qp-motion-pour-fly-duration) / 2);
+}
+
+.qp-saved.qp-revealed > .qp-stage-figure {
+	opacity: 0;
+}
+
+/* what shows of the stage, where it is longer than the window (the page's largest sizes); drawn lighten over the stage,
+   so the hero flying to its row covers no word with its film's ground */
+.qp-saved-room {
+	grid-area: 1 / 1 / 8 / 2;
+	position: sticky;
+	top: 0;
+	align-self: start;
+	height: min(100%, 100cqh);
+	container-type: size;
+	mix-blend-mode: lighten;
 	pointer-events: none;
+}
+
+/* the ladder's glow keeps clear of the press */
+.qp-saved-room > qp-step-reveal {
+	bottom: var(--qp-layout-space12);
+}
+
+/* longer than its room it scrolls in it, fading out toward the edge it runs past */
+.qp-saved-list {
+	--qp-above: 0px;
+	--qp-below: 0px;
+	grid-area: 6 / 1 / 8 / 2;
+	margin-top: var(--qp-layout-space4);
+	container-type: size;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	mask-image: linear-gradient(to bottom, transparent, #000 var(--qp-above), #000 calc(100% - var(--qp-below)),
+		transparent);
+}
+
+.qp-saved-list[data-above] {
+	--qp-above: var(--qp-layout-space24);
+}
+
+.qp-saved-list[data-below] {
+	--qp-below: var(--qp-layout-space24);
+}
+
+/* its rows centred as the name and the number over them are, a space8 between two */
+.qp-saved-rows qp-reward-row {
+	justify-content: center;
+	padding-block: calc(var(--qp-layout-space8) / 2);
+}
+
+.qp-saved-rows .qp-reward-words {
+	flex: 0 1 auto;
+}
+
+.qp-saved-rows .qp-reward-second {
+	justify-content: center;
+}
+
+.qp-saved-rows .qp-reward-moved, .qp-saved-rows .qp-reward-step {
+	flex-direction: column;
+	align-items: center;
+	gap: var(--qp-layout-space4);
+	text-align: center;
+}
+
+.qp-saved-rows qp-move-tile:not([hidden]) ~ .qp-reward-words > .qp-reward-second {
+	justify-content: flex-start;
 }
 
 .qp-pour-layer {
 	position: fixed;
 	inset: 0;
+	z-index: 2;
 	overflow: hidden;
 	pointer-events: none;
 }
@@ -950,39 +828,272 @@ qp-card.qp-pump-calm {
 	height: 12px;
 	margin: -6px -3px;
 	border-radius: 3px;
-	background: var(--qp-color-gold-hi);
-	box-shadow: 0 0 var(--qp-surface-chip-dot-glow-radius) var(--qp-color-gold);
+	background: var(--qp-color-gold);
 }
 
-@media (max-aspect-ratio: 4 / 5) {
-	.qp-big-stage.qp-saved {
-		grid-template-rows: auto minmax(var(--qp-surface-pump-stage-figure-least), 1fr) auto;
-		grid-template-areas: "name name" "figure figure" "dial bar";
+/* a wide window: the bar grows up from the line's foot, so nothing at the right moves, and the figure stands on it; the
+   list runs down to over the press */
+@media (min-aspect-ratio: 1 / 1) and (min-width: 760px) {
+	.qp-move-stage.qp-saved {
+		--qp-saved-bar: calc(var(--qp-layout-space8) * 1.5 + var(--qp-type-small-size) * var(--qp-type-small-line-height));
+		--qp-high: 100cqh;
+		grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr)
+			calc(var(--qp-pump-foot) - var(--qp-pump-end) - var(--qp-surface-steps-bar-floor-height)) auto;
+	}
+
+	.qp-saved > .qp-stage-figure {
+		margin-bottom: calc(var(--qp-saved-bar) - var(--qp-surface-steps-bar-floor-height)
+			- var(--qp-surface-pump-stage-floor-spill));
 	}
 
 	.qp-saved-bar {
-		align-self: center;
+		grid-area: 8 / 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		height: var(--qp-surface-steps-bar-floor-height);
 	}
 
-	.qp-saved-rows {
-		grid-area: figure;
+	.qp-saved-bar > .qp-count-body {
+		flex: none;
 	}
 
-	.qp-saved-rows-in .qp-big-figure {
-		visibility: hidden;
+	/* the reveal in the stage's own halves: the new move's figure where a move's figure stands, its words and the
+	   ladder where a move's name and number do, over the press */
+	.qp-saved-room {
+		--qp-reveal-room: calc((100cqw - var(--qp-layout-space24)) / 2);
+		grid-area: 1 / 1 / 9 / 3;
+	}
+
+	.qp-saved-room > qp-step-reveal {
+		bottom: 0;
+		grid-template: minmax(0, 1fr) auto auto minmax(0, 1fr) calc(var(--qp-pump-foot) - var(--qp-pump-end))
+			/ minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0 var(--qp-layout-space24);
+	}
+
+	.qp-saved-room .qp-reveal-hero {
+		grid-area: 1 / 1 / -1 / 2;
+	}
+
+	.qp-saved-room .qp-reveal-words {
+		grid-area: 2 / 2;
+		align-items: center;
+		text-align: center;
+	}
+
+	.qp-saved-room .qp-reveal-ladder {
+		grid-area: 3 / 2;
+		margin-top: var(--qp-layout-space24);
+	}
+
+	.qp-saved-list {
+		grid-area: 5 / 2 / 8 / 3;
+		margin-bottom: calc(var(--qp-pump-press) + var(--qp-pump-gaps) - var(--qp-surface-steps-bar-floor-height));
 	}
 }
 
-/* a pump's figure stands on the page's own ground inside its square (the page's glow fixed to the window over its
-   fill), so the canvas's lighten never leaves a square the compositor blends to black (2026-10-23) */
-.qp-big-figure .qp-figure-square, .qp-ready-figure .qp-figure-square, .qp-pump-figure .qp-figure-square {
-	background: var(--qp-surface-page-glow) fixed no-repeat, var(--qp-surface-page-fill);
-}
-
-.qp-big qp-card.qp-big-card {
+/* Correct a count's loaded move (book/correct.js): the reps and the weight box side by side on one line at any width,
+   never one under the other (Rapha, 2026-11-02: "when i add or decrease to .5 it needs to not line break"): their
+   numbers, keys and gaps give way with the line's width (cqi) under their full size, so a half kg's wider "4.5" or a
+   three-digit count still fits */
+.qp-pump-boxes {
+	container-type: inline-size;
 	width: 100%;
-	max-width: var(--qp-wide-column);
-	text-align: start;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+}
+
+/* further from each other than a box's keys from its value, so each key reads as its own box's */
+.qp-pump-boxes > * + * {
+	margin-inline-start: 6cqi;
+}
+
+.qp-pump-boxes .qp-stepper-row {
+	gap: min(var(--qp-surface-stepper-gap), 2cqi);
+}
+
+.qp-pump-boxes .qp-step-key {
+	width: min(var(--qp-surface-stepper-key), 10cqi);
+	height: min(var(--qp-surface-stepper-key), 10cqi);
+	font-size: min(var(--qp-surface-stepper-sign), 5.5cqi);
+}
+
+.qp-pump-boxes .qp-type-num-count {
+	font-size: min(var(--qp-type-num-count-size), 12cqi);
+}
+
+/* The end (docs/design/principles.md, "Result"; the iPhone's ResultStage): the figure on the line, now full, what was
+   won in the name's and the number's place, then the level, the streak's day and the rows, over the press. In a small
+   window they stand one under the other and the page scrolls; a wide one keeps the pump's two halves, the words
+   scrolling beside the figure ------------------------------------------------------------------------------------- */
+
+.qp-result {
+	--qp-pump-press: var(--qp-layout-primary-height);
+	--qp-pump-words: 0px;
+}
+
+.qp-result:has(> .qp-pump-foot > .qp-pump-words) {
+	--qp-pump-words: var(--qp-layout-quiet-height);
+}
+
+/* what scrolls fades out over the press */
+.qp-result > .qp-pump-body {
+	mask-image: linear-gradient(to top, transparent, #000 var(--qp-layout-space24));
+}
+
+.qp-move-stage.qp-won {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-bottom: var(--qp-layout-space24);
+}
+
+.qp-won > .qp-stage-figure {
+	flex: none;
+	width: 100%;
+	height: clamp(var(--qp-surface-result-stage-figure-least),
+		var(--qp-surface-result-stage-figure-fraction) * 100cqh, var(--qp-surface-result-stage-figure-most));
+}
+
+.qp-won > .qp-stage-floor, .qp-won-words {
+	flex: none;
+	width: min(100%, var(--qp-wide-column));
+}
+
+.qp-won-words {
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space12);
+	margin-top: var(--qp-layout-space16);
+}
+
+.qp-won-head {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--qp-layout-space8);
+	margin: 0 0 var(--qp-layout-space8);
+}
+
+.qp-won-head > * {
+	max-width: 100%;
+	margin: 0;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+/* the title rises as the page comes (motion.fanfareWords), what was won lands under it */
+.qp-won-head.qp-rises > .qp-stage-name {
+	animation: qp-words-up var(--qp-motion-fanfare-words) both;
+}
+
+.qp-won-head > .qp-gold {
+	color: var(--qp-color-gold);
+}
+
+.qp-won-head > qp-stage-number {
+	font-size: min(var(--qp-surface-result-stage-number) / var(--qp-surface-stage-number-box-fraction), 32cqh);
+}
+
+.qp-won-name {
+	color: var(--qp-color-gold);
+}
+
+.qp-won-caption {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: var(--qp-layout-space4) var(--qp-layout-space8);
+}
+
+.qp-won-note {
+	color: var(--qp-color-text2);
+}
+
+.qp-won-level {
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space8);
+}
+
+.qp-won-level-words {
+	display: flex;
+	justify-content: space-between;
+	font-variant-numeric: tabular-nums;
+}
+
+/* the XP alone, where no level bar shows */
+.qp-won-level-words > .qp-type-label:only-child {
+	margin-inline: auto;
+}
+
+@media (min-aspect-ratio: 1 / 1) and (min-width: 760px) {
+	.qp-result > .qp-pump-body {
+		mask-image: none;
+	}
+
+	.qp-move-stage.qp-won {
+		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
+		align-items: stretch;
+		height: 100%;
+		padding-bottom: var(--qp-pump-end);
+	}
+
+	.qp-won > .qp-stage-figure {
+		grid-area: 1 / 1;
+		height: auto;
+	}
+
+	.qp-won > .qp-stage-floor {
+		grid-area: 2 / 1;
+		width: 100%;
+	}
+
+	/* the words end over the press, a focus ring's room round them */
+	.qp-won > .qp-won-words {
+		grid-area: 1 / 2 / 3 / 3;
+		justify-content: safe center;
+		width: 100%;
+		min-height: 0;
+		margin: 0 0 calc(var(--qp-pump-foot) - var(--qp-pump-end));
+		padding: 0 var(--qp-layout-space8) var(--qp-layout-space24) 0;
+		mask-image: linear-gradient(to top, transparent, #000 var(--qp-layout-space24));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.qp-won-words > * {
+		flex: none;
+	}
+
+	/* the press stands under the words, as wide as they are */
+	.qp-result > .qp-pump-foot {
+		max-width: none;
+		padding-inline-end: calc(var(--qp-layout-margin) + var(--qp-layout-space8));
+	}
+}
+
+/* The armour's reaction in the floating Result's head (surface.Reaction, 2026-12-22): its square centred on a column as
+   wide as the widest of the four; gone where the words would have less than `wordsLeast` beside it */
+.qp-pump-reaction {
+	--qp-reaction: var(--qp-surface-reaction-figure);
+	flex: none;
+	grid-template: 100% / 100%;
+	width: calc(var(--qp-reaction) * var(--qp-surface-reaction-width-fraction));
+	height: var(--qp-reaction);
+	pointer-events: none;
+}
+
+.qp-pump-reaction.qp-compact {
+	--qp-reaction: var(--qp-surface-reaction-figure-compact);
+}
+
+.qp-pump-reaction .qp-figure-square {
+	width: var(--qp-reaction);
 }
 
 /* The Legendary moment over the Result (2026-10-09): the quality word in its tone, the figure in its light */
@@ -993,71 +1104,7 @@ qp-card.qp-pump-calm {
 .qp-legend-figure {
 	width: min(calc(var(--qp-layout-space4) * 52), 32vh);
 	margin-inline: auto;
-	filter: drop-shadow(0 0 var(--qp-layout-space16) var(--qp-tone, transparent));
-	/* its glow pulses (slice 72, motion.pulse), still under reduced motion, whose token gives the pulse no time */
-	animation: qp-legend-pulse var(--qp-motion-pulse) infinite alternate;
 }
-
-@keyframes qp-legend-pulse {
-	to {
-		filter: drop-shadow(0 0 var(--qp-layout-space16) color-mix(in srgb, var(--qp-tone, transparent)
-			calc(var(--qp-surface-reward-row-pulse-opacity) * 100%), transparent));
-	}
-}
-
-/* An expedition (slice 51): its bar over each round's stages and the breather, in the column's width; the breather's
-   ring at ExpeditionRest's size and the next round's MoveTiles in a row with their names under them, at most four in
-   a row; the Result's standard-bearer over the Fanfare and the muscles the expedition worked */
-.qp-pump-stage.qp-expedition-stage {
-	grid-template-rows: auto auto minmax(0, 1fr) auto;
-}
-
-.qp-expedition-bar-row {
-	width: 100%;
-	max-width: var(--qp-wide-column);
-	margin-inline: auto;
-	padding: var(--qp-layout-space12) var(--qp-layout-margin) 0;
-}
-
-.qp-expedition-ring .qp-ring {
-	width: min(var(--qp-surface-expedition-rest-ring-size), 100%);
-}
-
-.qp-expedition-tiles {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(0, var(--qp-layout-tile-quest)));
-	justify-content: center;
-	gap: var(--qp-surface-expedition-rest-tile-gap);
-	max-width: calc(var(--qp-layout-tile-quest) * 4 + var(--qp-surface-expedition-rest-tile-gap) * 3);
-	margin-inline: auto;
-}
-
-.qp-expedition-tile {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--qp-layout-space4);
-	min-width: 0;
-	text-align: center;
-	color: var(--qp-color-text2);
-}
-
-.qp-expedition-figure {
-	width: min(var(--qp-surface-streak-page-figure-height), 100%);
-	margin-inline: auto;
-}
-
-.qp-expedition-muscles {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space12);
-}
-
-/* the map at the body map's card height, as a move's Trains card draws it */
-.qp-expedition-muscles qp-muscle-map {
-	height: var(--qp-surface-body-map-card-height);
-}
-
 
 /* The floating Result (Rapha, 2026-11-11, "Into Hero"; surface.ResultFloat): the cover and the page see-through, the
  * card under the window's top in the toast's look, the motes over everything ------------------------------------- */
@@ -1092,7 +1139,7 @@ qp-card.qp-pump-calm {
 	animation: qp-float-in var(--qp-motion-result-float-in) both;
 }
 
-/* dropped in, it stands (stages.js `floating`): its drop-in plays at no later showing */
+/* dropped in, it stands (result.js `floating`): its drop-in plays at no later showing */
 .qp-pump-float.qp-stood {
 	animation: none;
 }
@@ -1140,31 +1187,38 @@ qp-card.qp-pump-calm {
 .qp-pump-float-title {
 	flex-basis: 100%;
 	margin: 0;
-	color: var(--qp-color-gold-hi);
 }
 
-.qp-pump-float .qp-pump-gain {
-	justify-content: flex-start;
-}
-
-/* the XP at the medium number's size, the card being no page, and the streak's day's count as it (slice 72) */
-.qp-pump-float .qp-pump-gain, .qp-pump-float .qp-pump-gain .qp-type-num-large,
-.qp-pump-float qp-streak-day .qp-type-num-large {
+.qp-pump-gain {
+	display: flex;
+	align-items: baseline;
+	gap: var(--qp-layout-space4);
+	margin: 0;
 	font: var(--qp-type-num-medium-font);
 }
 
-/* the title's words rising again as they turn to a level, a rank or a streak milestone, as the banner's do */
-.qp-pump-float-title.qp-turned {
-	animation: qp-fade-in var(--qp-motion-fanfare-words);
+.qp-pump-gain > :last-child {
+	font: var(--qp-type-label-font);
+	color: var(--qp-color-text2);
 }
 
-.qp-pump-float qp-card.qp-pump-rows {
-	padding: 0;
-	background: none;
-	box-shadow: none;
+/* the armour's reaction in the head, the words and the bar centred to its height (result.js `seat`), gone where they
+   would have too little room */
+.qp-pump-float:not(.qp-reacts) .qp-pump-reaction {
+	display: none;
 }
 
-/* the close button in its ring, gold for the share of the hold still to run (`--qp-ring`, 1 to 0) */
+.qp-pump-float.qp-reacts .qp-pump-float-words {
+	flex: 1;
+	align-self: center;
+}
+
+.qp-pump-float.qp-reacts qp-xp-bar {
+	flex: 1 0 100%;
+	margin-top: var(--qp-layout-space8);
+}
+
+/* the close button in its ring, light for the share of the hold still to run (`--qp-ring`, 1 to 0) */
 .qp-pump-float-close {
 	position: relative;
 	flex: none;
@@ -1178,7 +1232,7 @@ qp-card.qp-pump-calm {
 	inset: calc((var(--qp-wide-focus-ring-offset) + var(--qp-wide-focus-ring-width)
 		+ var(--qp-surface-result-float-ring-width)) * -1);
 	border-radius: 50%;
-	background: conic-gradient(var(--qp-color-gold) calc(var(--qp-ring, 1) * 360deg), transparent 0);
+	background: conic-gradient(var(--qp-color-text) calc(var(--qp-ring, 1) * 360deg), var(--qp-color-line-strong) 0);
 	mask: radial-gradient(farthest-side, transparent calc(100% - var(--qp-surface-result-float-ring-width)), #000 0);
 	pointer-events: none;
 }

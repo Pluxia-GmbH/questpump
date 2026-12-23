@@ -12,10 +12,10 @@
 //! place (with the mark that a place at the old first size went once), its size and Big view's full
 //! screen, this computer's place for a pump, whether it was asked on it and whether it took Room to move's new default,
 //! its sound and voice, the first five minutes and the last backup file (slice 35), the games played here with their
-//! pumps (Pump home's recent games, 2026-10-27), Send crash reports with the newest of the system's crash reports and
-//! of the panics handled (contract/crash-api.yaml), and Usage statistics (contract/telemetry-api.yaml), each switch's
-//! answer with its moment and the words' version, and the sync's account (slice 60: Sync's switch, the account id and
-//! R, this computer's token in it and how far it synced). The pairing key, R, the token, a rekey's R' and this
+//! pumps (the Games tab's moves of each, 2026-10-27), Send crash reports with the newest of the system's crash reports
+//! and of the panics handled (contract/crash-api.yaml), and Usage statistics (contract/telemetry-api.yaml), each
+//! switch's answer with its moment and the words' version, and the sync's account (slice 60: Sync's switch, the account
+//! id and R, this computer's token in it and how far it synced). The pairing key, R, the token, a rekey's R' and this
 //! computer's own sync key live in the system's secret store, never in the file once it holds them (`secrets::Keeper`,
 //! which every save goes through). A value that does not read takes its default alone (`Settings::read`), so only a
 //! pairing key that neither the file nor the store holds starts every pairing again. Whether it starts at login is the
@@ -112,10 +112,10 @@ pub struct Settings {
 	/// game stamps the body's `home` (`desk::places`), a change of Home made here written into both.
 	#[serde(default)]
 	pub place: PumpPlace,
-	/// The place the player last picked on this computer and when (2026-11-03, `desk::places`): it is the place in use until
-	/// the schedule's next start or end or the plan's next change (`questpump_core::places::in_use`); none before the first
-	/// pick. A file of before kept the place in use's id alone, read as a pick made as it loads (`places.json`: an older
-	/// device's place in use becomes a pick made at that moment). Never in the body.
+	/// The place the player last picked on this computer and when (2026-11-03, `desk::places`): it is the place in use
+	/// until the schedule's next start or end or the plan's next change (`questpump_core::places::in_use`); none before
+	/// the first pick. A file of before kept the place in use's id alone, read as a pick made as it loads
+	/// (`places.json`: an older device's place in use becomes a pick made at that moment). Never in the body.
 	#[serde(default, deserialize_with = "pick_or_id")]
 	pub place_in_use: Option<PlacePick>,
 	/// The Quick pump's length and the longest timed pump (slice 51, `desk::pump::expedition`).
@@ -252,8 +252,8 @@ impl Default for Settings {
 	}
 }
 
-/// A switch of the Menu and the privacy page (contract/telemetry-api.yaml, "The switches and the consent"): the player's
-/// answer, on or off, with its moment (unix seconds) and the version of the words shown with it
+/// A switch of the Menu and the privacy page (contract/telemetry-api.yaml, "The switches and the consent"): the
+/// player's answer, on or off, with its moment (unix seconds) and the version of the words shown with it
 /// (`telemetry::COPY_VERSION`, GDPR Art. 7(1)); none while not answered, which reads as on outside an opt-in region and
 /// as off inside one (the region read again at each start, never stored, so a player who moves is read again).
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
@@ -376,8 +376,8 @@ pub enum ShareStyle {
 	Gilded,
 }
 
-/// The span Pump home's recent games count as the player set their This week | All time switch on this computer
-/// (2026-10-28): the moves done this game week, the default, or in all.
+/// The span the Games tab counts each game's moves in as the player set its This week | All time switch on this
+/// computer (2026-10-28): the moves done this game week, the default, or in all.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum PlayedSpan {
@@ -477,7 +477,7 @@ fn pick_or_id<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<PlacePick
 /// whose settings lack `desk.onboarded` shows a new player at the main window's first open (a player with progress
 /// never sees them), when the player last saved a backup file, Pump home's cards answered, the game days the Saga's
 /// best-day moment and reveal last showed, and the games played on this
-/// computer with their pumps (Pump home's recent games, 2026-10-27; `desk::recent`) and the span they count
+/// computer with their pumps (the Games tab's moves of each, 2026-10-27; `desk::recent`) and the span they count
 /// (2026-10-28). A field of an earlier build is ignored as it reads (`addon`, the welcome's "I play with the addon"
 /// until 2026-10-08; `tree_hinted`, the trees' first-time callout until 2026-10-22; `games_card`, Pump home's card that
 /// offered the games found, until slice 56; `book_view`, the Book's Tree | List switch, until 2026-10-29).
@@ -509,9 +509,9 @@ pub struct DeskSettings {
 	/// day, a restart included, never synced.
 	pub revealed: Option<String>,
 	/// The games played on this computer, when each was last seen running, when its pumps were and their moves past
-	/// four weeks (`desk::recent`): Pump home's recent games, never synced or sent anywhere.
+	/// four weeks (`desk::recent`), for the Games tab: never synced or sent anywhere.
 	pub played: Vec<Played>,
-	/// What Pump home's recent games count, as the player set This week | All time (2026-10-28).
+	/// What the Games tab's counts are of, as the player set This week | All time (2026-10-28).
 	pub played_span: PlayedSpan,
 }
 
@@ -769,8 +769,8 @@ pub struct Place {
 	pub maximized: bool,
 }
 
-/// A game played on the computer (settings.json's `desk.played`; the desktop app's `recent.rs`, Pump home's
-/// recent games).
+/// A game played on the computer (settings.json's `desk.played`; the desktop app's `recent.rs`, the Games
+/// tab's moves of each).
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Played {
 	/// The game's key: `Watched::id` (a named game's contract/links.json key, a found or picked program's own), or

@@ -66,21 +66,19 @@
 //! and `pump`, the pump on screen: its id, what it is (`quick`, `free`
 //! with its `kind`, `move` with `from`, where its Result returns, or `catchup`), its stage with the instants the page
 //! draws from (`go` and `digit`, `start` and `limit`, `asked`), a side move's `side` (`first` or `other`, the side on:
-//! Big view's name and countdown line say it, its figure is mirrored on the other and Done reads Switch sides on the
-//! first), its moves as their lines show them (each rider marked, slice 61; a loaded move's with its weight; a set of
-//! reps the voice counts with its count's rule, `rep_count`, from which Big view draws the reps counted each frame, so
-//! no rep changes the topic), the
-//! Ready view's `rewards`, `lines` and `swap` (the swap row's offers in the game's order), the move on's `setup`, `how`
-//! and `tips` until the end and the read-aloud
-//! button's `guide`, the count step (a loaded move's with its weight box; a set of reps the voice counted from the reps
+//! the line under its number says it, its figure is mirrored on the other and Done reads Switch sides on the first),
+//! its moves as its stages show them (each rider marked, slice 61; a loaded move's with its weight; a set of reps the
+//! voice counts with its count's rule, `rep_count`, from which the page draws the reps counted each frame, so no rep
+//! changes the topic), the Ready view's `asks` (what the goal needs said), `reasons` and `rewards` (its How window's)
+//! and `swap` (the offers in the game's order), the move on's `setup`, `how` and `tips` until the end and the
+//! read-aloud button's `guide`, the count step (a loaded move's with its weight box; a set of reps the voice counted from the reps
 //! counted by Done), and at its end `result` (the fanfare, the XP and its bar, the reward rows, the moves done, a
 //! loaded move's next set, the reveal's instants) or `calm`. The day-2 check-in is Pump home's (`home.rs`).
 //!
 //! **The intents** (`{"type": "pump.<what>", ...}`): `pump.quick`, `pump.start {kind, size, offer?}`, `pump.catchup`,
-//! `pump.move {target: {ladder, rung} | {move} | {check}, from: {place: ladder|move|list|home, ladder?, step?,
+//! `pump.move {target: {ladder, rung} | {move} | {check}, from: {place: ladder|move|list, ladder?, step?,
 //! opens?}}` (a step's card's or a move's window's Start, slice 38; since slice 42 a stretch check's, "Do the check",
-//! with what it opens; since 2026-11-03 Pump home's cardio row's; the gates and the place window hold it as every app
-//! pump),
+//! with what it opens; the gates and the place window hold it as every app pump),
 //! `pump.choose {kind?, size?, offer?}` (the Start a pump window), each with `outside` when the tray or the card asked
 //! (QuestPump's window opens for it), and a size missing taken from the offer (its tier, slice 48:
 //! `offer_tier`), else Balanced; a start from an offer that goes through answers its card (`offer_started`); a plain
@@ -116,6 +114,7 @@
 
 mod expedition;
 mod guide;
+mod reaction;
 mod run;
 mod view;
 mod words;
@@ -261,9 +260,8 @@ impl Start {
 
 /// Where a move pump started, which its Result's Continue names and returns to (slice 38): a ladder's page (the step
 /// whose card started it, by its ladder and its step on the one scale), a move's window or page, the Book's list (a
-/// ladder that waits whole, whose card opened from it) or Pump home's cardio row (2026-11-03); and on a stretch check
-/// (slice 42), what passing it opens, by which the
-/// engine finds the check the pump runs (`StartedCheck`, `ns.RunsCheck`), which the Result names.
+/// ladder that waits whole, whose card opened from it); and on a stretch check (slice 42), what passing it opens, by
+/// which the engine finds the check the pump runs (`StartedCheck`, `ns.RunsCheck`), which the Result names.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StartedFrom {
 	place: Place,
@@ -313,7 +311,6 @@ enum Place {
 	Ladder,
 	Move,
 	List,
-	Home,
 }
 
 /// The Start a pump window's preset: the kind chosen (a match's offer) or none (a program's close, Pump home's quiet

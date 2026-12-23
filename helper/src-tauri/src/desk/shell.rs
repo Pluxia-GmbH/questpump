@@ -55,6 +55,8 @@ pub(crate) enum Out {
 	OffersPaused,
 	/// A pump's start from this match offer went through: its card goes.
 	OfferStarted(String),
+	/// The player put this match offer away on Pump home: it no longer stands.
+	OfferPutOff(String),
 	/// The pump from this match offer started: the offer is taken.
 	OfferTaken(String),
 	/// The streak's board Pump home drew: the reminders' tray line.
@@ -346,6 +348,10 @@ impl Platform for Shell {
 
 	fn offer_started(&mut self, offer: &str) {
 		self.out.push(Out::OfferStarted(offer.to_owned()));
+	}
+
+	fn offer_put_off(&mut self, offer: &str) {
+		self.out.push(Out::OfferPutOff(offer.to_owned()));
 	}
 
 	fn offer_taken(&mut self, offer: &str) {

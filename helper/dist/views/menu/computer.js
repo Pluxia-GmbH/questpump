@@ -8,7 +8,7 @@
 // game while the game is here without it and Update now for a newer one QuestPump does not keep), the move figures in
 // the game folder, the move figures in this app (desk/figures.rs: bundled, kept from their download or on their way)
 // and the version;
-// the game folder with Change…; Start with this computer where the system can say; and Size, the page's size with −
+// the game folder with Change…; and Size, the page's size with −
 // and + (`sizeRow`). The version's row offers Restart to update while an update is ready and nothing but this window
 // holds it (runtime/updates.rs). From the `menu.computer` topic (helper/src-tauri/src/ui.rs `Computer`), the `menu.phones` topic's
 // `next` and the `shell` topic's platform and size.
@@ -235,15 +235,11 @@ register("desk.menu.computer", () => {
 	const folder = h("qp-row", {heading: t("desk.menu.computer.folder"), glyph: "mark_list", trailing: "action",
 		value: t("desk.menu.computer.folder.change"), "on:click": () => call("pick_folder").catch(console.error)});
 	const note = words("", "meta");
-	// the switch moves when the topic says the system took the change (Toggle's contract), never before
-	const autostart = h("qp-row", {heading: t("desk.menu.computer.autostart"), glyph: "mark_clock", trailing: "toggle",
-		"on:qp-change": (e) => call("set_autostart", {on: e.detail}).catch(console.error)});
-	const autostartCard = h("qp-card", {rows: true}, autostart);
 	const size = sizeRow();
 
 	view.body.append(state, next, move, screen, access,
 		h("qp-card", {rows: true}, game, reading, mirror, addon, pack, voice, animations, version),
-		h("qp-card", {rows: true}, folder), note, autostartCard, h("qp-card", {rows: true}, size.el));
+		h("qp-card", {rows: true}, folder, size.el), note);
 
 	watch(view, "menu.phones", (p) => {
 		const step = gameStep(p.next);
@@ -289,8 +285,6 @@ register("desk.menu.computer", () => {
 		version.value = updateNow ? t("desk.menu.computer.version.restart") : null;
 		note.textContent = folderNote(c.folder_note);
 		note.hidden = !c.folder_note;
-		autostartCard.hidden = c.autostart === null;
-		autostart.checked = c.autostart === true;
 	});
 	view.primary = () => (screen.hidden ? null : allow);
 	return view;

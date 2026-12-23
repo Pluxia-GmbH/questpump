@@ -31,7 +31,7 @@ export function tipList(tips = []) {
 		...tips.map((tip) => h("li", {class: "qp-type-body", text: tip})))];
 }
 
-/** How under its caps heading, `action` at the heading's end (Ready's read-aloud button), then Tips under its own; a
+/** How under its heading, `action` at the heading's end (Ready's read-aloud button), then Tips under its own; a
  * part with no lines shows nothing. */
 export function howAndTips({setup = null, how = [], tips = [], action = null}) {
 	const parts = [];

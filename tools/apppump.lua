@@ -984,23 +984,27 @@ return function(ns, opts)
 	-- ladder and rung it trains at, its goal and the goal's kind, when a set of it is fresh again, whether the day's
 	-- sets passed start_tired_sets, when the climb's day can count again and why (`dayKind`), an orange or gold step's
 	-- earning count, the ladder whose climb it runs instead (`via`: opens or needs) and whether it climbs back to a step
-	-- the player had (`back`); or why nothing starts (`refused`: setup, off or pain) with the move behind it, its
-	-- ladder and rung, the first of the setup's rules it fails (`gap`, as Your setup names it) and whether the
+	-- the player had (`back`), and on a repeat the higher goal a fresh set asks from then on (`freshGoal`), so the card
+	-- and the Result name one next goal; or why nothing starts (`refused`: setup, off or pain) with the move behind it,
+	-- its ladder and rung, the first of the setup's rules it fails (`gap`, as Your setup names it) and whether the
 	-- player's own list leaves it out (`off`); a Long Haul's (A.haul) its length too (`haul`, seconds). A.pick takes it
 	-- as it is.
-	local function startShape(profile, st, why, subject)
+	local function startShape(state, profile, st, why, subject)
 		if not st then
 			local move = subject.move
 			return { refused = why, move = move, ladder = subject.ladder, rung = subject.rung, off = subject.off,
 				gap = move and ns.Library[move] and ns.SetupGap(ns.Shut(move, ns.FilterContext(profile, nil))) or nil }
 		end
+		local fresh = st.goal and st.freshFrom and ns.PickGoal(state, st.move, K[ns.Library[st.move].dose], st.freshFrom,
+			ns.FilterContext(profile, state))
 		return { move = st.move, as = st.as, allout = st.allout, ladder = st.ladder, rung = st.rung, goal = st.goal,
-			goalKind = st.goalKind, freshFrom = st.freshFrom, tired = st.tired, dayIn = st.dayIn, dayKind = st.dayKind,
-			earn = st.earn, ask = st.ask, via = st.via, back = st.back, haul = st.haul }
+			goalKind = st.goalKind, freshFrom = st.freshFrom, freshGoal = fresh and fresh > st.goal and fresh or nil,
+			tired = st.tired, dayIn = st.dayIn, dayKind = st.dayKind, earn = st.earn, ask = st.ask, via = st.via,
+			back = st.back, haul = st.haul }
 	end
 
 	local function startWith(state, profile, target, at)
-		return startShape(profile, ns.StartFor(state, profile, target, at))
+		return startShape(state, profile, ns.StartFor(state, profile, target, at))
 	end
 
 	-- A step's rung reached: from the start, kept, or first reached on a game day (`ear`'s 0, 1 or day index), at or
@@ -1542,7 +1546,8 @@ return function(ns, opts)
 					proving, provingForm = ns.Proving(s, f, at)
 					-- the Long Haul, which measures nothing, waits while a steady move finds the step again
 					if e.placingBy ~= "steady" then
-						haul = { seconds = (ns.Haul(s, at)), start = startShape(profile, ns.HaulStart(s, profile, at)) }
+						haul = { seconds = (ns.Haul(s, at)),
+							start = startShape(s, profile, ns.HaulStart(s, profile, at)) }
 					end
 				end
 				ladders[#ladders + 1] = { ladder = l, rung = entry.rung, move = move, record = rec,
@@ -2223,7 +2228,8 @@ return function(ns, opts)
 	-- The Long Haul from the cardio step's card at `at` (slice 55, ns.HaulStart; A.start's target { haul = true }) on
 	-- the app's own progression, as A.start's start (its length `haul`); A.pick composes it.
 	function A.haul(E_, at)
-		return startShape(E_.profile, ns.HaulStart(E_:startState(at), E_.profile, at))
+		local state = E_:startState(at)
+		return startShape(state, E_.profile, ns.HaulStart(state, E_.profile, at))
 	end
 
 	-- A move started from a step's card or a move's window at `at` (slice 36, the book key `move`; David, 2026-10-13: "a

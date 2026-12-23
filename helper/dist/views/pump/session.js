@@ -1,38 +1,40 @@
 // The pump on the computer (docs/ui.md, "The pump on the computer"; the phones' PumpSession): while the `pump` topic
-// holds a pump it covers the whole window, the rail with it, one stage at a time (stages.js), drawn from Rust's state
-// and instants; the stage a change brings takes the keys and the focus (its primary), with the keys' half-second guard
-// again, Enter (and Space where the game's presses it) pressing its primary also where a click left the focus on no
-// control (`pressPrimary`), and a window a stage opened closes as the stage moves on. Big view (the countdown, a
-// running move, the timed ask, the count on its dial, a hold's longer ask, a pose's ask, the pour) has the window's own full screen
-// beside the steps, its toggle showing the window as it is now (`shell`'s `fullscreen_now`) and sent through the pump
-// (`pump.fullscreen`), so the pump's end leaves a full screen it put on.
-// The move's one figure plays from its Ready view through the countdown, the run and its count (Big view's PumpStage),
-// one for every stage of a move (a set of reps' loop phased to its go from the countdown on), stopped once no stage
-// holds it. One stage changes into the next with the stage's cross-fade (lib/stage.js, slice 72): the stage that leaves
-// fades out behind the one that comes, around the figure, which stays where it stands, and an expedition's bar. Where
-// the next stage gives the figure another room (Ready's into Big view's, on the same side of the window) it glides
-// there in the fade's time (`glide`, 2026-11-11), and the stage says what it came from (`data-from`), by which
-// pump.css plays what only that change brings (the dial's sweep at Start and at Go, the dial's keys coming out at
-// Done, the figure dimming at Save).
-// While the window has lost the focus mid-pump (the `shell` topic's `focused`, Rust's), a veil says to click to control
-// the pump, since the keys would reach the game; the clock and the voice run on under it.
+// holds a pump it covers the whole window, the rail with it, one stage at a time (stages.js, its end result.js), drawn
+// from Rust's state and instants; the stage a change brings takes the keys and the focus (its primary), with the keys'
+// half-second guard again, Enter (and Space where the game's presses it) pressing its primary also where a click left
+// the focus on no control (`pressPrimary`), and a window a stage opened closes as the stage moves on. Every stage has
+// the window's own full screen in its head, its toggle showing the window as it is now (`shell`'s `fullscreen_now`) and
+// sent through the pump (`pump.fullscreen`), so the pump's end leaves a full screen it put on. The stages of a move are
+// one page (axis.js): its figure plays from its Ready view through the countdown, the run and its count (one film, a
+// set of reps' loop phased to its go from the countdown on), stopped once no stage holds it, and its line, its name and
+// its number are the same elements throughout (`parts`). One stage changes into the next with the stage's cross-fade
+// (lib/stage.js, slice 72) around those parts, which stand still: what leaves fades out behind what comes. Where the
+// next stage gives the figure another room or dims it, it goes there in the fade's time (`glide`). While the window has
+// lost the focus mid-pump (the `shell` topic's `focused`, Rust's), a veil says to click to control the pump, since the
+// keys would reach the game; the clock and the voice run on under it.
 
 import {get, intent, subscribe} from "../../lib/bridge.js";
 import {still} from "../../lib/carry.js";
 import {t} from "../../lib/copy.js";
-import {MoveFigure} from "../../lib/figure.js";
+import {MoveFigure, prepareOnce, releaseOnce} from "../../lib/figure.js";
 import {focusView, pressesNothing} from "../../lib/focus.js";
 import {mounted} from "../../lib/keys.js";
 import {cover, isFront, register, toCover, uncover, whenStarted} from "../../lib/router.js";
 import {change} from "../../lib/stage.js";
-import {h} from "../../kit/element.js";
-import {asking, countdown, counting, done, longer, marking, pacing, ready, resting, running, saved} from "./stages.js";
-import {leave, more, move, pauseMenu, swap} from "./windows.js";
+import {h, styled} from "../../kit/element.js";
+import {partsOf} from "./axis.js";
+import {done} from "./result.js";
+import {asking, countdown, counting, longer, marking, pacing, ready, resting, running, saved} from "./stages.js";
+import {more, move, pauseMenu} from "./windows.js";
 
 const STAGES = {ready, countdown, running, asking, counting, longer, saved, marking, pacing, done, rest: resting};
 
+/** The armour's reactions to what a pump won, by their films' names (the desk's `Reaction::figure`): which one the
+ * Result shows (`pump.reaction`) is only known with it, so its last move's count readies them all. */
+const REACTIONS = ["react_level", "react_color", "react_record", "react_done"]; // copy-lint: not shown (figures' names)
+
 /** The parts of a pump no stage's fade cuts in two: the countdown and the run, whose figure is one film, and the count
- * and its pour, which drains the dial the count was set on. */
+ * and its pour, whose grains leave the number the count was set on. */
 const PARTS = {countdown: "run", running: "run", counting: "count", saved: "count"};
 
 /** A stage as its fade reads it: the pump, the part of it the stage belongs to and the move it is on. */
@@ -40,28 +42,50 @@ function shotOf(pump) {
 	return {id: pump.id, part: PARTS[pump.stage] ?? pump.stage, move: pump.current};
 }
 
-/** Where a stage's figure stands on the window: its square's box, none for a stage with no figure. */
+/** Where a stage's figure stands on the window, and how clear it is: its square's box and its stage's opacity; none for
+ * a stage with no figure. */
 function standsAt(stageEl) {
-	const square = stageEl?.querySelector("qp-figure-stage")?.square;
-	return square?.isConnected ? square.getBoundingClientRect() : null;
+	const holder = stageEl?.querySelector(".qp-stage-figure");
+	if (!holder?.isConnected) return null;
+	return {box: holder.square.getBoundingClientRect(), opacity: getComputedStyle(holder).opacity};
 }
 
-/** The figure in `holder` comes from where it stood (`from`, the leaving stage's `standsAt`) to its room here over the
- * stage's time on its curve; at once where it stands as it stood and under Reduce Motion. */
-function glide(holder, from) {
-	if (!holder || !from?.width || still.matches) return;
-	const square = holder.square;
-	const to = square.getBoundingClientRect();
-	if (!to.width) return;
-	const [dx, dy] = [from.left + from.width / 2 - to.left - to.width / 2,
-		from.top + from.height / 2 - to.top - to.height / 2];
-	const scale = from.width / to.width;
+/** The stage's change (`motion.stage`) as a Web Animation's timing. */
+function timing(el) {
+	const css = getComputedStyle(el);
+	return {duration: parseFloat(css.getPropertyValue("--qp-motion-stage-duration")) || 0,
+		easing: css.getPropertyValue("--qp-motion-stage-easing").trim() || "ease"};
+}
+
+/** `el` comes from the box `from` to where it stands now, about its middle and to its height's scale; at once where it
+ * stands as it stood. */
+function travel(el, from) {
+	const to = el.getBoundingClientRect();
+	if (!from?.height || !to.height) return;
+	const [dx, dy] = [from.left + from.width / 2 - to.left - to.width / 2, from.top + from.height / 2 - to.top - to.height / 2];
+	const scale = from.height / to.height;
 	if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scale - 1) < 0.01) return;
-	const css = getComputedStyle(holder);
-	const stood = `translate(${dx}px, ${dy}px) scale(${scale})`; // copy-lint: not shown (a transform)
-	square.animate([{transform: stood}, {transform: "none"}],
-		{duration: parseFloat(css.getPropertyValue("--qp-motion-stage-duration")) || 0,
-			easing: css.getPropertyValue("--qp-motion-stage-easing").trim() || "ease"});
+	// copy-lint: not shown (a CSS transform)
+	el.animate([{transform: `translate(${dx}px, ${dy}px) scale(${scale})`}, {transform: "none"}], timing(el));
+}
+
+/** The figure in `holder` comes from where and how it stood (`from`, the leaving stage's `standsAt`) to its room here
+ * over the stage's time on its curve; at once where it stands as it stood and under Reduce Motion. */
+function glide(holder, from) {
+	if (!holder || !from?.box.width || still.matches) return;
+	const {opacity} = getComputedStyle(holder);
+	if (opacity !== from.opacity) holder.animate([{opacity: from.opacity}, {opacity}], timing(holder));
+	travel(holder.square, from.box);
+}
+
+/** The parts of a move that go on into the next stage leave their room behind them in the one that fades out, so
+ * nothing in it moves as it goes. */
+function leaveRooms(stageEl, parts) {
+	for (const part of parts) {
+		if (!stageEl?.contains(part)) continue;
+		const {width, height} = part.getBoundingClientRect();
+		part.replaceWith(styled(h("div", {class: part.className}), {"min-width": `${width}px`, height: `${height}px`}));
+	}
 }
 // copy-lint: not shown (the cover's view id)
 const COVER = "desk.pump";
@@ -104,22 +128,21 @@ function keyOf(topic) {
 register(COVER, () => {
 	const page = h("qp-page", {class: "qp-pump"});
 	const veil = h("qp-focus-veil", {message: t("desk.pump.focus"), hidden: true});
-	// an expedition's bar over each round's stages and the breather (slice 51), kept across them so its clock ticks on
-	const bar = h("qp-expedition-bar");
-	const barRow = h("div", {class: "qp-expedition-bar-row"}, bar);
 	let stage = null;
 	let key = null;
 	let shot = null;
 	// the stage on the page is its pump's first here: the one a pump that opened itself came with (`typedOver`)
 	let first = false;
-	// the stage the one on the page came from, by its name (`data-from`)
-	let from = null;
+	// the parts of the move on screen that stand through its stages (axis.js `partsOf`), by the move they are of
+	let parts = null;
 	let win = null;
 	let raf = 0;
 	let topic = get("pump");
 	const told = new Set();
 	const fullscreens = new Set();
 	const figure = new MoveFigure();
+	// the Result's reaction, one figure for the pump it is of
+	let reaction = null;
 	// the side the move on screen last ran on: Rust's `side` ends with the run, and its count, ask and pour keep it
 	let ranOn = null;
 	const view = {
@@ -135,23 +158,37 @@ register(COVER, () => {
 
 	const fullscreenWords = (on) => (on ? t("desk.pump.fullscreen.off") : t("desk.pump.fullscreen.on"));
 	const ctx = {
-		/** The move's one figure, which Ready and Big view hold from Ready through the run (qp-figure-stage `hold`). */
+		/** The move's one figure, which its stages hold from Ready through its count (qp-figure-stage `hold`). */
 		figure,
+		/** The line, the name and the number of the move on, one of each from its Ready view to its saved count. */
+		parts(pump) {
+			const m = pump.moves[pump.current];
+			const of = [pump.id, pump.current, m.slot, m.move, pump.moves.length].join("/"); // copy-lint: not shown
+			if (parts?.of !== of) parts = {of, ...partsOf(pump)};
+			return parts;
+		},
 		/** The side the move's figure stands on: the running side, else the side the same move last ran on, so a side
 		 * move's other side stays mirrored through its count and pour (Rapha, 2026-11-23). */
 		side: (pump) => pump.side ?? (ranOn?.id === pump.id && ranOn.move === pump.current ? ranOn.side : null),
-		/** Opens a stage's window: the "···", Swap's options, How to do it, Pause's menu from its button `from`,
-		 * leaving the pump. */
+		/** The figure of pump `pump`'s reaction, one for its Result however often that is drawn, so its film plays once: a
+		 * Result this page first draws once its reveal's gain is over (the window closed and opened again) finds it
+		 * standing. */
+		reaction(pump) {
+			if (reaction?.id !== pump.id) {
+				reaction?.figure.stop();
+				reaction = {id: pump.id, figure: new MoveFigure()};
+				if (!pump.reveal || pump.reveal.landed || Date.now() >= pump.reveal.counted) reaction.figure.stand();
+			}
+			return reaction.figure;
+		},
+		/** Opens a stage's window: the "···", How to do it, Pause's menu from its button `from`. */
 		open(kind, from) {
 			win?.close?.();
-			const pump = topic.pump;
-			if (kind === "more") win = more(pump, ctx.open);
-			else if (kind === "swap") win = swap(pump);
-			else if (kind === "move") win = move(pump);
+			if (kind === "more") win = more(topic.pump, ctx.open);
 			else if (kind === "pause") win = pauseMenu(topic, from);
-			else win = leave(null);
+			else win = move(topic);
 		},
-		/** Big view's full-screen toggle: the window's own as it is now, the choice remembered (`pump.fullscreen`). */
+		/** The full-screen toggle: the window's own as it is now, the choice remembered (`pump.fullscreen`). */
 		fullscreen() {
 			const on = Boolean(get("shell")?.fullscreen_now);
 			const toggle = h("qp-quiet-button", {class: "qp-pump-full", label: fullscreenWords(on), "on:click": () => {
@@ -183,9 +220,6 @@ register(COVER, () => {
 		if (!topic.pump) return;
 		if (topic.pump.side) ranOn = {id: topic.pump.id, move: topic.pump.current, side: topic.pump.side};
 		const now = keyOf(topic);
-		const trip = topic.pump.expedition;
-		const barred = Boolean(trip) && topic.pump.stage !== "done";
-		if (trip) bar.trip = trip;
 		if (now === key && stage) {
 			stage.update?.(topic.pump);
 			if (!raf) draw();
@@ -198,32 +232,36 @@ register(COVER, () => {
 		if (topic.pump.stage !== "ready") toCover();
 		fullscreens.clear();
 		const stood = standsAt(stage?.el);
-		page.dataset.from = from ?? "";
-		from = topic.pump.stage;
+		if (parts) leaveRooms(stage?.el, [parts.floor, parts.name, parts.number, parts.number.line]);
 		stage = STAGES[topic.pump.stage](topic.pump, topic, ctx);
 		if (!stage.el.contains(figure.el)) figure.stop();
-		page.classList.toggle("qp-big", Boolean(stage.big));
 		// the floating Result: the cover see-through, the page under the pump showing round its card
 		page.classList.toggle("qp-pump-floating", Boolean(stage.floats));
-		page.light = stage.light ? "result" : null;
-		stage.el.classList.toggle("qp-expedition-stage", barred);
-		if (barred) stage.el.prepend(barRow);
 		// the stage's change (slice 72, the phones' StageFade): within one part of a move (the countdown into its run,
 		// the count into its pour) the next moment comes at once; another stage fades in, over the one that leaves
-		// only where that one's words stay true, the same move's Ready view or its countdown and run, around the
-		// figure in place and an expedition's bar; any other stage leaves at once. The floating Result comes by its
-		// card's own motion (resultFloatIn), with no fade of the stage over it
+		// only where that one's words stay true, the same move's Ready view, its breather or its countdown and run,
+		// around the parts that stand; any other stage leaves at once. The floating Result comes by its card's own
+		// motion (resultFloatIn), with no fade of the stage over it
 		const was = shot;
 		shot = shotOf(topic.pump);
 		first = !was || was.id !== shot.id;
-		const moved = !was || was.id !== shot.id || was.move !== shot.move;
-		if (stage.floats || (was && !moved && was.part === shot.part)) {
+		const same = Boolean(was) && was.id === shot.id && was.move === shot.move;
+		const holder = same && stage.el.contains(figure.el) ? figure.el.closest("qp-figure-stage") : null;
+		if (stage.floats || (same && was.part === shot.part)) {
 			page.replaceChildren(stage.el, veil);
 		} else {
-			const under = Boolean(was) && !moved && (was.part === "ready" || was.part === "run");
-			const holder = under && stage.el.contains(figure.el) ? figure.el.closest("qp-figure-stage") : null;
-			change(page, [stage.el, veil], [holder, barred ? barRow : null, veil], {under});
-			glide(holder, stood);
+			const under = same && (was.part === "ready" || was.part === "run" || was.part === "rest");
+			const stays = same && parts ? [parts.floor, parts.name, parts.number, parts.number.line] : [];
+			change(page, [stage.el, veil], [holder, ...stays.filter((part) => stage.el.contains(part)), veil], {under});
+		}
+		glide(holder, stood);
+		// the last move's count readies the reactions' films; the Result on the page has taken its own by now, and an
+		// expedition's rounds show none
+		const last = topic.pump.current >= topic.pump.moves.length - 1;
+		if (last && !topic.pump.expedition && !["ready", "countdown", "running", "done"].includes(topic.pump.stage)) {
+			prepareOnce(REACTIONS, get("book")?.tint);
+		} else {
+			releaseOnce();
 		}
 		veiled();
 		cancelAnimationFrame(raf);
@@ -243,6 +281,8 @@ register(COVER, () => {
 		cancelAnimationFrame(raf);
 		win?.close?.();
 		figure.stop();
+		reaction?.figure.stop();
+		releaseOnce();
 	});
 	return view;
 });

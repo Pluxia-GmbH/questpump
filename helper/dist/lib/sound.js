@@ -14,10 +14,10 @@
 import {get, intent, subscribe} from "./bridge.js";
 import {announce} from "./focus.js";
 
-/** The kit elements whose buttons tap, and the Saga's rows that act as a row does (an earlier chapter's row, Pump
- * home's Today's chapter). */
-const TAPS = "qp-primary-button, qp-secondary-button, qp-quiet-button, qp-round-button, qp-choice-chip, qp-row, "
-	+ "qp-move-tile, qp-stat-strip, qp-text-input, qp-figure-stage, .qp-chapter-row, .qp-chapter-card";
+/** The kit elements whose buttons tap, and the pages' own lines that act as a row does (`qp-reach`: Hero's name and its
+ * level, an earlier day), Hero's stats and Pump home's banked moves. */
+const TAPS = "qp-primary-button, qp-secondary-button, qp-quiet-button, qp-round-button, qp-head-button, qp-choice-chip, "
+	+ "qp-row, qp-move-tile, qp-text-input, qp-figure-stage, .qp-reach, .qp-hero-stat, .qp-home-banked";
 
 /** The Sounds switch, as the Sound and voice page's topic last said. */
 let soundsOn = true;

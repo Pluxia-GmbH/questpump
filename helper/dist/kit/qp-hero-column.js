@@ -1,4 +1,4 @@
-// HeroColumn: a page's column whose one hero (the child marked data-hero: a pump's TimerRing, Hero's body map) gives up
+// HeroColumn: a page's column whose one hero (the child marked data-hero: Pump home's figure) gives up
 // height before a block under it or the column's foot leaves the first view: the hero takes the room the other blocks
 // leave, between `least` and `most` (px), and past its least the column scrolls. kit.css lays it out.
 

@@ -1,8 +1,9 @@
 // Segmented: two or three segments in a card well, the chosen one raised, read as tabs (a tab list whose chosen tab is
 // selected, named `label`; the arrow keys move between them, Home and End to the ends); `disabled` (an answer that no
-// longer changes): every word in text3; `small` (desktop, 2026-10-28: Pump home's This week | All time beside a
-// label): the Chip's height, each segment as wide as its word. `options` is a list of {value, label}; a choice fires
-// qp-change with its value (the owner sets `value` once it holds).
+// longer changes): every word in text3; `small` (desktop, 2026-10-28: the games' This week | All time beside a label):
+// the Chip's height, each segment as wide as its word; `words` (the Book's three tracks in its head): the words alone
+// with nothing round them, the chosen one in text, the others in text2. `options` is a list of {value, label}; a choice
+// fires qp-change with its value (the owner sets `value` once it holds).
 
 import {KitElement, define, emit, h} from "./element.js";
 
@@ -64,4 +65,5 @@ class QpSegmented extends KitElement {
 	}
 }
 
-define("qp-segmented", QpSegmented, {value: String, disabled: Boolean, label: String, small: Boolean});
+define("qp-segmented", QpSegmented, {value: String, disabled: Boolean, label: String, small: Boolean,
+	words: Boolean});

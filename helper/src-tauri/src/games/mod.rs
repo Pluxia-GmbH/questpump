@@ -94,8 +94,8 @@ pub enum Status {
 	NotFound,
 	/// Its file is in place; the game's first word comes at its next start.
 	Waiting,
-	/// The game ran when its file went in, or ran `SILENT_MS` without a word (StarCraft II's client API among them, slice
-	/// 48): start it again.
+	/// The game ran when its file went in, or ran `SILENT_MS` without a word (StarCraft II's client API among them,
+	/// slice 48): start it again.
 	Restart,
 	/// Dota 2, Deadlock or Team Fortress 2 ran `SILENT_MS` without a word: its launch option is missing.
 	Launch,
@@ -195,7 +195,7 @@ pub struct Games {
 	/// What of the watched games ran at the last look, by `Watched::id`.
 	running: Vec<String>,
 	/// What of the watched games was open at the last look, by `Watched::id`: those running, and the named games one of
-	/// whose other own programs ran (`Games::opens`), for Pump home's recent games alone.
+	/// whose other own programs ran (`Games::opens`), for the Games tab's order and its Playing alone.
 	open: Vec<String>,
 	/// The listener while CS2 or Dota 2 is set up, and when it last failed to start.
 	server: Option<gsi::Server>,
@@ -214,13 +214,13 @@ pub struct Games {
 	detector: detect::Detector,
 	/// The games' icon files (`icons.rs`, slice 56).
 	icons: icons::Icons,
-	/// World of Warcraft while Pump home's recent games may show it (`set_wow`): its icon is made as a game's is.
+	/// World of Warcraft while the Games tab may show it (`set_wow`): its icon is made as a game's is.
 	wow: Option<Wow>,
 }
 
-/// World of Warcraft's program as Pump home's recent games show its icon (`desk::recent`, 2026-10-27): its install's
-/// flavour folder (`_classic_beta_` and the like, the client's executable or app bundle in it) and its client's process
-/// while one runs, whose program comes first.
+/// World of Warcraft's program as the Games tab shows its icon (`desk::recent`, 2026-10-27): its
+/// install's flavour folder (`_classic_beta_` and the like, the client's executable or app bundle in it) and its
+/// client's process while one runs, whose program comes first.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Wow {
 	pub(crate) root: Option<PathBuf>,
@@ -402,12 +402,13 @@ impl Games {
 		// closed still ends its match before the close forgets it; a running one goes before them, so a feed's first
 		// word (MTG Arena's header line, read at the reader's first look) finds the run open and tells it
 		let mut fed_closes = Vec::new();
+		let own = self.own_programs(snap);
 		for watched in Watched::named() {
 			let key = watched.link();
 			if !watches(settings, watched) {
 				continue;
 			}
-			let running = snap.procs.iter().any(|p| Self::is_process_of(watched, p));
+			let running = own.iter().any(|p| Self::is_process_of(watched, p));
 			let track = self.tracks.entry(key).or_default();
 			let started = running && track.since.is_none();
 			track.since = if running { track.since.or(Some(now)) } else { None };
@@ -461,7 +462,7 @@ impl Games {
 			let key = watched.link();
 			if watches(settings, watched)
 				&& !self.open.iter().any(|r| r == key)
-				&& snap.procs.iter().any(|p| self.opens(watched, p))
+				&& own.iter().any(|p| self.opens(watched, p))
 			{
 				self.open.push(key.to_owned());
 			}
@@ -488,8 +489,8 @@ impl Games {
 	}
 
 	/// What was open at the last look, by `Watched::id`: what ran, and a named game while another of its own programs
-	/// runs (League's client out of a match; Rapha, 2026-10-28). Pump home's recent games alone read it: a match's end
-	/// and an offer follow `running`.
+	/// runs (League's client out of a match; Rapha, 2026-10-28). The Games tab alone reads it: a match's
+	/// end and an offer follow `running`.
 	pub fn open(&self) -> &[String] {
 		&self.open
 	}
@@ -506,8 +507,8 @@ impl Games {
 			&& self.named_games_of(p).any(|g| g == w)
 	}
 
-	/// World of Warcraft while Pump home's recent games may show it, none while they cannot: its icon is kept and made
-	/// at the looks meanwhile (`icons_look`), and its file goes with it.
+	/// World of Warcraft while the Games tab may show it, none while it cannot: its icon is kept and
+	/// made at the looks meanwhile (`icons_look`), and its file goes with it.
 	pub(crate) fn set_wow(&mut self, wow: Option<Wow>) {
 		self.wow = wow;
 	}

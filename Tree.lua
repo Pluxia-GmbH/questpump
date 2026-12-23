@@ -35,25 +35,22 @@ local GUTTER, EDGE, PITCH_MAX, BRANCH_GAP = 24, 6, 76, 12 -- the step numbers' g
 local ROW_H, THIN_H, DIVIDER_H, TOP_PAD = 50, 12, 16, 4 -- a full row, a thin row (treeThinRow), a quality divider
 local SLOT, DOT, DOT_HIT = 37, 6, 20 -- a node (the sheet's slot), a thin row's dot and its hit area
 local RING = SLOT + 12 -- the ring round the player's step, past the slot's dark backing (its gap)
--- the glow round the ring, its halo (contract/design/tokens.json treeHalo) past the ring on each side: the action
--- bar's proc loop draws its band round a frame 1/1.4 of its own size (ActionButton's spell alert), so its frame is 1.4
--- times that, and Style.ProcGlow's alpha
+-- the glow round the ring, its halo past the ring on each side: the action bar's proc loop draws its band round a frame
+-- 1/1.4 of its own size (ActionButton's spell alert), so its frame is 1.4 times that, and Style.ProcGlow's alpha
 local HALO = 2
 local GLOW, GLOW_A = math.floor((RING + 2 * HALO) * 1.4), 0.6
--- the beads under a ringed step whose climb has a path (slice 42; the tokens' treeBead 4, treeBeadGap 3, treeBeadRow
--- 8, beadStroke and beadWaitingFraction 0.5, each 1.5 times as large here, where a UI unit is 1.5 to 1.9 pixels on a
--- 1440-line screen and a phone's point 3, so the beads read at about the phones' size under this board's 37-unit
--- nodes): a bead, the gap between two, the band its row gains under the tiles, an open bead's ring and a waiting one's
--- dot; the mastered seal inside a node's bottom-right corner (treeMastered 10; 12 here, a third of the node, as the
--- token is of the phones' tile)
+-- the beads under a ringed step whose climb has a path (slice 42), sized for this board's 37-unit nodes, a UI unit
+-- being 1.5 to 1.9 pixels on a 1440-line screen: a bead, the gap between two, the band its row gains under the tiles,
+-- an open bead's ring and a waiting one's dot; the mastered seal inside a node's bottom-right corner (treeMastered 10;
+-- 12 here, a third of the node, as the token is of the phones' tile)
 local BEAD, BEAD_GAP, BEAD_ROW, BEAD_STROKE, BEAD_WAIT = 6, 4, 12, 1.5, 3
 local SEAL = 12
 local LINE_W, HEAD_W, HEAD_H = 4, 14, 12 -- a column's line and a link's stroke; a link's arrow head
 local LINKS, CHIPS = 8, 4 -- the most links one step shows (the arm balance's step 11 waits for two), and chips
 local CHIP_MAX = 260 -- a cross-tree chip's widest, its words cut short past it
 local FIG, TILE = 120, 30 -- the step's card's figure and a move tile
--- the return's motion (contract/design/tokens.json: ringFill's hold and fill, nodeFlash, glowMove, pulse) and the one
--- frame a still glow's flipbook needs before it holds
+-- the return's motion (contract/design/tokens.json: ringFill's hold and fill, nodeFlash, pulse; the glow's crossfade is
+-- the board's own) and the one frame a still glow's flipbook needs before it holds
 local HOLD_S, FILL_S, FLASH_S, GLOW_S, PULSE_S, STILL_S = 0.15, 0.4, 0.6, 0.24, 1.2, 0.05
 local POSE, STRENGTH = ns.POSE, ns.STRENGTH
 
@@ -579,7 +576,7 @@ end
 -- The rows from the top: each step's top, its tiles' centre y, its height and whether it shows in full (`rows`,
 -- ns.TreeRows, or every one while the tree is expanded), the quality dividers where a row's quality changes, and the
 -- board's height. A full row that holds a ringed step with beads (`bands`, by step: Tree.BeadSteps) grows by the beads'
--- band under its tiles (treeBeadRow, slice 42), its tiles where every full row has them.
+-- band under its tiles (slice 42), its tiles where every full row has them.
 function Tree.Rows(rows, expanded, bands)
 	local y, at, dividers, last = TOP_PAD, {}, {}, nil
 	for step = 1, #C.quality_by_step do

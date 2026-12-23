@@ -1,43 +1,40 @@
-// A chapter as the Saga draws it (the Saga, 2026-10-15; docs/ui.md, "The Saga"; board A-Day; the phones' LogTab and
-// LogDay), one builder for today's on the Saga's root and an earlier day's on its page (desk.log.day), from a day of
-// the `log` topic (questpump-desk/src/saga.rs `SagaDay`): the hero (the chapter's SlantTag and the date, the day's moves in numSaga
-// with Moves beside it, Move for 1, and the day's word under it, the knight of the move that stands for the day cut out
-// beside the number's foot under those words and inside the hero, the line of its unlock or its record under the
-// number, kept left of the knight), the tile Your day with the plan's legend (the DayStrip over the KindBar),
-// the tile Muscles beside the tile N records · N unlocks (a half with nothing hides and the other takes the row), the
-// XP tile (hidden without XP or a level known) beside the Week tile (Week, Old best and Share week in its head, the
-// WeekStrip), and Pumps, the day's pump rows as the Log listed them, each opening its page. The hero reads as one line
-// with its highlight ("Chapter 12, Tuesday 14 October: 59 moves, Best day ever, Unlocked today, Archer push-up, Epic";
-// the phones'), in the reading order as text, the strip as its parts' totals, the week a day at a time with its unit;
-// each tile is a named group.
-// `reveal()` plays the first open's motion once: the bars grow left to right, the number counts up and pops, the
-// muscles light in turn (none under Reduce Motion, whose tokens are zero).
+// A game day as the Saga draws it (docs/ui.md, "The Saga"; docs/design/principles.md; the phones' SagaDayView), one
+// builder for the Saga's root and an earlier day's page (desk.log.day), from a day of the `log` topic
+// (questpump-desk/src/saga.rs `SagaDay`): the day's name over its number of moves with the XP it earned and its word,
+// beside them the figure of the move that stands for it; every move the day did, once, in the one move row, what it won
+// first (a record's best in gold); the muscles they trained; its week with Share week; and its pumps, each opening its
+// page. A part with nothing to show is left out. The head reads as one line ("Chapter 12, Tuesday 14 October: 59 moves,
+// Best day ever"; the phones'), the week a day at a time. `reveal()` plays the first open's motion once: the number
+// counts up and pops, the muscles light in turn (none under Reduce Motion, whose tokens are zero).
 
 import {roll} from "../../lib/carry.js";
 import {t} from "../../lib/copy.js";
 import {LOCALE} from "../../lib/format.js";
 import {push} from "../../lib/router.js";
-import {KIND_WORDS, chapterWords, dayWord, heroSpoken, movesLabel, noon, number, setWords, shortDate, stripSpoken, unit,
-	weekdaySpoken} from "../../lib/saga.js";
-import {h, qualityName, styled} from "../../kit/element.js";
-import {PUMP, pumpRow} from "./log.js";
+import {dayWord, doneWords, heroSpoken, noon, number, setWords, unit, weekdaySpoken} from "../../lib/saga.js";
+import {h, qualityNumber, styled} from "../../kit/element.js";
+import {MOVE} from "../book/common.js";
+import {PUMP, dayName, pumpRow} from "./log.js";
 
-const SIGNED = new Intl.NumberFormat(LOCALE, {signDisplay: "always"});
 const WEEKDAY = new Intl.DateTimeFormat(LOCALE, {weekday: "short"});
 const DAYS = new Intl.ListFormat(LOCALE, {type: "conjunction"});
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-/** What a chapter's parts read beside the day (`chapter`'s `ctx`): from `book.words` the moves' words by id, the
- * qualities' words, the muscles' names by id and the felt-unwell word; from `book` the body's figure; the focus's
- * `plan` from `log`. */
-export function context(words, book, plan) {
+/** A day's move rows before the button that shows the rest of them (one row more is shown at once). */
+const ROWS = 5;
+
+/** The days whose every move shows (their button was pressed), by their keys, while the window lives. */
+const whole = new Set();
+
+/** What a day's parts read beside the day (`chapter`'s `ctx`): from `book.words` the moves' words by id, the
+ * qualities' words, the muscles' names by id and the felt-unwell word; from `book` the body's figure. */
+export function context(words, book) {
 	return {
 		names: new Map(words.moves.map((m) => [m.move, m])),
 		qualities: words.qualities,
 		muscles: new Map(words.muscles.map((m) => [m.id, m.name])),
 		unwell: words.unwell,
 		figure: book?.figure ?? null,
-		plan,
 	};
 }
 
@@ -46,185 +43,101 @@ function named(ctx, move) {
 	return ctx.names.get(move) ?? {name: "", key: null};
 }
 
-/** A rung's quality's word (contract/sheet.json's: Starter … Artifact) in its tone. */
-function qualityLine(ctx, quality) {
-	const name = qualityName(quality);
-	const word = h("span", {class: "qp-saga-quality", text: ctx.qualities[quality - 1] ?? ""});
-	if (name) styled(word, {"--qp-tag": `var(--qp-quality-${name})`});
-	return word;
+/** A day's word with its gem in its tone (Rare day), or Best day ever in gold after the star; none before the gate. */
+export function dayWordMark(quality) {
+	const word = dayWord(quality);
+	if (!word) return "";
+	if (quality !== "legendary") return h("qp-quality-word", {quality: qualityNumber(quality), word});
+	return h("span", {class: "qp-day-best"}, h("qp-art", {name: "star"}), word);
 }
 
-/** A day's word as its SlantTag: Best day ever filled gold with the star, else the word outlined in its tone; none
- * where `dayWord` has none (before the gate, a Common day). */
-export function dayTag(quality) {
-	const label = dayWord(quality);
-	if (!label) return null;
-	const best = quality === "legendary";
-	return h("qp-slant-tag", {label, tone: best ? "gold" : quality, filled: best, star: best});
-}
-
-/** A count drawn large before its unit word drawn small ("3 records", "2 unlocks"). */
-export function counted(count, what) {
-	return h("span", {class: "qp-saga-counted"}, h("b", {class: "qp-saga-count", text: number(count)}),
-		h("span", {class: "qp-type-caps", text: unit(count, what)}));
-}
-
-/** The hero's line's words: its caps (Unlocked today, an earlier day's Unlocked; Record today, New record), the move's
- * name and its quality's word or its best; none for a day with neither. */
-function highlightWords(day, ctx, today) {
-	const hl = day.highlight;
-	if (!hl) return null;
-	const move = named(ctx, hl.move);
-	if (hl.kind === "unlock") {
-		return {caps: t(today ? "saga.unlocked.today" : "saga.unlocked"), move: move.name,
-			what: ctx.qualities[hl.quality - 1] ?? ""};
-	}
-	return {caps: t(today ? "saga.record.today" : "saga.record"), move: move.name,
-		what: setWords(hl.best, hl.hold, move.load === "each")};
-}
-
-/** The hero's line under the number: its caps (an unlock's in gold, a record's in text2) over the move with its
- * quality's word in its tone or its best. */
-function highlight(day, ctx, today) {
-	const words = highlightWords(day, ctx, today);
-	if (!words) return null;
-	const hl = day.highlight;
-	const unlock = hl.kind === "unlock";
-	const what = unlock ? qualityLine(ctx, hl.quality) : h("span", {class: "qp-saga-best", text: words.what});
-	return h("div", {class: "qp-saga-highlight"},
-		h("div", {class: unlock ? "qp-saga-rule-line" : "qp-saga-rule-line qp-saga-rule-record"},
-			h("i", {class: "qp-saga-rule"}), h("span", {class: "qp-type-caps", text: words.caps})),
-		h("div", {class: "qp-saga-what"}, h("span", {class: "qp-saga-move", text: words.move}), what));
-}
-
-/** What a screen reader hears for the hero: the day's line, then its highlight's caps, move and quality or best. */
-function heroLine(day, ctx, today) {
-	const words = highlightWords(day, ctx, today);
-	return [heroSpoken(day), ...(words ? [words.caps, words.move, words.what] : [])].filter(Boolean).join(", ");
-}
-
-/** The knight of the move that stands for the day: its key pose, cut out on the dark page. */
-function knight(day, ctx) {
+/** The day's head: its name, its number and what it counts, its XP where a sheet knows it and its word, the figure of
+ * the move that stands for it beside them. Read as one heading, the drawing hidden from it. */
+function hero(day, ctx) {
+	const xp = day.xp ? t("saga.xp", {xp: day.xp}) : null;
+	const count = h("span", {class: "qp-saga-number", text: number(day.moves)});
 	const key = day.hero ? named(ctx, day.hero.move).key : null;
-	if (!key) return null;
-	return h("div", {class: "qp-saga-knight", "aria-hidden": "true"}, h("qp-figure-stage", {move: key, still: true}));
-}
-
-/** The hero: the chapter's tag and date, the number with Moves and the day's word, the knight beside the number's foot
- * and the line under the number; its words in the reading order as one line of text (a screen reader's browse mode
- * reads text, never a group's label alone), the drawing hidden from it. */
-function hero(day, ctx, today) {
-	const number_ = h("span", {class: "qp-saga-number", "aria-hidden": "true", text: number(day.moves)});
-	const side = h("div", {class: "qp-saga-side"}, h("span", {class: "qp-saga-unit", text: movesLabel(day.moves, "day")}),
-		dayTag(day.quality));
-	const line = highlight(day, ctx, today);
-	if (line) line.setAttribute("aria-hidden", "true");
 	const el = styled(h("div", {class: "qp-saga-hero"},
-		h("p", {class: "qp-unseen", text: heroLine(day, ctx, today)}),
-		h("div", {class: "qp-saga-head", "aria-hidden": "true"}, h("qp-slant-tag", {label: chapterWords(day.chapter)}),
-			h("span", {class: "qp-type-caps qp-saga-date", text: shortDate(day.day)})),
-		number_, h("div", {class: "qp-saga-aside", "aria-hidden": "true"}, side, knight(day, ctx)), line ?? ""),
+		h("h2", {class: "qp-unseen", text: [heroSpoken(day), xp].filter(Boolean).join(", ")}),
+		h("div", {class: "qp-saga-told", "aria-hidden": "true"},
+			h("span", {class: "qp-type-heading", text: dayName(day.day, day.ago)}), count,
+			h("span", {class: "qp-type-heading", text: unit(day.moves, "move")}),
+			xp ? h("span", {class: "qp-type-body qp-muted", text: xp}) : "", dayWordMark(day.quality)),
+		key ? h("div", {class: "qp-saga-figure", "aria-hidden": "true"},
+			h("qp-figure-stage", {move: key, still: true, stands: true, middle: true})) : ""),
 	{"--qp-digits": Math.max(2, String(day.moves).length)});
-	return {el, number: number_};
+	return {el, count};
 }
 
-/** A tile: a card of the Saga's tiles, a group named by its aria label (never a landmark of its own). */
-function tile(label, cls, ...children) {
-	return h("div", {class: ["qp-saga-tile", cls].join(" "), role: "group", "aria-label": label}, ...children);
+/** A record's best as the set `doneWords` reads. */
+function recordSet({best, hold}) {
+	return hold && best.load == null ? {seconds: best.value, hold} : {reps: best.value, load: best.load};
 }
 
-/** Your day with the plan's legend: the strip over the kinds bar (the day's moves stand in the hero above it). */
-function dayTile(day, ctx) {
-	const head = h("div", {class: "qp-saga-tile-head"},
-		h("span", {class: "qp-type-caps", text: t("saga.day")}),
-		h("span", {class: "qp-saga-plan qp-type-meta"}, h("i", {class: "qp-kind-tick-mark"}),
-			t("saga.plan", {focus: ctx.plan.name})));
-	const strip = h("qp-day-strip", {label: stripSpoken(day.buckets)});
-	strip.bars = day.bars;
-	strip.buckets = day.buckets;
-	const kinds = h("qp-kind-bar", {label: [t("saga.plan", {focus: ctx.plan.name}),
-		...KIND_WORDS.map((w, k) => `${w} ${number(day.kinds[k])}`)].join(", ")});
-	kinds.kinds = day.kinds;
-	kinds.shares = ctx.plan.shares;
-	return {el: tile(t("saga.day"), "qp-saga-day", head, strip, kinds), strip};
+/** A move's row: its tile, its name, what the day won with it (New record and what it was, New step) or how often the
+ * day did it, and its best set at the end, a record's in gold; it opens the move's page. */
+function moveRow(line, day, ctx) {
+	const move = named(ctx, line.move);
+	const each = move.load === "each";
+	const record = day.records.find((r) => r.move === line.move);
+	const what = doneWords(record ? recordSet(record) : line, each);
+	const meta = record ? [t("saga.record"), record.was ? t("saga.was", {value: setWords(record.was, record.hold, each)})
+		: null].filter(Boolean).join(", ")
+		: day.unlocks.some((u) => u.move === line.move) ? t("pump.done.step")
+			: line.times > 1 ? t("saga.times", {count: line.times}) : null;
+	return h("qp-row", {move: move.key ?? "", quality: line.quality ?? null, heading: move.name, meta, trailing: "action",
+		value: what?.shown ?? null, "value-spoken": what?.spoken ?? null, number: true, won: Boolean(record),
+		"data-focus-key": `move:${line.move}`, "on:click": () => push(MOVE, {move: line.move})});
 }
 
-/** The muscles the day trained: Most in gold, Some at its share, with their legend. */
-function musclesTile(day, ctx) {
+/** Every move the day did (`day.done`, what it won first), the first of them, then all behind one button that says how
+ * many; none on a day without one. */
+function moves(day, ctx) {
+	const lines = day.done;
+	if (!lines.length) return [];
+	const first = whole.has(day.day) || lines.length <= ROWS + 1 ? lines : lines.slice(0, ROWS);
+	const list = h("qp-card", {rows: true}, ...first.map((line) => moveRow(line, day, ctx)));
+	if (first.length === lines.length) return [list];
+	const more = h("qp-quiet-button", {label: t("saga.moves.all", {count: lines.length}), "data-focus-key": "moves",
+		"on:click": () => {
+			whole.add(day.day);
+			const rest = lines.slice(ROWS).map((line) => moveRow(line, day, ctx));
+			list.append(...rest);
+			more.remove();
+			rest[0].focus();
+		}});
+	return [list, more];
+}
+
+/** The muscles the day trained: Most in gold, Some at its share, with their legend; none on a day that trained none. */
+function muscles(day, ctx) {
+	if (!day.most.length && !day.some.length) return null;
 	const words = (ids) => ids.map((id) => ctx.muscles.get(id)).filter(Boolean).join(", ");
-	const said = [day.most.length ? `${t("saga.muscles.most")}: ${words(day.most)}` : "",
-		day.some.length ? `${t("saga.muscles.some")}: ${words(day.some)}` : ""].filter(Boolean).join(". ");
-	const map = h("qp-muscle-map", {mode: "day", figure: ctx.figure ?? "male", label: said || t("saga.muscles")});
+	const said = [[day.most, t("saga.muscles.most")], [day.some, t("saga.muscles.some")]].filter(([ids]) => ids.length)
+		.map(([ids, name]) => `${name}: ${words(ids)}`).join(". ");
+	const map = h("qp-muscle-map", {mode: "day", figure: ctx.figure ?? "male", label: said});
 	map.most = day.most;
 	map.some = day.some;
 	const legend = h("div", {class: "qp-saga-legend qp-type-meta", "aria-hidden": "true"},
-		h("span", {}, h("i", {class: "qp-swatch-most"}), t("saga.muscles.most")),
-		h("span", {}, h("i", {class: "qp-swatch-some"}), t("saga.muscles.some")));
-	return {el: tile(t("saga.muscles"), "qp-saga-muscles", h("span", {class: "qp-type-caps", text: t("saga.muscles")}), map,
-		legend), map};
+		day.most.length ? h("span", {}, h("i", {class: "qp-swatch-most"}), t("saga.muscles.most")) : "",
+		day.some.length ? h("span", {}, h("i", {class: "qp-swatch-some"}), t("saga.muscles.some")) : "");
+	return {parts: [h("qp-section-label", {label: t("saga.muscles")}), h("div", {class: "qp-saga-muscles"}, map, legend)],
+		map};
 }
 
-/** The day's records (the move, its best in gold, was {value}) and unlocks (the move, its quality's word in its tone);
- * none without either. */
-function recordsTile(day, ctx) {
-	if (!day.records.length && !day.unlocks.length) return null;
-	const head = h("div", {class: "qp-saga-tile-head"});
-	if (day.records.length) head.append(h("span", {class: "qp-saga-pair"}, h("qp-art", {name: "reward_record"}),
-		counted(day.records.length, "record")));
-	if (day.unlocks.length) head.append(counted(day.unlocks.length, "unlock"));
-	const rows = [
-		...day.records.map((r) => {
-			const move = named(ctx, r.move);
-			const each = move.load === "each";
-			const was = r.was ? h("span", {class: "qp-saga-was", text: ` ${t("saga.was", {value: setWords(r.was, r.hold, each)})}`})
-				: "";
-			return h("div", {class: "qp-saga-line"}, h("span", {class: "qp-saga-move", text: move.name}),
-				h("span", {class: "qp-saga-value"}, h("b", {class: "qp-saga-best", text: setWords(r.best, r.hold, each)}), was));
-		}),
-		...day.unlocks.map((u) => h("div", {class: "qp-saga-line"}, h("span", {class: "qp-saga-move",
-			text: named(ctx, u.move).name}), qualityLine(ctx, u.quality))),
-	];
-	return tile([day.records.length ? `${number(day.records.length)} ${unit(day.records.length, "record")}` : "",
-		day.unlocks.length ? `${number(day.unlocks.length)} ${unit(day.unlocks.length, "unlock")}` : ""]
-		.filter(Boolean).join(", "), "qp-saga-records", head, ...rows);
+/** A section's name with what stands at its end (a legend, a button). */
+function headed(label, ...end) {
+	return h("div", {class: "qp-saga-label"}, h("qp-section-label", {label}), ...end);
 }
 
-/** The XP the day gained and its level (Level 23 → 24, or Level 24) with the level's bar; none where no sheet knows. */
-function xpTile(day) {
-	if (!day.xp && !day.level) return null;
-	const parts = [];
-	if (day.xp) {
-		parts.push(h("div", {class: "qp-saga-xp"}, h("qp-art", {name: "reward_xp"}),
-			h("b", {class: "qp-saga-xp-number", text: SIGNED.format(day.xp)}),
-			h("span", {class: "qp-type-caps", text: t("pump.today.xp")})));
-	}
-	const l = day.level;
-	if (l) {
-		const up = l.from && l.from !== l.to;
-		const bar = styled(h("span", {class: "qp-saga-level-bar"}, h("i")),
-			{"--qp-share": l.need > 0 ? Math.min(1, l.into / l.need) : 1});
-		// Level 23 → 24: the arrow sized with the numbers beside it
-		parts.push(h("div", {class: "qp-saga-level"}, h("span", {class: "qp-type-caps qp-gold", text: t("saga.level")}),
-			up ? h("b", {class: "qp-saga-level-from", text: number(l.from)}) : "",
-			up ? h("qp-art", {name: "mark_arrow", class: "qp-saga-level-arrow"}) : "",
-			h("b", {class: "qp-saga-level-to", text: number(l.to)}), bar));
-	}
-	const said = [day.xp ? t("saga.xp", {xp: day.xp}) : "",
-		l ? (l.from && l.from !== l.to ? t("saga.level.up", {from: l.from, to: l.to}) : `${t("saga.level")} ${l.to}`)
-			: ""].filter(Boolean).join(", ");
-	return tile(said, "qp-saga-xp-tile", ...parts);
-}
-
-/** The week holding the day: Week with its Old best and its Share week in the head, its seven bars, the day ringed and
- * the Old best line; each day read with its moves ("Tuesday: 12 moves"). */
-function weekTile(day, ctx) {
+/** The week holding the day: its seven bars, the day ringed, the old best's line named beside its name with Share week;
+ * each day read with its moves ("Tuesday: 12 moves"). */
+function week(day, ctx) {
 	const w = day.week;
 	const share = w.moves > 0 ? h("qp-round-button", {icon: "share", small: true, spoken: t("saga.share.week"),
 		"data-focus-key": "share-week", "on:click": () => ctx.share("week")}) : "";
-	const head = h("div", {class: "qp-saga-tile-head"}, h("span", {class: "qp-type-caps", text: t("saga.week")}),
-		h("span", {class: "qp-saga-week-end"}, w.oldBest ? h("span", {class: "qp-saga-old qp-type-meta"},
-			h("i", {class: "qp-saga-dash"}), t("saga.week.best"), h("b", {class: "qp-saga-count", text: number(w.oldBest)}))
-			: "", share));
+	const best = w.oldBest ? h("span", {class: "qp-saga-key qp-type-meta"}, h("i", {class: "qp-saga-dash"}),
+		t("saga.week.best"), h("b", {class: "qp-saga-count", text: number(w.oldBest)})) : "";
 	// the days a rest token kept, as the week's dots read them
 	const kept = w.days.filter((d, i) => d.moves === 0 && w.rested.includes(i)).map((d) => WEEKDAY.format(noon(d.day)));
 	const said = [...w.days.map((d) => weekdaySpoken(d.day, d.moves)),
@@ -233,39 +146,28 @@ function weekTile(day, ctx) {
 	const strip = h("qp-week-strip", {label: said, ringed: w.ringed, best: w.oldBest ?? null});
 	strip.rested = w.rested;
 	strip.days = w.days;
-	return tile(t("saga.week"), "qp-saga-week", head, strip);
+	return [headed(t("saga.week"), best, share), strip];
 }
 
-/** The day's pump rows, as the Log listed them, each opening its page (a no-move day's page lists them alone). */
+/** The day's pumps, as the Log listed them, each opening its page (a no-move day's page lists them alone). */
 export function pumps(day, ctx) {
 	if (!day.entries.length) return [];
-	const n = day.entries.length;
-	return [h("qp-section-label", {label: t("saga.pumps")}), h("div", {class: "qp-log-day"}, ...day.entries.map((e, i) =>
-		pumpRow(e, n === 1 ? "alone" : i === 0 ? "first" : i === n - 1 ? "last" : "middle", ctx.unwell,
-			() => push(PUMP, {id: e.id}))))];
+	return [h("qp-section-label", {label: t("saga.pumps")}), h("qp-card", {rows: true},
+		...day.entries.map((e) => pumpRow(e, ctx.unwell, () => push(PUMP, {id: e.id}))))];
 }
 
-/** A chapter's parts: its hero, tiles and pumps, and `reveal()`, its first open's motion. `ctx`: the move words
- * (`names`, a Map by id), the quality words (`qualities`), the muscles' names (`muscles`, a Map by id), the body's
- * `figure`, the focus's `plan`, the felt-unwell word (`unwell`) and `share(kind)` ("day" or "week"); `today`: today's
- * chapter (its caps say today). */
-export function chapter(day, ctx, today) {
-	const top = hero(day, ctx, today);
-	const your = dayTile(day, ctx);
-	const muscles = musclesTile(day, ctx);
-	const records = recordsTile(day, ctx);
-	const xp = xpTile(day);
-	const parts = [top.el, your.el, h("div", {class: "qp-saga-pair-row"}, muscles.el, records),
-		h("div", {class: "qp-saga-pair-row"}, xp, weekTile(day, ctx)), ...pumps(day, ctx)];
+/** A day's parts and `reveal()`, its first open's motion. `ctx`: `context`'s words with `share(kind)` ("day" or
+ * "week"). */
+export function chapter(day, ctx) {
+	const top = hero(day, ctx);
+	const trained = muscles(day, ctx);
 	return {
-		parts,
+		parts: [top.el, ...moves(day, ctx), ...trained?.parts ?? [], ...week(day, ctx), ...pumps(day, ctx)],
 		reveal() {
 			if (motion.matches) return;
-			your.strip.grow();
-			muscles.map.light();
+			trained?.map.light();
 			// the number counts up from 0 over the reveal's time and pops at its end (lib/carry.js)
-			if (day.moves > 0) roll(top.number, 0, day.moves, "saga-reveal");
+			roll(top.count, 0, day.moves, "saga-reveal");
 		},
 	};
 }
-

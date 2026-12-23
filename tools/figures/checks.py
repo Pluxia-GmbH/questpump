@@ -33,6 +33,9 @@ looking, not only by number.
              (motion.py, `extra`) has no dose, and its name is no library move's
   entry      a hold that starts at its key pose (less than ENTRY_CM from it at every joint) or a pose (a flow) whose loop
              never leaves its key pose by that much: the figure shows the way into its position
+  once       a reaction (an extra's `once`, motion.py) that lasts less or more than ONCE_S, does not end in its key
+             pose held for ONCE_HOLD_S or longer (the pose its still shows and a screen may leave standing), or lets a
+             foot or a hand planted through a step slide more than SLIP_CM
   targets    the move's own targets (`"targets"` in the motion file): a joint's height, a joint angle (in the side
              view's plane for a side-view move) or a joint's offset from another along a body axis, at a pose
   fault      the fault pose of a move that has one (`"fault"`: the wrong picture of the New-move view's pair), a still
@@ -103,6 +106,10 @@ LOOP_FLOW_S = 20.0
 # frame stands this far (cm, at its farthest joint) from the key pose, and a pose's loop leaves its key pose by as
 # much. The entries of the holds that showed one then started 13 to 235 cm away; the holds without one, 0.
 ENTRY_CM = 12.0
+# A reaction (motion.py `once`; 2026-12-21): its length, its last pose's hold and how far a planted joint may slide
+ONCE_S = (1.5, 2.5)
+ONCE_HOLD_S = 0.3
+SLIP_CM = 0.5
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _DOSES = None
 _GEAR = None
@@ -587,13 +594,14 @@ def check_range(track):
 
 def check_pop(track):
     """A joint whose travel in one tick changes by more than POP_CM (its second difference; the loop's last frame
-    runs into its first): an elbow or a knee flipping over, a seam that snaps back, a pose that teleports."""
+    runs into its first, but for a reaction, which plays once): an elbow or a knee flipping over, a seam that snaps
+    back, a pose that teleports."""
     out = []
     body = track["_body"]
     n = len(body)
     if n < 3:
         return out
-    for i in range(n):
+    for i in range(1, n - 1) if track["_once"] else range(n):
         a, b, c = body[i - 1], body[i], body[(i + 1) % n]
         for j in b:
             jolt = rig.norm(sub(rig.add(a[j], c[j]), rig.mul(b[j], 2.0)))
@@ -741,12 +749,38 @@ def check_tempo(spec, track):
         if "to" in st and st["s"] < STEP_MIN:
             out.append(f"tempo: step {i} lasts {st['s']} s (at least {STEP_MIN})")
     top = LOOP_FLOW_S if d == "flow" else LOOP_S[1]
+    if spec.get("once"):
+        return out                                 # its length and its end: check_once
     if not LOOP_S[0] <= track["loop_s"] <= top:
         out.append(f"tempo: the loop lasts {track['loop_s']} s (allowed {LOOP_S[0]}-{top})")
     segs = motion.timeline(spec)[0]
     start, end = motion.solve(segs[0][2])[0], motion.solve(segs[-1][3])[0]   # the poses themselves, not a blend
     if max(rig.dist(start[j], end[j]) for j in start) > 0.5:
         out.append("tempo: the loop does not end at its start pose")
+    return out
+
+
+def check_once(spec, track):
+    """A reaction (an extra's `once`): ONCE_S long, its last step its key pose held for ONCE_HOLD_S or longer, and each
+    joint planted through a step (`touch`) where it stood when it landed, SLIP_CM at most from there along the floor."""
+    if not spec.get("once"):
+        return []
+    out = []
+    if not ONCE_S[0] <= track["loop_s"] <= ONCE_S[1]:
+        out.append(f"once: the reaction lasts {track['loop_s']} s (allowed {ONCE_S[0]}-{ONCE_S[1]})")
+    steps = spec["timeline"]
+    held, at = 0.0, len(steps) - 1
+    while at > 0 and "hold" in steps[at]:
+        held, at = held + steps[at]["hold"], at - 1
+    if (steps[at].get("to") or steps[at].get("pose")) != spec.get("key") or held < ONCE_HOLD_S - 1e-9:
+        out.append(f"once: the reaction does not end in its key pose held for {ONCE_HOLD_S} s or longer")
+    landed = {}
+    for i, (fr, J) in enumerate(zip(track["frames"], track["_body"])):
+        landed = {j: landed.get(j, J[j]) for j in fr["touch"]}
+        for j, was in landed.items():
+            slid = math.hypot(J[j][0] - was[0], J[j][2] - was[2])
+            if slid > SLIP_CM:
+                out.append(f"once: frame {i}: {j} slides {slid:.1f} cm while it is planted")
     return out
 
 
@@ -862,7 +896,8 @@ def check_show(track):
 def run(spec, track):
     """Every problem of a baked motion, in check order (an empty list passes)."""
     poses = check_poses(track)
-    return (poses + check_balance(track) + check_pop(track) + check_tempo(spec, track) + check_entry(spec, track)
+    return (poses + check_balance(track) + check_pop(track) + check_tempo(spec, track) + check_once(spec, track)
+            + check_entry(spec, track)
             + check_targets(spec, track)
             + check_fault(spec, track, poses) + check_show(track) + gear_problems(spec["move"]))
 

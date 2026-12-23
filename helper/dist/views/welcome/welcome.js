@@ -484,7 +484,7 @@ const STEPS = {welcome: welcomeStep, experience: experienceStep, place: placeSte
 	done: doneStep};
 
 register("desk.welcome", () => {
-	const el = h("qp-page", {light: "welcome", "data-welcome": ""});
+	const el = h("qp-page", {"data-welcome": ""});
 	const view = {el, stops: [], refresh: () => drawn?.refresh?.()};
 	let step = null;
 	let said = null;

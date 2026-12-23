@@ -1,15 +1,14 @@
 // The Saga's held book (slice 44, finding 13 of slice 34; docs/ui.md, "The Saga"; screens.json desk.log and
 // desk.log.day; the phones' HeldSaga and rememberHeldSaga): while the reader is scrolled away from a Saga page's top
-// (the root's, a chapter's page), the page keeps drawing the `log` topic it shows. A newer one that would draw otherwise
-// waits, so a pump that lands, a sync or a late row moves nothing on screen and the focus stays where it is; one that
-// draws alike (the reveal's flag, another page's open day) is taken at once. While the waiting one holds moves done
-// the shown one does not, the Chip's new_moves pill floats centred under the TopBar over the page, "N new moves" (the
-// page's `fresh` counts them; a pump with no move done adds none), coming and going with the toast's motion (Reduce
-// Motion: a fade), said once politely as it comes and as its count changes, never taking the focus; its click or
-// Enter takes the page to its top. At the top (scrolled there, the pill, the Saga's tab chosen again or Pump home's
-// chapter card: lib/router.js `toTop`) the newest book applies, as every book does while the page stands there. A book
-// the reader asked for (Show more chapters) applies where the reader is, the first control in view kept where it
-// stands.
+// (the root's, a chapter's page), the page keeps drawing the `log` topic it shows. A newer one that would draw
+// otherwise waits, so a pump that lands, a sync or a late row moves nothing on screen and the focus stays where it is;
+// one that draws alike (the reveal's flag, another page's open day) is taken at once. While the waiting one holds moves
+// done the shown one does not, the Chip's new_moves pill floats centred under the TopBar over the page, "N new moves"
+// (the page's `fresh` counts them; a pump with no move done adds none), coming and going with the toast's motion
+// (Reduce Motion: a fade), said once politely as it comes and as its count changes, never taking the focus; its click
+// or Enter takes the page to its top. At the top (scrolled there, the pill or the Saga's tab chosen again:
+// lib/router.js `toTop`) the newest book applies, as every book does while the page stands there. A book the reader
+// asked for (Show more chapters) applies where the reader is, the first control in view kept where it stands.
 
 import {t} from "../../lib/copy.js";
 import {announce, focusView} from "../../lib/focus.js";

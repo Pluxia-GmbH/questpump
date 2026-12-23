@@ -1,55 +1,62 @@
-/* Hero on the computer (views/hero/*; docs/ui.md, "Hero, the Book and the Log"): the header beside the Portrait, the
- * name line and the level line as buttons, the body map taking the room the blocks leave, the pages' ladder lines and
- * value, and what Hero's own charts add to the shared ones (style/charts.css). */
+/* Hero on the computer (views/hero/*; docs/design/principles.md): the name and the level's line, the suit standing
+ * beside its five stats, the muscles and the week's goals under it or, in a wide window, beside it; the pages' value
+ * and their rows' meta line; and what Hero's own charts add to the shared ones (style/charts.css). */
 
-.qp-hero-head {
-	display: flex;
-	gap: var(--qp-layout-space14);
-	align-items: center;
-	padding-top: var(--qp-layout-space6);
+/* the head: the name, its title and its beast under it */
+.qp-hero-name {
+	min-width: 0;
 }
 
 .qp-hero-lines {
 	display: flex;
-	flex: 1;
 	flex-direction: column;
-	gap: var(--qp-layout-space6);
+	align-items: flex-start;
+	max-width: 100%;
+	text-align: start;
+}
+
+button.qp-hero-lines {
+	--qp-row-reach: var(--qp-layout-space8);
+	min-height: var(--qp-layout-quiet-height);
+}
+
+.qp-hero-lines > .qp-type-title, .qp-hero-under > span:first-child {
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.qp-hero-under {
+	display: flex;
+	align-items: center;
+	gap: var(--qp-layout-space4);
+	max-width: 100%;
+}
+
+.qp-hero-under > .qp-end-nav {
+	flex: none;
+	display: flex;
+	color: var(--qp-color-text2);
+}
+
+/* the suit's side, then what is under it */
+qp-page.qp-hero > .qp-column {
+	gap: var(--qp-layout-space32);
+}
+
+.qp-hero-stage, .qp-hero-rest {
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
 }
 
-/* the name with its title, the two parts each whole on its own line where the one line does not fit */
-.qp-hero-name {
-	display: flex;
-	flex-wrap: wrap;
-	column-gap: 0.25em;
-	overflow-wrap: anywhere;
+.qp-hero-stage {
+	gap: var(--qp-layout-space12);
 }
 
-/* on the app's own sheet with a title earned, the name line opens the title window: its chevron at its end */
-.qp-name-line {
-	display: flex;
-	flex: 1;
-	flex-wrap: wrap;
-	column-gap: 0.25em;
-	align-items: center;
-	min-height: var(--qp-layout-quiet-height);
-	border-radius: var(--qp-surface-level-badge-radius);
-	text-align: start;
-	transition: background-color var(--qp-motion-press);
-}
-
-.qp-name-line:hover {
-	background: var(--qp-wide-hover);
-}
-
-.qp-name-line:active {
-	filter: brightness(0.8);
-}
-
-.qp-name-line .qp-end-nav {
-	display: flex;
-	margin-inline-start: auto;
-	color: var(--qp-color-text3);
+.qp-hero-rest {
+	gap: var(--qp-layout-space32);
 }
 
 .qp-level-line {
@@ -58,17 +65,7 @@
 	gap: var(--qp-layout-space6) var(--qp-layout-space10);
 	align-items: center;
 	min-height: var(--qp-layout-quiet-height);
-	border-radius: var(--qp-surface-level-badge-radius);
 	text-align: start;
-	transition: background-color var(--qp-motion-press);
-}
-
-.qp-level-line:hover:not(:disabled) {
-	background: var(--qp-wide-hover);
-}
-
-.qp-level-line:active:not(:disabled) {
-	filter: brightness(0.8);
 }
 
 .qp-level-line qp-xp-bar {
@@ -76,60 +73,154 @@
 	min-width: calc(var(--qp-layout-space32) * 2);
 }
 
-.qp-level-badge {
-	padding: var(--qp-layout-space2) calc(var(--qp-layout-space8) - 1px);
-	border-radius: var(--qp-surface-level-badge-radius);
-	background: var(--qp-surface-level-badge-fill);
-	color: var(--qp-surface-level-badge-label);
-	font: 600 var(--qp-type-meta-size) / var(--qp-type-meta-line-height) var(--qp-type-body-strong-family);
-	font-variant-numeric: tabular-nums;
+/* the suit's height: a share of the page's own, between its least and its most (surface.HeroStage); a window too short
+   for that share to hold five stats gives it what the level's line leaves, up to 300 px */
+.qp-hero-stands {
+	--qp-hero-page: calc(100dvh - var(--qp-layout-top-bar) - var(--qp-layout-action-bar));
+	container-type: size;
+	display: flex;
+	height: clamp(var(--qp-surface-hero-stage-least), max(calc(var(--qp-surface-hero-stage-height-fraction)
+		* var(--qp-hero-page)), min(300px, calc(var(--qp-hero-page) - var(--qp-layout-quiet-height)
+		- var(--qp-layout-space32)))), var(--qp-surface-hero-stage-most));
 }
 
-qp-muscle-map[data-hero] {
+.qp-hero-stands > qp-figure-stage {
+	flex: 1;
 	min-width: 0;
 }
 
-/* a page's hero card: the quality as its heading, or Not trained yet */
+/* before the first pump: the suit takes all the page leaves between the level's line and the press,
+   never cut by it (no stats beside it ask for a least height) */
+.qp-footed .qp-hero-stage {
+	flex: 1;
+}
+
+.qp-footed .qp-hero-stands {
+	flex: 1;
+	height: auto;
+	min-height: 120px;
+}
+
+.qp-hero-stats {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	width: var(--qp-surface-hero-stage-stats);
+}
+
+.qp-hero-stat {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	min-height: var(--qp-layout-target);
+	border-radius: var(--qp-layout-tile-radius-small);
+	text-align: start;
+	transition: background-color var(--qp-motion-press);
+}
+
+.qp-hero-stat:hover {
+	background: var(--qp-wide-hover);
+}
+
+.qp-hero-stat:active {
+	background: rgb(0 0 0 / var(--qp-surface-press-shade-opacity));
+}
+
+/* numMedium at the stage's own size */
+.qp-hero-stat-number {
+	font: var(--qp-type-num-medium-weight) var(--qp-surface-hero-stage-number) / 1 var(--qp-type-num-medium-family);
+	font-variant-numeric: tabular-nums;
+	color: var(--qp-color-text);
+}
+
+/* a short stage: the numbers at their role's own size, so each stands clear of the stat over it */
+@container (height < 340px) {
+	.qp-hero-stat-number {
+		font-size: var(--qp-type-num-medium-size);
+	}
+}
+
+.qp-hero-stat-name {
+	display: flex;
+	align-items: center;
+	gap: var(--qp-layout-space6);
+	color: var(--qp-color-text2);
+}
+
+.qp-hero-stat-name > .qp-type-label {
+	color: inherit;
+}
+
+.qp-hero-stat-name > qp-art {
+	flex: none;
+	width: var(--qp-layout-space20);
+	height: var(--qp-layout-space20);
+}
+
+.qp-hero-map {
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space12);
+	min-width: 0;
+}
+
+.qp-hero-map > qp-muscle-map {
+	height: var(--qp-surface-hero-stage-map);
+}
+
+/* A wide window (760 px as the pump's, docs/design/decisions.md): the suit and its stats left, the muscles and the
+   week's goals right, so the page says it all without a scroll; the suit takes the height the page has. */
+@media (min-width: 760px) and (min-height: 500px) {
+	qp-page.qp-hero:not(.qp-footed) > .qp-column {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: start;
+		gap: var(--qp-layout-space32) calc(var(--qp-layout-space32) * 1.5);
+	}
+
+	qp-page.qp-hero:not(.qp-footed) > :is(.qp-column, qp-top-bar) {
+		max-width: 920px;
+	}
+
+	/* both sides stand in the page's height: the suit gives up what the level's line needs, the map what the goals
+	 * do */
+	.qp-hero:not(.qp-footed) :is(.qp-hero-stage, .qp-hero-rest) {
+		--qp-hero-side: calc(100dvh - var(--qp-layout-top-bar) - var(--qp-layout-space32) - var(--qp-layout-space20));
+		height: var(--qp-hero-side);
+		max-height: calc(var(--qp-surface-hero-stage-most) + var(--qp-layout-space32) * 3);
+	}
+
+	.qp-hero:not(.qp-footed) .qp-hero-stands {
+		flex: 1;
+		height: auto;
+		min-height: var(--qp-surface-hero-stage-least);
+		max-height: var(--qp-surface-hero-stage-most);
+	}
+
+	.qp-hero-map {
+		flex: 1;
+		min-height: 240px;
+		max-height: calc(var(--qp-surface-hero-stage-map) + var(--qp-layout-space32));
+	}
+
+	.qp-hero-map > qp-muscle-map {
+		flex: 1;
+		height: auto;
+		min-height: 0;
+	}
+}
+
+/* a muscle's page: its quality as the heading, or Not trained yet */
 qp-quality-word.qp-heading {
 	font: var(--qp-type-heading-font);
 }
 
-.qp-muted {
-	color: var(--qp-color-text2);
+.qp-hero-value {
+	line-height: 1;
 }
 
-.qp-stat-value {
-	display: flex;
-	gap: var(--qp-layout-space14);
-	align-items: center;
-}
-
-.qp-stat-value > qp-art {
-	width: var(--qp-layout-glyph);
-	height: var(--qp-layout-glyph);
-	color: var(--qp-color-text2);
-}
-
-.qp-stat-value .qp-type-num-large {
-	font-variant-numeric: tabular-nums;
-}
-
-/* a ladder line: the move's tile, its name over the ladder and its quality, its record (or a family's lock) at the end */
-.qp-ladder-line {
-	display: flex;
-	gap: var(--qp-layout-space14);
-	align-items: center;
-}
-
-.qp-ladder-words {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: var(--qp-layout-space2);
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
+/* a ladder's row: its name and its quality in a line under the move, or what opens it */
 .qp-ladder-meta {
 	display: flex;
 	flex-wrap: wrap;
@@ -137,48 +228,11 @@ qp-quality-word.qp-heading {
 	align-items: center;
 }
 
-.qp-ladder-line.qp-closed .qp-type-body-strong {
-	color: var(--qp-color-text2);
-}
-
-.qp-ladder-lock {
-	width: var(--qp-layout-space20);
-	height: var(--qp-layout-space20);
-	margin-right: var(--qp-layout-space4);
-	color: var(--qp-color-text3);
-}
-
-.qp-ladder-line .qp-type-num-row {
-	font-variant-numeric: tabular-nums;
-}
-
-/* a muscle's open line opens its move's page: the whole line a button, its chevron at its end */
-button.qp-ladder-line {
-	width: 100%;
-	min-height: var(--qp-layout-quiet-height);
-	border-radius: var(--qp-layout-tile-radius-small);
-	text-align: start;
-	transition: background-color var(--qp-motion-press);
-}
-
-button.qp-ladder-line:hover {
-	background: var(--qp-wide-hover);
-}
-
-button.qp-ladder-line:active {
-	filter: brightness(0.8);
-}
-
-button.qp-ladder-line .qp-end-nav {
-	display: flex;
-	color: var(--qp-color-text3);
-}
-
 /* Pro's charts (the frame, the axes, the line and the stars: style/charts.css) ----------------------------------- */
 
-/* a week's bar: gold, a loss below zero in the loss tone */
+/* a week's bar, a loss below zero in the loss tone */
 .qp-chart-bar {
-	fill: var(--qp-surface-chart-mark);
+	fill: var(--qp-color-text);
 }
 
 .qp-chart-bar.qp-loss {
@@ -192,7 +246,7 @@ button.qp-ladder-line .qp-end-nav {
 	color: var(--qp-surface-chart-axis);
 }
 
-/* a muscle's moves per week: each week a square in its step's shade with its count */
+/* a muscle's moves per week: each week a square in WeekDots' step look with its count */
 .qp-chart-weeks {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(var(--qp-surface-chart-week-cell), 1fr));
@@ -206,23 +260,25 @@ button.qp-ladder-line .qp-end-nav {
 	border-radius: var(--qp-layout-space4);
 	background: var(--qp-color-raised);
 	color: var(--qp-color-text2);
-	font: var(--qp-type-num-small-font);
+	font: var(--qp-type-tab-font);
 	font-variant-numeric: tabular-nums;
 }
 
 .qp-week-step.qp-step-1 {
-	background: color-mix(in srgb, var(--qp-color-gold) 30%, var(--qp-color-raised));
+	background: var(--qp-surface-week-dots-step-low);
 	color: var(--qp-color-text);
 }
 
-.qp-week-step.qp-step-2 {
-	background: color-mix(in srgb, var(--qp-color-gold) 60%, var(--qp-color-raised));
-	color: var(--qp-color-gold-ink);
+.qp-week-step.qp-step-2, .qp-week-step.qp-step-3 {
+	background: var(--qp-surface-week-dots-on);
+	color: var(--qp-surface-week-dots-check);
 }
 
+/* the most: the same fill with the cap's ring inside it, as the days' marks (kit.css) */
 .qp-week-step.qp-step-3 {
-	background: var(--qp-color-gold);
-	color: var(--qp-color-gold-ink);
+	box-shadow: inset 0 0 0 var(--qp-surface-week-dots-step-cap-inset) var(--qp-surface-week-dots-on),
+		inset 0 0 0 calc(var(--qp-surface-week-dots-step-cap-inset) + var(--qp-surface-week-dots-step-cap-width))
+		var(--qp-surface-week-dots-step-cap-color);
 }
 
 .qp-chart-steps {

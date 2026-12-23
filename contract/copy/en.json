@@ -39,13 +39,21 @@
     "ladders.share_card",
     "setup.screen",
     "system",
-    "watch.start",
     "desk.share",
     "desk.play.key"
    ],
    "max": 12,
-   "note": "The app's name: under its icon, in the system's settings, as the watch's start screen title and in its widget, on a shared record's card and as the wordmark on the phone's first start. Never translated.",
-   "translate": false
+   "note": "The app's name: under its icon, in the system's settings, in the watch's widget, on a shared record's card and as the wordmark on the phone's first start. Never translated.",
+   "translate": false,
+   "platforms": [
+    "ios",
+    "watchos",
+    "android",
+    "wearos",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "bar.book": {
    "text": "Book",
@@ -103,14 +111,6 @@
     "desk.app_menu"
    ],
    "note": "Action bar label and its screen's title: the Pump screen, where a pump waits and runs. A noun. One short word: the bar has four tabs (five on the desktop app, slice 56)."
-  },
-  "best.ding": {
-   "text": "Ding!",
-   "screens": [
-    "desk.log.best",
-    "log.best"
-   ],
-   "note": "The first word of the best-day moment, in caps over its banner: the game's sound of a level gained, here for a new most moves in one day."
   },
   "best.label": {
    "text": "Moves in one day",
@@ -263,16 +263,6 @@
    "note": "The app's web address, small at the foot of a shared card. Keep it as written.",
    "translate": false
   },
-  "character.focus.action": {
-   "text": "Change your focus",
-   "screens": [
-    "character.tab"
-   ],
-   "platforms": [
-    "android"
-   ],
-   "note": "TalkBack's action on Hero's focus Chip (\"Double-tap to change your focus\"): it opens the window to pick what the pumps lean toward."
-  },
   "character.focus.ask.title": {
    "text": "QP {level}: pick your focus",
    "screens": [
@@ -284,16 +274,6 @@
    },
    "note": "The focus window's title when the app asks once, after a pump, at the level where the choice opens: {level} is that level (10). QP is the hero's level. The game's ui.focus.titleAsk.",
    "noPlural": true
-  },
-  "character.focus.hint": {
-   "text": "Changes your focus",
-   "screens": [
-    "character.tab"
-   ],
-   "platforms": [
-    "ios"
-   ],
-   "note": "VoiceOver's hint on Hero's focus Chip (Balanced focus): tapping it opens the window to pick what the pumps lean toward. Apple's hints start with a verb in the third person."
   },
   "character.focus.keep": {
    "text": "Keep Balanced",
@@ -333,23 +313,12 @@
    "note": "The accessibility label of the switch that picks what the body map shows (This week or Rungs)."
   },
   "character.map.title": {
-   "text": "Muscles by best step",
+   "text": "Muscles",
    "screens": [
     "character.tab",
     "desk.hero"
    ],
    "note": "Hero's section label over the body map (2026-10-29: its shades had no key): each muscle drawn in the quality colour of the best step of the moves that train it, Starter's grey the first, an untrained one dark."
-  },
-  "character.meta.focus": {
-   "text": "{focus} focus",
-   "args": {
-    "focus": "string"
-   },
-   "screens": [
-    "character.tab",
-    "desk.hero"
-   ],
-   "note": "Hero's focus Chip in the chips row, beside the source and the streak: the focus the pumps lean toward, as the game names it (Balanced focus; Strength, Endurance, Flexibility), Balanced before one is chosen. A button that opens the focus window."
   },
   "character.muscle.best.chart": {
    "text": "{muscle}: best step over time",
@@ -535,49 +504,6 @@
    ],
    "note": "Small caps label on a stat's page over the ladders whose moves add to it."
   },
-  "character.source": {
-   "text": "{computer} · {ago}",
-   "args": {
-    "computer": "string",
-    "ago": "string"
-   },
-   "screens": [
-    "character.tab"
-   ],
-   "note": "Hero's source chip for a sheet from the game: {computer} is the name of the computer the helper runs on (Mia's MacBook), {ago} how long ago the sheet came, in the phone's short relative style (2 min ago). A tap opens the helper's page."
-  },
-  "character.source.app": {
-   "text": "Your app pumps",
-   "screens": [
-    "character.tab",
-    "desk.hero"
-   ],
-   "max": 32,
-   "note": "Hero's source chip when the sheet is the app's own and holds pumps of more than one device: on the computer always (the pumps done in QuestPump on any device: this computer, the phone, the watch), on the phone once a watch's or the computer's pumps are in it (until then This phone), never the game's. A click opens This computer on the computer, the helper's page on the phone."
-  },
-  "character.source.phone": {
-   "text": "This phone",
-   "screens": [
-    "character.tab"
-   ],
-   "note": "Hero's source chip when the sheet is the app's own and holds only this phone's pumps (once a watch's or the computer's are in it, Your app pumps). A tap opens the helper's page. Android's; the iPhone's is character.source.phone.ios.",
-   "platforms": [
-    "android"
-   ]
-  },
-  "character.source.phone.ios": {
-   "text": "This {device}",
-   "args": {
-    "device": "string"
-   },
-   "screens": [
-    "character.tab"
-   ],
-   "platforms": [
-    "ios"
-   ],
-   "note": "Hero's source chip when the sheet is the app's own and holds only this phone's pumps (once a watch's or the computer's are in it, Your app pumps). A tap opens the helper's page. The iPhone's twin of character.source.phone. {device} is the device's own word, iPhone or iPad: the iPhone app runs on iPads too since 2026-10-15."
-  },
   "character.stat.chart": {
    "text": "{name} over time",
    "args": {
@@ -666,25 +592,9 @@
     "character.tab",
     "surface.widgets",
     "watch.glance",
-    "desk.hero"
+    "desk.home"
    ],
    "max": 20
-  },
-  "character.streak.tokens": {
-   "text": "{days}-day streak · {count} rest tokens",
-   "args": {
-    "count": "int",
-    "days": "string"
-   },
-   "plural": {
-    "one": "{days}-day streak · {count} rest token",
-    "other": "{days}-day streak · {count} rest tokens"
-   },
-   "screens": [
-    "character.tab",
-    "desk.hero"
-   ],
-   "note": "Hero's streak chip beside the source chip while a streak runs and rest tokens are held (the game's tip.hud.streak): {days} is the streak's game days, {count} the rest tokens held, each covering one game day without a pump. Shown only while a streak runs; with no token held character.streak shows instead. {days} comes formatted (one counted number a plural: Xcode infers the plural's argument only then)."
   },
   "character.switcher.fallback": {
    "text": "Character {number}",
@@ -1083,13 +993,6 @@
     "coach.chronicle"
    ],
    "note": "Caps over the monthly edition of the coach's story, which names each family's next colour. Legendary is a rarity colour's name."
-  },
-  "coach.chronicle.open": {
-   "text": "Read the Chronicle",
-   "screens": [
-    "coach.chronicle"
-   ],
-   "note": "Button: opens the coach's weekly story."
   },
   "coach.chronicles": {
    "text": "Chronicles",
@@ -1495,8 +1398,6 @@
   "common.back": {
    "text": "Back",
    "screens": [
-    "desk.pump.count",
-    "desk.pump.run",
     "pump.count",
     "pump.countdown",
     "pump.running",
@@ -1524,7 +1425,8 @@
     "menu.backup",
     "desk.menu.backup",
     "menu.email",
-    "desk.menu.email"
+    "desk.menu.email",
+    "watch.pick"
    ],
    "platforms": [
     "watchos",
@@ -1551,7 +1453,8 @@
     "share.import",
     "watch.session",
     "watch.size",
-    "watch.summary"
+    "watch.summary",
+    "watch.pick"
    ],
    "note": "Button: closes a sheet or a dialog; on a pump's Ready view on the phones and the computer, the bar's way out of a pump that banks nothing, which ends the pump as End the pump here did (an expedition's round on Android: the expedition) (the game's Close: \"Ends this pump\").",
    "max": 18
@@ -1578,7 +1481,8 @@
     "menu.restore",
     "desk.menu.restore",
     "menu.linkdevice",
-    "desk.play.key"
+    "desk.play.key",
+    "desk.pump.done"
    ]
   },
   "common.move.fallback": {
@@ -1666,9 +1570,13 @@
     "setup.pairing",
     "setup.local_network",
     "pro.purchase",
-    "desk.play.state"
+    "desk.play.state",
+    "watch.size",
+    "watch.session",
+    "watch.pick"
    ],
-   "note": "Button: tries the same thing once more."
+   "note": "Button: tries the same thing once more.",
+   "max": 18
   },
   "correct.window.done": {
    "text": "Corrected to {value}.",
@@ -2353,14 +2261,6 @@
    ],
    "note": "Under Send when the message waits on this computer."
   },
-  "desk.feedback.section": {
-   "text": "QuestPump",
-   "screens": [
-    "desk.menu"
-   ],
-   "note": "The caps label over the Menu's last card: Send feedback and Copy a report for help. The app's name, never translated.",
-   "translate": false
-  },
   "desk.feedback.system": {
    "text": "System",
    "screens": [
@@ -2430,17 +2330,6 @@
    ],
    "note": "A status line's label on This computer: the move figures' films inside QuestPump on this computer (the game folder's Exercise animations are the addon's own)."
   },
-  "desk.hero.source.game": {
-   "text": "The game · {ago}",
-   "args": {
-    "ago": "string"
-   },
-   "screens": [
-    "desk.hero"
-   ],
-   "max": 32,
-   "note": "Hero's source chip on the computer when the sheet is the game's: {ago} is how long ago the game folded it, in the system's short words (5 min. ago). A click opens This computer."
-  },
   "desk.home.failed": {
    "text": "Pumps on this computer could not start. Restart QuestPump, or send feedback from the Menu.",
    "screens": [
@@ -2468,87 +2357,6 @@
    ],
    "max": 40,
    "note": "Pump home's status chip while QuestPump could not save the progress into the game folder (it tries again): the chip shows only while something needs fixing (2026-10-27), and a click opens This computer, whose progress line says why."
-  },
-  "desk.home.games": {
-   "text": "Moves this week",
-   "screens": [
-    "desk.home"
-   ],
-   "max": 24,
-   "note": "The caps label over Pump home's recent games on the computer (2026-10-27) while its switch says This week (desk.home.games.span.week; Moves all time, desk.home.games.all, under All time), a row of small tiles that scrolls sideways (2026-10-28): every game running now first (marked Playing), then every game with a move this week or played in the last week, each with its moves done this game week (from Monday's turn) as a number beside its icon, the most first. World of Warcraft's are the moves done in its quest pumps; another game's the moves done in the pumps started from its match offers. Nothing shows before the first game played."
-  },
-  "desk.home.games.all": {
-   "text": "Moves all time",
-   "screens": [
-    "desk.home"
-   ],
-   "max": 24,
-   "note": "The caps label over Pump home's recent games on the computer while its switch says All time (2026-10-28; Moves this week, desk.home.games, under This week): every game running now first, then every game with a move, each with its moves done in all as a number beside its icon, the most first."
-  },
-  "desk.home.games.count": {
-   "text": "{count} moves this week",
-   "args": {
-    "count": "int"
-   },
-   "plural": {
-    "one": "{count} move this week",
-    "other": "{count} moves this week"
-   },
-   "screens": [
-    "desk.home"
-   ],
-   "note": "What a screen reader hears after a recent game's name on Pump home (2026-10-27) under This week: its moves done this game week, the number its tile shows beside its icon."
-  },
-  "desk.home.games.count.all": {
-   "text": "{count} moves all time",
-   "args": {
-    "count": "int"
-   },
-   "plural": {
-    "one": "{count} move all time",
-    "other": "{count} moves all time"
-   },
-   "screens": [
-    "desk.home"
-   ],
-   "note": "What a screen reader hears after a recent game's name on Pump home under All time (2026-10-28): its moves done in all, the number its tile shows beside its icon."
-  },
-  "desk.home.games.next": {
-   "text": "Next games",
-   "screens": [
-    "desk.home"
-   ],
-   "note": "Name of the small round button with a chevron at the right end of Pump home's recent games on the computer (2026-10-28), read by a screen reader: it scrolls the row on to the games with fewer moves this week. It shows only while more games lie that way."
-  },
-  "desk.home.games.previous": {
-   "text": "Previous games",
-   "screens": [
-    "desk.home"
-   ],
-   "note": "Name of the small round button with a chevron at the left end of Pump home's recent games on the computer (2026-10-28), read by a screen reader: it scrolls the row back to the games with more moves this week. It shows only while more games lie that way."
-  },
-  "desk.home.games.span": {
-   "text": "Time span",
-   "screens": [
-    "desk.home"
-   ],
-   "note": "Name of the small This week | All time switch at the right of Pump home's recent games' label on the computer (2026-10-28), read by a screen reader: what the games' numbers count."
-  },
-  "desk.home.games.span.all": {
-   "text": "All time",
-   "screens": [
-    "desk.home"
-   ],
-   "max": 12,
-   "note": "The switch's second segment over Pump home's recent games on the computer (2026-10-28): each game's moves done in all, the label then Moves all time. The player's choice is kept on this computer."
-  },
-  "desk.home.games.span.week": {
-   "text": "This week",
-   "screens": [
-    "desk.home"
-   ],
-   "max": 12,
-   "note": "The switch's first segment over Pump home's recent games on the computer (2026-10-28), the default: each game's moves done this game week (from Monday's turn), the label then Moves this week."
   },
   "desk.home.later": {
    "text": "Not now",
@@ -2733,7 +2541,7 @@
   "desk.menu.computer.autostart": {
    "text": "Start with this computer",
    "screens": [
-    "desk.menu.computer"
+    "desk.menu"
    ],
    "note": "A switch: QuestPump starts when the player logs in to this computer."
   },
@@ -3591,7 +3399,7 @@
    "note": "The strap's name when it gives none, inside its lines such as Reading {name}."
   },
   "desk.menu.devices.title": {
-   "text": "Devices",
+   "text": "Strap and pad",
    "screens": [
     "desk.menu",
     "desk.menu.devices"
@@ -4338,7 +4146,8 @@
    "text": "Your pumps",
    "screens": [
     "desk.menu",
-    "menu.settings"
+    "menu.settings",
+    "desk.menu.setup"
    ],
    "note": "The caps label over the Menu's card of the player's own pumps: on the computer Sound and voice, Your setup, Work mode and Backup; on the phones over the Work mode row (docs/plan.md slice 67: Menu, Your pumps)."
   },
@@ -4432,9 +4241,10 @@
   "desk.place.go": {
    "text": "Start my first pump",
    "screens": [
-    "desk.place"
+    "desk.place",
+    "setup.experience"
    ],
-   "note": "The gold button of the first start's place step: the first Quick pump starts at once. After a restart before that pump, the step shows it again."
+   "note": "The gold button at the end of the first start: the first pump, one short pump, opens at once. On the computer the place step's (after a restart before that pump, the step shows it again), on the phones the experience page's (since 2026-12-21)."
   },
   "desk.place.title": {
    "text": "Where do you pump?",
@@ -4566,13 +4376,6 @@
    ],
    "note": "The first pump's question on the computer, over the outputs: where the sounds and the voice play, so a headset left on the desk does not swallow them."
   },
-  "desk.sound.callouts": {
-   "note": "A switch under the voice in pumps: one recorded line after a move's name on its Ready view (on by default).",
-   "screens": [
-    "desk.menu.sound"
-   ],
-   "text": "Callouts"
-  },
   "desk.sound.gone": {
    "text": "{name} is not connected, so the sound plays on this computer.",
    "screens": [
@@ -4593,7 +4396,7 @@
   "desk.sound.offers": {
    "text": "Voice for match offers",
    "screens": [
-    "desk.menu.sound"
+    "desk.menu"
    ],
    "note": "A switch (off by default): the voice says one line when the match-over card shows."
   },
@@ -4648,25 +4451,18 @@
    ],
    "note": "A row that plays the go's bell and a line of the voice on the picked output; picking an output plays it too."
   },
-  "desk.sound.title": {
-   "text": "Sound and voice",
-   "screens": [
-    "desk.menu",
-    "desk.menu.sound"
-   ],
-   "note": "The Menu's row and the page's title: QuestPump's sounds, its voice and the output they play on."
-  },
   "desk.sound.voice": {
    "text": "Voice in pumps",
    "screens": [
-    "desk.menu.sound"
+    "desk.menu"
    ],
    "note": "A switch: the voice that reads a pump's lines (on by default)."
   },
   "desk.sound.volume": {
    "text": "Volume",
    "screens": [
-    "desk.menu.sound"
+    "desk.menu.sound",
+    "desk.menu"
    ],
    "note": "The section label over the three volume sliders (Master, Sounds, Voice), as a game's audio settings have them."
   },
@@ -5233,22 +5029,15 @@
    ],
    "note": "macOS View menu (Cmd-0): back to the window's default size, 100 in This computer's Size."
   },
-  "expedition.bar.left": {
-   "text": "{time} left",
-   "screens": [
-    "ExpeditionBar"
-   ],
-   "note": "At the ExpeditionBar's trailing edge after the clock mark: {time} is the minutes and seconds left of the length chosen (12:40). Gone once none is left.",
-   "args": {
-    "time": "string"
-   }
-  },
   "expedition.bar.round": {
    "text": "Round {round} of {count}",
    "screens": [
-    "ExpeditionBar"
+    "pump.ready",
+    "pump.countdown",
+    "pump.running",
+    "desk.pump.run"
    ],
-   "note": "The ExpeditionBar's caps during a round: {round} is the round in play, {count} the rounds planned (the engine's estimate, which may change as each round is decided).",
+   "note": "A timed pump's place in its rounds, over the stage: {round} is the round in play, {count} the rounds planned (the engine's estimate, which may change as each round is decided).",
    "args": {
     "round": "int",
     "count": "int"
@@ -5258,9 +5047,12 @@
   "expedition.bar.spoken": {
    "text": "{minutes} minutes left",
    "screens": [
-    "ExpeditionBar"
+    "pump.ready",
+    "pump.countdown",
+    "pump.running",
+    "desk.pump.run"
    ],
-   "note": "The ExpeditionBar read after its stage (Round 3 of 5, 12 minutes left), in whole minutes.",
+   "note": "Read after a timed pump's round (Round 3 of 5, 12 minutes left), in whole minutes.",
    "args": {
     "minutes": "int"
    },
@@ -5289,7 +5081,8 @@
    "screens": [
     "Fanfare",
     "desk.expedition.done",
-    "expedition.done"
+    "expedition.done",
+    "desk.pump.done"
    ],
    "note": "The line under Expedition complete: the minutes it took (whole minutes) and the place's name.",
    "args": {
@@ -5300,10 +5093,17 @@
   },
   "expedition.done.spoken": {
    "text": "Timed pump complete, {minutes} minutes",
+   "platforms": [
+    "ios",
+    "macos",
+    "windows",
+    "web"
+   ],
    "screens": [
     "Fanfare",
     "desk.expedition.done",
-    "expedition.done"
+    "expedition.done",
+    "desk.pump.done"
    ],
    "note": "The Result's one announcement to VoiceOver, TalkBack and the computer's screen reader.",
    "args": {
@@ -5319,7 +5119,8 @@
    "screens": [
     "Fanfare",
     "desk.expedition.done",
-    "expedition.done"
+    "expedition.done",
+    "desk.pump.done"
    ],
    "note": "The Fanfare's words on an expedition's Result.",
    "max": 22
@@ -5342,7 +5143,7 @@
     "desk.expedition.round",
     "expedition.round"
    ],
-   "note": "Caps over the cool-down's moves on the breather before it."
+   "note": "The breather's head before the cool-down."
   },
   "expedition.next.round": {
    "text": "Round {round} next",
@@ -5350,7 +5151,7 @@
     "desk.expedition.round",
     "expedition.round"
    ],
-   "note": "Caps over the next round's moves on the breather: {round} is its number (the warm-up is not counted).",
+   "note": "The breather's head: the round it leads to; {round} is its number (the warm-up is not counted).",
    "args": {
     "round": "int"
    },
@@ -5372,7 +5173,7 @@
     "desk.expedition.round",
     "expedition.round"
    ],
-   "note": "Caps over the breather's ring between two rounds of an expedition (30 s)."
+   "note": "Under the breather's clock between two rounds of a timed pump (30 s), over the next round's first move in place."
   },
   "expedition.rest.spoken": {
    "text": "Rest, {seconds} seconds",
@@ -5390,12 +5191,12 @@
    }
   },
   "expedition.round.start": {
-   "text": "Start now",
+   "text": "Skip rest",
    "screens": [
     "desk.expedition.round",
     "expedition.round"
    ],
-   "note": "The breather's secondary: opens the next round's first move at once instead of waiting for the ring."
+   "note": "The breather's primary: opens the next round's first move at once, on its Ready page, instead of waiting for the rest's clock."
   },
   "expedition.saga.cooldown": {
    "text": "Timed pump · cool-down",
@@ -5440,20 +5241,22 @@
   "expedition.stage.cooldown": {
    "text": "Cool-down",
    "screens": [
-    "ExpeditionBar",
+    "pump.ready",
+    "pump.countdown",
+    "pump.running",
     "desk.pump.count",
     "desk.pump.ready",
     "desk.pump.run",
-    "pump.count",
-    "pump.countdown",
-    "pump.ready",
-    "pump.running"
+    "pump.count"
    ],
    "note": "An expedition's last round (a stretch, then a flow): the bar's caps and the round's title."
   },
   "expedition.stage.round": {
    "text": "Round {round}",
    "screens": [
+    "desk.pump.count",
+    "desk.pump.ready",
+    "desk.pump.run",
     "pump.count",
     "pump.countdown",
     "pump.ready",
@@ -5468,14 +5271,13 @@
   "expedition.stage.warmup": {
    "text": "Warm-up",
    "screens": [
-    "ExpeditionBar",
+    "pump.ready",
+    "pump.countdown",
+    "pump.running",
     "desk.pump.count",
     "desk.pump.ready",
     "desk.pump.run",
-    "pump.count",
-    "pump.countdown",
-    "pump.ready",
-    "pump.running"
+    "pump.count"
    ],
    "note": "An expedition's first round (a mobility move, then steady cardio): the bar's caps and the round's title."
   },
@@ -5847,9 +5649,9 @@
   "games.now.playing": {
    "text": "Playing {game}",
    "screens": [
-    "desk.games"
+    "desk.home"
    ],
-   "note": "The Games tab's Now card's heading while a game QuestPump watches runs (slice 56), beside the game's icon. {game} is its name (links.name.<key>, a found or picked program's).",
+   "note": "Pump home's headline while World of Warcraft runs with QuestPump, whose quests ask the pumps then (slice 56; the Games tab's Now card said it of any game too until 2026-12-22, where a game's tile says Playing now). {game} is its name (menu.yours.game).",
    "args": {
     "game": "string"
    },
@@ -6061,6 +5863,73 @@
    ],
    "note": "The start of a game's standing pump (slice 57: every match its own pump): the tray's item, Pump home's foot, the Games tab's Now card while the offer stands and nothing holds it, and the phones' Pump tab offer; {game} the offer's own name, one on every surface (a named game's as contract/links.json's computer list writes it, a found or added program's own name). It names the game the pump follows, never the match's length, a result or a debt (the care rule)."
   },
+  "games.recent": {
+   "text": "Moves this week",
+   "screens": [
+    "desk.games"
+   ],
+   "max": 24,
+   "note": "The label over the Games tab's grid of games while its switch says This week (games.recent.span.week; Moves all time, games.recent.all, under All time): every game on this computer once, and World of Warcraft once it was played here, each tile with its moves done this game week (from Monday's turn) beside its icon, a game running first (marked Playing), then the most first (until 2026-12-22 a row of the games played lately, over a second grid named Your games). World of Warcraft's are the moves done in its quest pumps; another game's the moves done in the pumps started from its match offers."
+  },
+  "games.recent.all": {
+   "text": "Moves all time",
+   "screens": [
+    "desk.games"
+   ],
+   "max": 24,
+   "note": "The label over the Games tab's grid of games while its switch says All time (2026-10-28; Moves this week, games.recent, under This week): each tile with its game's moves done in all beside its icon."
+  },
+  "games.recent.count": {
+   "text": "{count} moves this week",
+   "args": {
+    "count": "int"
+   },
+   "plural": {
+    "one": "{count} move this week",
+    "other": "{count} moves this week"
+   },
+   "screens": [
+    "desk.games"
+   ],
+   "note": "What a screen reader hears after a game's name on the Games tab (2026-10-27) under This week: its moves done this game week, the number its tile shows beside its icon."
+  },
+  "games.recent.count.all": {
+   "text": "{count} moves all time",
+   "args": {
+    "count": "int"
+   },
+   "plural": {
+    "one": "{count} move all time",
+    "other": "{count} moves all time"
+   },
+   "screens": [
+    "desk.games"
+   ],
+   "note": "What a screen reader hears after a game's name on the Games tab under All time (2026-10-28): its moves done in all, the number its tile shows beside its icon."
+  },
+  "games.recent.span": {
+   "text": "Time span",
+   "screens": [
+    "desk.games"
+   ],
+   "note": "Name of the small This week | All time switch at the right of the label over the Games tab's games on the computer (2026-10-28), read by a screen reader: what the games' numbers count."
+  },
+  "games.recent.span.all": {
+   "text": "All time",
+   "screens": [
+    "desk.games"
+   ],
+   "max": 12,
+   "note": "The switch's second segment over the Games tab's games (2026-10-28): each game's moves done in all, the label then Moves all time. The player's choice is kept on this computer."
+  },
+  "games.recent.span.week": {
+   "text": "This week",
+   "screens": [
+    "desk.games"
+   ],
+   "max": 12,
+   "note": "The switch's first segment over the Games tab's games (2026-10-28), the default: each game's moves done this game week (from Monday's turn), the label then Moves this week."
+  },
   "games.resume": {
    "text": "Resume offers",
    "screens": [
@@ -6262,19 +6131,10 @@
   "games.tile.playing": {
    "text": "Playing",
    "screens": [
-    "GameStat",
     "GameTile"
    ],
-   "note": "The one word under a game's name on its tile on the Games tab while the game runs (slice 56), and under a recent game's name on Pump home (2026-10-27). Keep it to a short word.",
+   "note": "The one word over a game's count on its tile on the Games tab while the game runs (slice 56). Keep it to a short word.",
    "max": 12
-  },
-  "games.yours": {
-   "text": "Your games",
-   "screens": [
-    "desk.games"
-   ],
-   "note": "The caps label over the Games tab's grid of game tiles (slice 56): the games found or installed on this computer and the programs the player added.",
-   "max": 24
   },
   "health.connect.android": {
    "text": "Save to Health Connect",
@@ -6525,14 +6385,6 @@
     "other": "{have} of {need} days"
    }
   },
-  "kit.eachside": {
-   "text": "Each side",
-   "screens": [
-    "pump.ready",
-    "desk.pump.ready"
-   ],
-   "note": "Under a move's goal on its Ready view, in the caps word's place: do it on the left and on the right."
-  },
   "kit.familiarity.count": {
    "text": "{word} ({step} of {total})",
    "args": {
@@ -6610,7 +6462,8 @@
    },
    "screens": [
     "Fanfare",
-    "pump.done"
+    "pump.done",
+    "desk.pump.done"
    ],
    "note": "A catch-up pump's banner in place of Quest complete, which only a quest turned in earns (3 moves done)."
   },
@@ -6624,7 +6477,8 @@
     "Fanfare",
     "Toast",
     "XPBar",
-    "character.tab"
+    "character.tab",
+    "desk.pump.done"
    ],
    "note": "The Result's banner past level 60 when the pump raised the Paragon rank (it takes the level's place), a late rank's toast line and the XP bar's caption past level 60 (Paragon 3). Paragon is a rank's name: keep it as the game's own word."
   },
@@ -6635,14 +6489,16 @@
    },
    "noPlural": true,
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "note": "What a screen reader says for the Paragon banner (You reached Paragon 3)."
   },
   "kit.fanfare.pump": {
    "text": "Pump complete",
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "platforms": [
     "ios",
@@ -6655,7 +6511,8 @@
   "kit.fanfare.quest": {
    "text": "Quest complete",
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "note": "The fanfare's title after a pump, as the game says when a quest is turned in."
   },
@@ -6665,7 +6522,8 @@
     "level": "int"
    },
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "note": "What a screen reader says for the level-up banner, whose words turn from Quest complete to the level (kit.level, QP 13): You reached QP 13. QP is the app's level, not a word to translate."
   },
@@ -6682,7 +6540,8 @@
     "pump.done",
     "pump.streak",
     "share.window",
-    "watch.summary"
+    "watch.summary",
+    "desk.pump.done"
    ],
    "max": 22,
    "note": "A streak milestone (7, 30, 100, 365 or 1,000 days) on the Result's banner, or as its first row when a level took the banner, and since slice 45 how the streak card reads in the Share window; a milestone of whole years from 730 days takes kit.fanfare.streak.years."
@@ -6693,7 +6552,8 @@
     "days": "int"
    },
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "note": "VoiceOver and TalkBack's announcement of a streak milestone."
   },
@@ -6710,7 +6570,8 @@
     "pump.done",
     "pump.streak",
     "share.window",
-    "watch.summary"
+    "watch.summary",
+    "desk.pump.done"
    ],
    "noPlural": true,
    "max": 22,
@@ -6723,7 +6584,8 @@
    },
    "noPlural": true,
    "screens": [
-    "Fanfare"
+    "Fanfare",
+    "desk.pump.done"
    ],
    "note": "VoiceOver and TalkBack's announcement of a streak milestone of whole years (kit.fanfare.streak.years)."
   },
@@ -6783,30 +6645,14 @@
    "text": "Goal",
    "screens": [
     "pump.ready",
-    "desk.pump.ready",
-    "TimerRing",
-    "desk.book.ladder",
+    "StageNumber",
     "ladders.detail"
    ],
-   "note": "Small label under a move's goal, the least the pump asks (16+), and over the goal on a ladder's page. One word."
-  },
-  "kit.goal.set": {
-   "text": "Goal · set {set} today",
-   "args": {
-    "set": "int"
-   },
-   "noPlural": true,
-   "screens": [
-    "pump.ready",
-    "desk.pump.ready"
-   ],
    "platforms": [
-    "android",
-    "macos",
-    "windows"
+    "ios",
+    "android"
    ],
-   "note": "Small label under a move's goal on its Ready view, in place of Goal, when the move's ladder already had sets this game day: the set of that ladder this one is today (set 2 today), whose goal is the repeat share of the player's form. The iPhone follows on a Mac.",
-   "max": 24
+   "note": "Small label under a move's goal, the least the pump asks (16+), and over the goal on a ladder's page. One word."
   },
   "kit.goal.value": {
    "text": "{goal}+",
@@ -6817,7 +6663,7 @@
    "screens": [
     "pump.ready",
     "desk.pump.ready",
-    "TimerRing",
+    "StageNumber",
     "desk.book",
     "desk.book.move",
     "ladders.detail",
@@ -6827,7 +6673,15 @@
     "watch.summary"
    ],
    "note": "A move's goal: the least the pump asks, with a plus for more (16+). Keep the plus after the number.",
-   "max": 8
+   "max": 8,
+   "platforms": [
+    "ios",
+    "watchos",
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "kit.legend.label": {
    "text": "{quality}: {move}",
@@ -6852,7 +6706,8 @@
    "screens": [
     "XPBar",
     "Fanfare",
-    "Toast"
+    "Toast",
+    "desk.pump.done"
    ],
    "note": "The player's level, in the game's own words (QP 13): under the XP bar, the words the Result's banner turns to at a new level, and a late level toast's line under Level up. QP is QuestPump's level: never translated."
   },
@@ -6865,7 +6720,6 @@
     "desk.book",
     "desk.book.move",
     "ladders.detail",
-    "ladders.tab",
     "surface.live",
     "watch.ready",
     "watch.running"
@@ -6878,7 +6732,7 @@
    "screens": [
     "RoundButton"
    ],
-   "note": "Name of the round button with three dots, read by VoiceOver and TalkBack: opens a pump's other choices."
+   "note": "Name of the button with three dots, read by VoiceOver and TalkBack: opens a pump's other choices, with I feel unwell among them."
   },
   "kit.move.how": {
    "text": "How",
@@ -6912,7 +6766,7 @@
    "screens": [
     "pump.ready",
     "desk.pump.ready",
-    "TimerRing",
+    "StageNumber",
     "desk.log.pump",
     "log.pump"
    ],
@@ -7074,7 +6928,6 @@
     "ladders.tab"
    ],
    "platforms": [
-    "android",
     "macos",
     "windows"
    ],
@@ -7313,16 +7166,15 @@
    "note": "A result row: the pump opened the next step of a ladder whose colour (orange or gold) a later set earns (Opened: Archer push-up); kit.reward.unlock once earned."
   },
   "kit.reward.placed": {
-   "text": "Your step: {value}. Your record of {record} stands.",
+   "text": "Your record of {record} stands.",
    "args": {
-    "value": "string",
     "record": "string"
    },
    "screens": [
     "RewardRow",
     "pump.done"
    ],
-   "note": "A result row: a max set after a break (a placement) at or under the move's record, which stays (the game's words). {value} and {record} are counts (15, 22) or a hold's times (0:26)."
+   "note": "A result row: a max set after a break (a placement) at or under the move's record, which stays; the set's count stands beside it. {record} is a count (22) or a hold's time (0:26)."
   },
   "kit.reward.record": {
    "text": "New record: {value}",
@@ -7632,7 +7484,7 @@
    "screens": [
     "pump.ready",
     "desk.pump.ready",
-    "TimerRing",
+    "StageNumber",
     "surface.live"
    ],
    "note": "Caps word under an owed move a catch-up pays without asking its count (a timed move, or a list from a helper before 2026-10-12), and the goal such a move of reps shows in the timer ring and the Live Activity: one set; since 2026-10-12 a catch-up doses its rep moves and holds and asks their count, which shows their goal or Max set instead."
@@ -7651,6 +7503,128 @@
     "menu.restore"
    ],
    "note": "Name of the share button, read by VoiceOver and TalkBack: shares a card or a record."
+  },
+  "kit.stage.load": {
+   "text": "with {kg} kg",
+   "args": {
+    "kg": "string"
+   },
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "Under a move's big goal, after reps or more: the planned weight, a decimal such as 12.5.",
+   "max": 18
+  },
+  "kit.stage.load.each": {
+   "text": "with {kg} kg each",
+   "args": {
+    "kg": "string"
+   },
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "As kit.stage.load, the weight held in each hand.",
+   "max": 22
+  },
+  "kit.stage.max": {
+   "text": "as many clean reps as you can",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "Under the words Max set on a move's first appearance: what a max set is.",
+   "max": 34
+  },
+  "kit.stage.max.hold": {
+   "text": "as long as your form holds",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "Under the words Max set on a hold's first appearance.",
+   "max": 28
+  },
+  "kit.stage.max.hold.top": {
+   "text": "up to {time} in good form",
+   "args": {
+    "time": "string"
+   },
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber"
+   ],
+   "note": "Under the words Max set on a hold: hold as long as your form holds, {time} (a clock, 0:45) is enough."
+  },
+  "kit.stage.max.top": {
+   "text": "up to {top} clean reps",
+   "args": {
+    "top": "int"
+   },
+   "noPlural": true,
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber"
+   ],
+   "note": "Under the words Max set: do as many clean reps as you can, {top} are enough (never one: the top of a step's range)."
+  },
+  "kit.stage.record": {
+   "text": "record {record}",
+   "args": {
+    "record": "string"
+   },
+   "screens": [
+    "pump.ready",
+    "pump.running",
+    "desk.pump.ready",
+    "desk.pump.run",
+    "StageNumber"
+   ],
+   "note": "Under a pump's big number, after its goal: the player's record on the move, a count (12), a clock (0:45) or a weight with its reps (10 kg × 12)."
+  },
+  "kit.stage.reps": {
+   "text": "reps or more",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "Right under the big goal of a set of reps on its Ready view, read on from it: 12, reps or more. The goal is the least the pump asks.",
+   "max": 16
+  },
+  "kit.stage.reps.side": {
+   "text": "reps or more each side",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "As kit.stage.reps, for a move done on one side, then the other.",
+   "max": 26
+  },
+  "kit.stage.side": {
+   "text": "each side",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready",
+    "StageNumber",
+    "watch.ready"
+   ],
+   "note": "Under the big time (0:45) of a move done on one side, then the other: that long on each.",
+   "max": 14
   },
   "kit.stars.label": {
    "text": "{stars} of {total} stars",
@@ -7678,14 +7652,6 @@
     "Stepper"
    ],
    "note": "Name of the plus button beside the count, read by VoiceOver and TalkBack."
-  },
-  "kit.steps.banked": {
-   "text": "Banked",
-   "screens": [
-    "StepsBar"
-   ],
-   "max": 12,
-   "note": "Small, in the Legendary orange, centred above a match pump's step bars of the unfinished moves riding after its own (slice 61; Rapha, 2026-11-02): those bars are moves the player banked before. One word."
   },
   "kit.steps.move": {
    "text": "Move {now} of {total}",
@@ -7729,7 +7695,7 @@
   "kit.sweep.go": {
    "text": "Go",
    "screens": [
-    "TimerRing"
+    "StageNumber"
    ],
    "note": "In the ring at the end of the countdown: start the move now. One short word."
   },
@@ -7739,10 +7705,13 @@
     "time": "string"
    },
    "screens": [
-    "TimerRing",
-    "pump.running"
+    "StageNumber",
+    "pump.running",
+    "watch.running",
+    "watch.count"
    ],
-   "note": "Under a hold's clock: the hold's goal as minutes and seconds (goal 0:15); the ring fills toward it."
+   "note": "Under a hold's clock: the hold's goal as minutes and seconds (goal 0:15); the ring fills toward it.",
+   "max": 14
   },
   "kit.sweep.goal.reps": {
    "text": "goal {count}+",
@@ -7751,10 +7720,13 @@
    },
    "noPlural": true,
    "screens": [
-    "TimerRing",
-    "pump.running"
+    "StageNumber",
+    "pump.running",
+    "watch.running",
+    "watch.count"
    ],
-   "note": "Under the count of a set of reps the voice counts aloud, which rises with the figure's reps: the set's goal, the least the pump asks (goal 16+); the ring fills toward it."
+   "note": "Under the count of a set of reps the voice counts aloud, which rises with the figure's reps: the set's goal, the least the pump asks (goal 16+); the ring fills toward it.",
+   "max": 12
   },
   "kit.sweep.goal.spoken": {
    "text": "goal {count} seconds",
@@ -7766,8 +7738,11 @@
     "other": "goal {count} seconds"
    },
    "screens": [
-    "TimerRing",
+    "StageNumber",
     "pump.running"
+   ],
+   "platforms": [
+    "android"
    ],
    "note": "What a screen reader says for the goal under a hold's clock, which the screen shows as \"goal 0:15\"."
   },
@@ -7777,7 +7752,7 @@
     "count": "int"
    },
    "screens": [
-    "TimerRing"
+    "StageNumber"
    ],
    "note": "Under a hold's clock: the player's best hold in seconds; s is short for seconds."
   },
@@ -7787,7 +7762,10 @@
     "count": "int"
    },
    "screens": [
-    "TimerRing"
+    "StageNumber"
+   ],
+   "platforms": [
+    "android"
    ],
    "note": "What a screen reader says for the record under a hold's clock, which the screen shows as \"record 42 s\".",
    "plural": {
@@ -8101,11 +8079,12 @@
     "days": "string"
    },
    "screens": [
-    "StreakBoard",
+    "pump.tab",
     "WeekDots",
     "desk.streak",
     "pump.streak",
-    "surface.widgets"
+    "surface.widgets",
+    "desk.home"
    ],
    "note": "Read after the days pumped in the streak's week marks (2026-10-09): {days} names the weekdays a rest token kept the streak through (or keeps it through while today is open), as one list (Tuesday and Wednesday). Never worded as a miss or a loss."
   },
@@ -8115,11 +8094,12 @@
     "days": "string"
    },
    "screens": [
-    "StreakBoard",
+    "pump.tab",
     "WeekDots",
     "desk.streak",
     "pump.streak",
-    "surface.widgets"
+    "surface.widgets",
+    "desk.home"
    ],
    "note": "Read after the days pumped and the rest tokens' days in the streak's week marks (2026-10-09): {days} names the weekdays the player rested after feeling unwell, which the streak skips, as one list."
   },
@@ -8546,7 +8526,23 @@
     "desk.book.ladder",
     "desk.book.move"
    ],
-   "note": "The line beside the Start of a step's card (StepCard) or a move's window: the move was trained lately, so its goal is lighter now: from {time}, a time of day (08:00), a fresh set asks for a record again (docs/safety.md hazard 1's fresh line)."
+   "note": "The line beside a Start whose move was trained lately and that has no goal to name (a counted set, or a move without a record): from {time}, a time of day (08:00), a set is fresh again. With a goal the line is ladders.card.fresh.goal."
+  },
+  "ladders.card.fresh.goal": {
+   "text": "{goal} from {time}",
+   "args": {
+    "goal": "string",
+    "time": "string"
+   },
+   "screens": [
+    "ladders.step_card",
+    "ladders.move",
+    "ladders.journal",
+    "desk.book",
+    "desk.book.ladder",
+    "desk.book.move"
+   ],
+   "note": "The line beside a Start whose move was trained lately, so its goal is lighter now: {goal} is the goal a fresh set asks (17+, a hold's 0:41+), {time} the time of day from which it does (08:00). It is the goal the Result named as Next time."
   },
   "ladders.card.full": {
    "text": "Full moves",
@@ -8592,11 +8588,9 @@
   "ladders.card.group.main": {
    "text": "Your main move",
    "screens": [
-    "ladders.step_card",
-    "desk.book",
-    "desk.book.ladder"
+    "ladders.step_card"
    ],
-   "note": "Caps label of a step's card (StepCard, on the phones and the computer, slice 42): the first of its three groups, the step's anchor or the move standing in for it under the player's setup. Since 2026-10-29 on Android only where the move stands in for the anchor or waits for a step or a check, the climb's line under To step up."
+   "note": "Section label of a step's card (StepCard, on the phones, slice 42): the first of its three groups, the step's anchor or the move standing in for it under the player's setup. Since 2026-10-29 on Android only where the move stands in for the anchor or waits for a step or a check, the climb's line under To step up."
   },
   "ladders.card.group.master": {
    "text": "Master this step",
@@ -8725,7 +8719,9 @@
   "ladders.card.more": {
    "text": "More on this step",
    "screens": [
-    "ladders.step_card"
+    "ladders.step_card",
+    "desk.book",
+    "desk.book.ladder"
    ],
    "note": "The folded part of a step's card on the phone, a row that opens and folds it: the step's other moves, what it opens on other ladders, the ladder's top, the weight and equipment lines and Ladder page."
   },
@@ -8762,7 +8758,7 @@
     "desk.book",
     "desk.book.ladder"
    ],
-   "note": "The Now row's value (slice 52): the range the Stamina Ledger puts the player's hold in now, {low} to {high}, each a hold's time as the card shows a hold (2:44-3:45; the game's 164-225 s), or power's reps (12-16). Since 2026-10-29 also the value of a step card's Range cell (ladders.card.stat.range): the step's range, {low} to {high}."
+   "note": "The Now row's value (slice 52): the range the Stamina Ledger puts the player's hold in now, {low} to {high}, each a hold's time as the card shows a hold (2:44-3:45; the game's 164-225 s), or power's reps (12-16)."
   },
   "ladders.card.opens": {
    "text": "Reaching this step unlocks",
@@ -8829,10 +8825,7 @@
     "desk.book",
     "desk.book.ladder"
    ],
-   "note": "The measure of a step's card (StepCard, on the phones and the computer) while the player has no record of the step's move: its range, {low} to {high} (Range 20-30; a hold's as clock times), on every step whose limit is a range. With a record the card shows ladders.measure.record instead. Since 2026-10-29 on the iPhone's card alone: Android's and the computer's show the stat strip's Range cell (ladders.card.stat.range) in its place.",
-   "platforms": [
-    "ios"
-   ]
+   "note": "The measure of a step's card (StepCard, on the phones and the computer) while the player has no record of the step's move: its range, {low} to {high} (Range 20-30; a hold's as clock times), on every step whose limit is a range. With a record the card shows ladders.measure.record instead."
   },
   "ladders.card.reps": {
    "text": "reps",
@@ -9046,34 +9039,6 @@
    ],
    "note": "Read by a screen reader after a stage row still waiting for the move before it (slice 42), before its Opens after line."
   },
-  "ladders.card.stat.range": {
-   "text": "Range",
-   "screens": [
-    "ladders.step_card",
-    "desk.book",
-    "desk.book.ladder"
-   ],
-   "platforms": [
-    "android",
-    "macos",
-    "windows"
-   ],
-   "note": "Caps name of a cell of a step card's stat strip (StepCard, 2026-10-29: the record, the range and the stars as labelled cells in place of one run-on line): the step's range for its move, its value ladders.card.now.value (10-40; a hold's as clock times), the top of which on two game days opens the next step. The iPhone's card still says ladders.card.range (owed)."
-  },
-  "ladders.card.stat.stars": {
-   "text": "Stars",
-   "screens": [
-    "ladders.step_card",
-    "desk.book",
-    "desk.book.ladder"
-   ],
-   "platforms": [
-    "android",
-    "macos",
-    "windows"
-   ],
-   "note": "Caps name of the stat strip's stars cell on the player's own step's card (StepCard, 2026-10-29), under its RungStars (read as kit.stars.label)."
-  },
   "ladders.card.step": {
    "text": "Back to the step",
    "screens": [
@@ -9093,6 +9058,21 @@
     "desk.book.move"
    ],
    "note": "The line beside the Start of a step's card (StepCard) or a move's window: after two sets on this ladder in one game day (the game's tip.muscle.fresh)."
+  },
+  "ladders.card.tired.fresh": {
+   "text": "Records come back at {time}, when you are fresh.",
+   "args": {
+    "time": "string"
+   },
+   "screens": [
+    "ladders.step_card",
+    "ladders.move",
+    "ladders.journal",
+    "desk.book",
+    "desk.book.ladder",
+    "desk.book.move"
+   ],
+   "note": "The line beside a Start where both ladders.card.fresh and ladders.card.tired hold (since 2026-12-22 one line in place of the two): two sets on this ladder in the game day, and a fresh set from {time}, a time of day (08:00). With a goal to name the line is ladders.card.fresh.goal."
   },
   "ladders.card.top": {
    "text": "Top step: {move} · {quality}",
@@ -9319,69 +9299,6 @@
    ],
    "note": "A step with its quality, as the values list, a scrub and TalkBack read it: Step 3, Rare."
   },
-  "ladders.colours": {
-   "text": "Ladders by colour",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "Section label over Book's card of the qualities: how many ladders reach each colour. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.colours.count": {
-   "text": "{have}/{total}",
-   "args": {
-    "have": "int",
-    "total": "int"
-   },
-   "screens": [
-    "ladders.tab",
-    "StatStrip"
-   ],
-   "noPlural": true,
-   "note": "A cell of Book's colour card: {have} ladders reached this quality, of {total} that can (5/21). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.colours.mastered": {
-   "text": "Mastered steps: {count}",
-   "args": {
-    "count": "int"
-   },
-   "noPlural": true,
-   "screens": [
-    "ladders.tab",
-    "desk.book",
-    "StatStrip"
-   ],
-   "note": "Under the qualities in the Book's colour card, from the first mastered step (slice 42): {count} steps where every move the setup offers reached its top (ns.MasteredCount); the game's Deeds row says the same. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.colours.spoken": {
-   "text": "{quality}, {have} of {total} ladders",
-   "args": {
-    "total": "int",
-    "quality": "string",
-    "have": "string"
-   },
-   "plural": {
-    "one": "{quality}, {have} of {total} ladder",
-    "other": "{quality}, {have} of {total} ladders"
-   },
-   "screens": [
-    "ladders.tab",
-    "StatStrip"
-   ],
-   "note": "Read by VoiceOver and TalkBack for a cell of Book's colour card (Uncommon, 5 of 21 ladders): {quality} is the quality's word, {have} the ladders that reached it, {total} the ladders that can. {have} comes formatted (one counted number a plural: Xcode infers the plural's argument only then). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.detail.pro": {
    "text": "Your steps, records and counts over time come with QuestPump Pro.",
    "screens": [
@@ -9578,43 +9495,6 @@
    ],
    "note": "Caps label over a pose's hold time (0:30) where a ladder of poses shows it in the record's place."
   },
-  "ladders.hover.step": {
-   "text": "{quality} · step {n} · {standing}",
-   "args": {
-    "quality": "string",
-    "n": "int",
-    "standing": "string"
-   },
-   "noPlural": true,
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "Line 2 of a talent tree step's Tooltip on the phones and the computer (a phone's long press, the computer's pointer or keyboard focus): {quality} its quality word (Uncommon), {n} its step on the one 1-14 scale (5), {standing} where the player stands (ladders.standing.*: Uncommon · step 5 · your step). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.hover.tap": {
-   "text": "Tap for its card and Start",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "Line 4 of a talent tree step's Tooltip on a phone (a long press shows it), an instruction line: what a tap does while the step's card has a Start that can run. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.hover.tap.nostart": {
-   "text": "Tap for its card",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "Line 4 of a talent tree step's Tooltip on a phone, an instruction line: what a tap does while the card's Start cannot run (refused, or pumps rest after feeling unwell). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.journal.also.list": {
    "text": "Also: {muscles}",
    "args": {
@@ -9746,10 +9626,8 @@
    },
    "noPlural": true,
    "screens": [
-    "desk.book.ladder",
     "ladders.detail",
-    "ladders.step_card",
-    "desk.book"
+    "ladders.step_card"
    ],
    "note": "Under a pose's mark: the game days toward the next step at this step (ns.PoseNeeds' have: a goal pose of the step answered How close to the goal pose? close enough, Perfect or Good, Perfect alone below a risky step; it reaches {total} only once the main pose's and the Perfect days are in too), of the days that open the next step (Days close enough: 2 of 3). Since slice 47 (2026-10-19) any goal pose of the player's step counts the family's day, and the step opens after three such days (pose_unlock_days, six until then), at least one on its main pose (pose_anchor_days; two, pose_anchor_days_risky, where only Perfect counts) and one answered Perfect (pose_perfect_days)."
   },
@@ -9760,12 +9638,11 @@
     "total": "int"
    },
    "screens": [
-    "desk.book.ladder",
     "ladders.step_card",
     "ladders.detail"
    ],
    "noPlural": true,
-   "note": "Under a pose's goal pose where only Perfect counts a day toward the next step (a harder pose ahead, ns.MarkNeeds, the climb's ask): the game days toward the next step at this step (ns.PoseNeeds' have: a goal pose of the step answered How close to the goal pose? Perfect; it reaches {total} only once two of them are on the main pose), of the days that open it (Perfect days: 2 of 3). On the player's step's card on both phones, under its goal pose (which the card leaves out where the climb's line names it, E24), and under the goal pose in a ladder page's hero on both phones and the computer. The close-enough form is ladders.mark.days. Since slice 47 (2026-10-19) any goal pose of the player's step counts the family's day, and the step opens after three such days (pose_unlock_days, six until then), at least one on its main pose (pose_anchor_days; two, pose_anchor_days_risky, where only Perfect counts) and one answered Perfect (pose_perfect_days)."
+   "note": "Under a pose's goal pose where only Perfect counts a day toward the next step (a harder pose ahead, ns.MarkNeeds, the climb's ask): the game days toward the next step at this step (ns.PoseNeeds' have: a goal pose of the step answered How close to the goal pose? Perfect; it reaches {total} only once two of them are on the main pose), of the days that open it (Perfect days: 2 of 3). On the player's step's card on both phones, under its goal pose (which the card leaves out where the climb's line names it, E24), and under the goal pose in a ladder page's hero on both phones. The close-enough form is ladders.mark.days. Since slice 47 (2026-10-19) any goal pose of the player's step counts the family's day, and the step opens after three such days (pose_unlock_days, six until then), at least one on its main pose (pose_anchor_days; two, pose_anchor_days_risky, where only Perfect counts) and one answered Perfect (pose_perfect_days)."
   },
   "ladders.measure.ahead": {
    "text": "Opens after {move}",
@@ -10062,6 +9939,18 @@
    ],
    "note": "Line 3 of a talent tree step's Tooltip on the phones and the computer, the key line in the step's own measure: a ladder not placed yet."
   },
+  "ladders.measure.own": {
+   "text": "Record {record} · {line}",
+   "args": {
+    "record": "string",
+    "line": "string"
+   },
+   "screens": [
+    "ladders.detail",
+    "desk.book.ladder"
+   ],
+   "note": "The player's own step on its ladder's page (2026-12-22): {record} the record on its move, a count or a hold's time, then {line}, what the climb still takes (ladders.measure.left, .counteddays or .proof*): Record 17 · 23 more to the top, then 2 days there. The page says the record nowhere else."
+  },
   "ladders.measure.perfect": {
    "text": "{have} of {need} Perfect days",
    "args": {
@@ -10200,18 +10089,7 @@
     "desk.book.ladder",
     "ladders.tab"
    ],
-   "note": "The measure of a step's card (StepCard) and line 3 of a talent tree step's Tooltip on the phones and the computer: a strength, hold or counted cardio step's record on its range, {low} to {high} (Record 22 · Range 20-30; a hold's as clock times), the range named as ladders.card.range names it alone (2026-10-29: a bare 10-40 beside the record read as nothing). Each is a count or a hold's time. Since 2026-10-29 Android's and the computer's step card show it as the stat strip's Record and Range cells (ladders.record.label, ladders.card.stat.range); the Tooltip's line and the iPhone's card keep it."
-  },
-  "ladders.move.ahead": {
-   "text": "Ahead of your step for now",
-   "screens": [
-    "ladders.step_card",
-    "ladders.move"
-   ],
-   "note": "Over the figure and How to of a step ahead or a move above the player's reach in a tree's views (a step's card opened from a talent tree, a move window opened from that card), where it sits below the player's step; ladders.move.locked's words where no tree shows. It never starts on its own; the climb's Start stands in To get here. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
+   "note": "The measure of a step's card (StepCard) and line 3 of a talent tree step's Tooltip on the phones and the computer: a strength, hold or counted cardio step's record on its range, {low} to {high} (Record 22 · Range 20-30; a hold's as clock times), the range named as ladders.card.range names it alone (2026-10-29: a bare 10-40 beside the record read as nothing). Each is a count or a hold's time."
   },
   "ladders.move.better": {
    "text": "Not in pumps: your setup offers {move} instead",
@@ -10273,12 +10151,10 @@
   "ladders.move.path": {
    "text": "Show on its ladder",
    "screens": [
-    "ladders.move"
+    "ladders.move",
+    "desk.book"
    ],
-   "platforms": [
-    "android"
-   ],
-   "note": "A row in a move's window on a phone (Book's Moves, a step card's Other moves): it closes the window and opens the path of the ladder the move stands on, scrolled to its step (docs/ui.md, \"The Book's ladders and paths\"). None for a move no ladder holds. The iPhone's trees say Show in tree (ladders.move.tree) until its twin lands."
+   "note": "A row in a move's window (Book's Moves, on a phone a step card's other moves too): it closes the window and opens the path of the ladder the move stands on, scrolled to its step (docs/ui.md, \"The Book's ladders and paths\"). None for a move no ladder holds."
   },
   "ladders.move.setup.gear": {
    "text": "{gear} is not in Your setup.",
@@ -10325,16 +10201,6 @@
    ],
    "note": "Under the Include in pumps switch (off and greyed) in a move's window and on its page, and on a ladder's shut step (with a chevron to Your setup), when a switch of Your setup that rules the move out is on. {setting} is the switch's name as Your setup lists it (Quiet mode, No jumping, Avoid head-down positions). Your setup is the name of the page in the Menu; the row under this line opens it. On Your moves, the same line in place of Include in pumps under a move the player switched back on while it still is ruled out by a switch of Your setup that is on (no row to Your setup there)."
   },
-  "ladders.move.tree": {
-   "text": "Show in tree",
-   "screens": [
-    "ladders.move"
-   ],
-   "note": "A row in a move's window on a phone (Book's Moves, a step card's Other moves, a ladder page's): it closes the window, shows Ladders as the move's talent tree, scrolls to the step the move stands on and selects it (a ladder that waits whole: its column). None for a move no ladder holds. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.moves.count": {
    "text": "{count} moves",
    "args": {
@@ -10369,20 +10235,6 @@
     "ladders.tab"
    ],
    "note": "Section label over the moves that belong to no ladder, after the families."
-  },
-  "ladders.next": {
-   "text": "Up next",
-   "screens": [
-    "pump.tab",
-    "desk.home"
-   ],
-   "platforms": [
-    "android",
-    "ios",
-    "macos",
-    "windows"
-   ],
-   "note": "SectionLabel over Pump home's embers row and the step-up closest to done of all the ladders (docs/ui.md, \"The Book's ladders and paths\"); the Book's own Up next went on 2026-11-04."
   },
   "ladders.next.time": {
    "text": "{time}+",
@@ -10466,47 +10318,27 @@
    ],
    "note": "In Book's list of ladders, the row of a family the player cannot train yet, in the place of its move's name, beside a lock: what opens it; on a Hero page's list of the ladders that train a muscle or raise a stat, the same family's line, in the place of its quality. {move} is a move's name as Book shows it (Push-up); {count} is the record that move needs, a count of reps (15 opens the handstand, 10 the planche) or a hold's time (0:30). The family opens once the player's record on that move reaches it (the game's own line: Opens at a Push-up record of 15)."
   },
-  "ladders.path": {
-   "text": "Path",
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "SectionLabel over a ladder's Path under its Steps card (2026-10-09): the road from the step the player stands on to the ladder's orange (Legendary) and gold (Artifact) steps. Every player sees the goal and every step with what it takes (free since 2026-10-14, David's call with the talent trees, which show every step to every player); Pro adds the pace, and without Pro one row offers it once the ladder has one."
-  },
-  "ladders.path.branch": {
-   "text": "Leads to {ladder}, step {step}",
+  "ladders.path.done": {
+   "text": "{count} steps done",
    "args": {
-    "ladder": "string",
-    "step": "int"
+    "count": "int"
    },
-   "noPlural": true,
+   "plural": {
+    "one": "{count} step done",
+    "other": "{count} steps done"
+   },
    "screens": [
     "ladders.detail",
     "desk.book.ladder"
    ],
+   "note": "The expander row at the head of a ladder's path (docs/ui.md, \"The Book's ladders and paths\"): how many steps lie under the player's, folded away from the second on, so the page opens on the step they are on and the next; it opens them in place.",
    "platforms": [
+    "ios",
     "android",
     "macos",
-    "windows"
-   ],
-   "note": "A row under a step on a ladder's path (docs/ui.md, \"The Book's ladders and paths\"): a step of another ladder this step opens, {ladder} that ladder's name and {step} its step; it opens that ladder's path at the step, or the step's card where the ladder is not open yet."
-  },
-  "ladders.path.goal": {
-   "text": "{count} steps to {quality}",
-   "args": {
-    "count": "int",
-    "quality": "string"
-   },
-   "plural": {
-    "one": "{count} step to {quality}",
-    "other": "{count} steps to {quality}"
-   },
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "The Path's first row: how many steps lie between the step now and the step it leads to, {quality} that step's quality word (Legendary, else the ladder's top: Artifact, or Rare on the wall sit). The row's second line names that step's move."
+    "windows",
+    "web"
+   ]
   },
   "ladders.path.need": {
    "text": "{move} {goal} on {days} days",
@@ -10988,25 +10820,13 @@
    ],
    "note": "Heading when the words typed in the search, with the chosen filter, leave no move."
   },
-  "ladders.segment.ladders": {
-   "text": "Ladders",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "The iPhone Book's switch, first segment: the move ladders (each family's climb from easy to hard), until its unlock tracks land; Android and the computer show no switch since 2026-11-04.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.segment.moves": {
    "text": "Moves",
    "screens": [
-    "desk.book",
-    "ladders.tab"
+    "desk.book"
    ],
-   "note": "The spoken name of the filters' group over the desktop app's Moves (behind the Book's search button since 2026-11-04, when the Ladders | Moves switch whose second segment this was went). On the iPhone also the Book's switch, second segment: every move the game knows, as tiles, until its unlock tracks land.",
+   "note": "The spoken name of the filters' group over the desktop app's Moves (behind the Book's search button since 2026-11-04, when the Ladders | Moves switch whose second segment this was went).",
    "platforms": [
-    "ios",
     "macos",
     "windows"
    ]
@@ -11308,9 +11128,10 @@
     "ladders.journal",
     "desk.book",
     "desk.book.ladder",
-    "desk.book.move"
+    "desk.book.move",
+    "ladders.tab"
    ],
-   "note": "The one Start of a step's card (StepCard), the card's only gold button, and of a move's window and its page (slice 36's ns.StartFor); it opens the pump's Ready view with its figure and stop line, never the countdown. On a ladder not placed yet, or back from a break: the max set that finds the player's step on it. The move it runs stands beside it (the card's Train with or To get here tile, or the window's own move) and its Ready view names it and asks the max set, so the label names neither (2026-10-29: \"Find my step · Desk push-up · Max set\" wrapped on a Wall push-up card and read as a third move)."
+   "note": "The one Start of a step's card (StepCard), the card's only gold button, and of a move's window and its page (slice 36's ns.StartFor); it opens the pump's Ready view with its figure and stop line, never the countdown. On a ladder not placed yet, or back from a break: the max set that finds the player's step on it. The move it runs stands beside it (the card's Train with or To get here tile, or the window's own move) and its Ready view names it and asks the max set, so the label names neither (2026-10-29: \"Find my step · Desk push-up · Max set\" wrapped on a Wall push-up card and read as a third move). Since 2026-12-22 also what a row of Book's list says on a ladder not placed yet."
   },
   "ladders.start.plain": {
    "text": "Start {move}",
@@ -11362,17 +11183,6 @@
     "ladders.tab"
    ],
    "note": "Under a step the player reached: {date} is the game day it was first reached, day and short month (3 Oct). A step once reached stays the player's (the game's ladders.step.earned). Also line 3 of a talent tree step's Tooltip on the phones and the computer."
-  },
-  "ladders.step.empty": {
-   "text": "No move at this step",
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "A step of the scale no move of this ladder stands on. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
   },
   "ladders.step.kept": {
    "text": "Unlocked",
@@ -11531,17 +11341,6 @@
    ],
    "note": "On the next step's row (the step above the one the ladder starts on) before the ladder's first max set: that first set (as many as you can) places the player on a step."
   },
-  "ladders.step.now": {
-   "text": "Now",
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "A chip on the ladder's step the player stands on now. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.step.off": {
    "text": "{move} is off in your pumps.",
    "args": {
@@ -11613,23 +11412,6 @@
     "ladders.tab"
    ],
    "note": "Under the next step when Your setup leaves its move out and the app cannot name what to change (a sheet from the game). Also line 3 of a talent tree step's Tooltip on the phones and the computer."
-  },
-  "ladders.step.spoken": {
-   "text": "Step {step}, {quality}: {line}",
-   "args": {
-    "step": "int",
-    "quality": "string",
-    "line": "string"
-   },
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "noPlural": true,
-   "note": "Read by VoiceOver and TalkBack for one step's row: {step} is its number (1-14), {quality} its quality word, {line} the row's words (the move and its line). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
   },
   "ladders.step.start": {
    "text": "Yours from the start.",
@@ -11712,51 +11494,6 @@
    "max": 48,
    "note": "Under the next step when its climb waits for a step of a stretching, yoga or cardio ladder, which has no record to reach (2026-10-10): {move} is the move of that step, {ladder} that ladder's name as Book shows it (Twist). Since 2026-10-12 a pose step is done by doing its pose there close enough to its mark once (or a step above it), a cardio step by the ladder reaching it. The game's top-out line says the same (topout.needStep: do Twisted chair on your Twist ladder). Also line 3 of a talent tree step's Tooltip on the phones and the computer. On the phones' Result (pump.done) since slice 42's fix round (2026-10-17, F1.3): the row of a passed stretch check whose move, family or climb another wait still holds says that wait in these words, under the move it opens. On the watch's summary card (watch.summary) since slice 42's last review (2026-10-18): the same wait, in the unlock line's place, where a check the wrist's pose passed opens nothing yet. As written, its full stop its own, the {wait} of a held line (ladders.tree.next.proof.held, ladders.measure.proof.held; 2026-10-19, the double-check's fix review)."
   },
-  "ladders.steps": {
-   "text": "Steps",
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "Section label over a ladder's fourteen steps, from the top colour down."
-  },
-  "ladders.steps.above": {
-   "text": "{count} more steps up to {quality}",
-   "args": {
-    "count": "int",
-    "quality": "string"
-   },
-   "plural": {
-    "one": "{count} more step up to {quality}",
-    "other": "{count} more steps up to {quality}"
-   },
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "The first row of a ladder's Steps card, folded by default: the steps above the next one (6 more steps up to Artifact); {quality} is the quality word of the ladder's top step. A tap opens them in place and a second folds them; VoiceOver and TalkBack read the row as a button with its expanded state. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.steps.below": {
-   "text": "{count} steps below",
-   "args": {
-    "count": "int"
-   },
-   "plural": {
-    "one": "{count} step below",
-    "other": "{count} steps below"
-   },
-   "screens": [
-    "desk.book.ladder",
-    "ladders.detail"
-   ],
-   "note": "The last row of a ladder's Steps card, folded by default: the steps under the step now (4 steps below). A tap opens them in place and a second folds them; VoiceOver and TalkBack read the row as a button with its expanded state. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.tip.action": {
    "text": "Show the move",
    "screens": [
@@ -11766,28 +11503,6 @@
     "android"
    ],
    "note": "TalkBack's action on a move's tooltip in the Book (\"Double-tap to show the move\"): it opens the move's window, as VoiceOver's pump.line.hint says."
-  },
-  "ladders.tree.back": {
-   "text": "Back to my step",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "A floating button over a talent tree on the iPhone (its trees; Android and the computer show none since 2026-11-04) while the player's frontier (the glowing step, else their highest step in the tree) is scrolled out of view: scrolls back to it. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.break": {
-   "text": "Back from a break: your first set on each ladder shows where you start again.",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04) while no step glows: back after a break, each ladder's first set places the player again.",
-   "platforms": [
-    "ios"
-   ]
   },
   "ladders.tree.chip": {
    "text": "{move} · step {n} · {tree}",
@@ -11805,20 +11520,6 @@
    ],
    "note": "A button naming another ladder's step: on a one-tree board where a link leaves for another tree, its chip (on a phone at the board's edge, laid out over it; on the computer in the row under the tree's grid), and in a step's card the button to each step it opens (or waits for in another tree); in a phone's step card the row of each step it opens and of each step its climb waits for, in every tree (2026-10-15). {move} the step's move (Push-up), {n} its step on the one 1-14 scale (6), {tree} its tree (Strength)."
   },
-  "ladders.tree.day": {
-   "text": "Today already counts on every ladder here. The next day counts from {time}.",
-   "args": {
-    "time": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04) while no step glows: every open climb's day already counted; {time} is when the first counts again, a time of day (08:00).",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.tree.find": {
    "text": "Find a move",
    "screens": [
@@ -11831,23 +11532,6 @@
     "android"
    ]
   },
-  "ladders.tree.ladder": {
-   "text": "{ladder} · step {n} · {standing}",
-   "args": {
-    "ladder": "string",
-    "n": "int",
-    "standing": "string"
-   },
-   "noPlural": true,
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The tree's ladder line under its Next line on the iPhone (its trees; Android and the computer show none since 2026-11-04), naming the selected step's ladder: {ladder} the ladder as the sheet names it (Push), {n} the step on the one 1-14 scale (5), {standing} where the player stands (ladders.standing.*: Push · step 5 · your step). Also the name of each ladder's column for a screen reader. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "ladders.tree.mastered": {
    "text": "mastered",
    "screens": [
@@ -11855,177 +11539,6 @@
     "ladders.tab"
    ],
    "note": "Added after the standing in line 2 of a talent tree step's Tooltip (Rare · step 6 · yours · mastered) and in its spoken name on a mastered step (slice 42). Lower case: it follows the standing."
-  },
-  "ladders.tree.more": {
-   "text": "Show the {count} steps ahead",
-   "args": {
-    "count": "int"
-   },
-   "plural": {
-    "one": "Show the step ahead",
-    "other": "Show the {count} steps ahead"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The one expander of a talent tree on the iPhone (its trees; Android and the computer show none since 2026-11-04): opens the thin rows (steps no ladder of the tree holds or nears yet) for the session. {count} is how many steps they hold (Show the 9 steps ahead). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.earn": {
-   "text": "Next: one fresh set of {move} {earn}+ earns it.",
-   "args": {
-    "move": "string",
-    "earn": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: its step is an orange or gold step still to earn: one fresh set of {move} at {earn}, its range's floor (3, a hold's 0:20), earns its colour. Keep the plus after {earn}.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.earn.mark": {
-   "text": "Next: one Perfect hold of {move} earns it.",
-   "args": {
-    "move": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: its step is a pose's orange step still to earn: one Perfect hold of {move} earns its colour.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.proof": {
-   "text": "Next: {proof} {goal}.",
-   "args": {
-    "proof": "string",
-    "goal": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: its climb waits only for a stage of its path (slice 42; its proof until then), {proof} that stage's move (Close push-up) at its top {goal} with a plus (12+); a cardio stage's is ladders.tree.next.proof.clean.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.proof.clean": {
-   "args": {
-    "need": "int",
-    "proof": "string",
-    "have": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "A talent tree's Next line where the glowing cardio climb waits only for a stage of its path (slice 42): {proof} its form, {have} of the {need} clean days. Plural on {need}; {have} comes as text. The iPhone alone shows it since 2026-11-04 (its trees).",
-   "text": "Next: {proof}: {have} of {need} clean days.",
-   "plural": {
-    "one": "Next: {proof}: {have} of {need} clean day.",
-    "other": "Next: {proof}: {have} of {need} clean days."
-   },
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.proof.held": {
-   "text": "Next: {proof}. {wait}",
-   "args": {
-    "proof": "string",
-    "wait": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04) where the path's next stage names a move not open yet (2026-10-19; ns.PathNext's `waits`): {proof} that move (Knee clap push-up), {wait} is always a whole sentence with its own full stop, which the line adds none after and no code adds or strips (2026-10-19, the double-check's fix review; slices 49-50 translate it whole): a stage's opener (ladders.held.opens: Opens after Bulgarian split squat at 25 a side., and its .mark and .perfect forms), the move's own stretch check (ladders.held.check: Opens after your first Good hold of Deep squat., and ladders.held.check.perfect), or another ladder's record or step (ladders.step.waits: Waits for a record of 12 on Feet-up push-up., ladders.step.waits.step). The game says the same (Locales/enUS.lua tree.next.pathHeld).",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.proof.mark": {
-   "text": "Next: {proof}, close enough to its goal pose on {days} days.",
-   "args": {
-    "days": "int",
-    "proof": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: its climb waits only for a pose stage of its path, {proof} (Low lunge), answered close enough on {days} game days (2), as the card's stage row says it (ladders.card.stage.mark).  Plural on the day count (2026-10-16, slice 40's double-check).",
-   "plural": {
-    "one": "Next: {proof}, close enough to its goal pose on {days} day.",
-    "other": "Next: {proof}, close enough to its goal pose on {days} days."
-   },
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.proof.perfect": {
-   "text": "Next: {proof}, Perfect on {days} days.",
-   "args": {
-    "days": "int",
-    "proof": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: ladders.tree.next.proof.mark where the pose must be answered Perfect, as the card's stage row says it (ladders.card.stage.mark.perfect).  Plural on the day count (2026-10-16, slice 40's double-check).",
-   "plural": {
-    "one": "Next: {proof}, Perfect on {days} day.",
-    "other": "Next: {proof}, Perfect on {days} days."
-   },
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.next.trial": {
-   "text": "Next: do one max set of {move} to find where you start.",
-   "args": {
-    "move": "string"
-   },
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04), by the step that glows: the tree's ladder the Trial places next, whose first set finds the player's step there (Push-up).",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.none": {
-   "text": "Nothing to climb here right now: each ladder is at its top or waiting.",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04) while no step glows: every ladder of the tree is at its top, not open yet or shut.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.pain": {
-   "text": "Paused: you marked pain for every climb here.",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Next line under a talent tree's name on the iPhone (its trees; Android and the computer show none since 2026-11-04) while no step glows: a pain flag holds each open climb of the tree.",
-   "platforms": [
-    "ios"
-   ]
   },
   "ladders.tree.rest": {
    "text": "Rest today. Pumps come back at {time}.",
@@ -12042,26 +11555,6 @@
     "ladders.journal"
    ],
    "note": "The Next line under a talent tree's name while no step glows, and the reason beside a greyed Start (a step's card, a move's window, a move's page), on the phones and the computer: the player said they felt unwell, which rests every pump until {time}, the next game day's start (04:00). Pump home and the computer's home say pump.rest.line."
-  },
-  "ladders.tree.rotor": {
-   "text": "Next steps",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "The name of VoiceOver's rotor on a talent tree: it lists the glowing step first, then each next step (the step above the player's on a ladder) in the tree's order. The iPhone alone shows it since 2026-11-04 (its trees).",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.tree.select": {
-   "text": "Select it and show its links",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "The long press's action on a step of a talent tree for a screen reader (VoiceOver's named action, TalkBack's long-press label): it selects the step, draws its links to the steps it opens and waits for, and shows its Tooltip. Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
   },
   "ladders.tree.spoken": {
    "text": "{move}, {quality}, step {n}, {standing}, {line}",
@@ -12166,48 +11659,6 @@
     "ladders.tab"
    ],
    "note": "Heading of Book's Moves when the Not trained yet filter is chosen, nothing is typed and no move is left untrained."
-  },
-  "ladders.view.list": {
-   "text": "List",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Tree | List switch of Book's Ladders: the ladders as rows, each opening its ladder's page. On the computer the switch's second segment; on a phone the value of the TopBar's round Tree | List button while the list shows, which VoiceOver and TalkBack read after its label (ladders.view.show.tree, what a tap does). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.view.show.list": {
-   "text": "Show as a list",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "The label of the round Tree | List button in Book's TopBar on a phone while the trees show: a tap shows the ladders as a list (its glyph the list's). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.view.show.tree": {
-   "text": "Show as a tree",
-   "screens": [
-    "ladders.tab"
-   ],
-   "note": "The label of the round Tree | List button in Book's TopBar on a phone while the list shows: a tap shows the ladders as talent trees (its glyph the tree's). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
-  "ladders.view.tree": {
-   "text": "Tree",
-   "screens": [
-    "desk.book",
-    "ladders.tab"
-   ],
-   "note": "The Tree | List switch of Book's Ladders: the ladders as talent trees. On the computer the switch's first segment; on a phone the value of the TopBar's round Tree | List button while the trees show, which VoiceOver and TalkBack read after its label (ladders.view.show.list, what a tap does). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
   },
   "links.channel": {
    "text": "Offers after your games",
@@ -13233,7 +12684,7 @@
     "other": "{count} reps"
    },
    "screens": [
-    "TimerRing",
+    "StageNumber",
     "desk.log",
     "desk.log.pump",
     "log.pump",
@@ -13405,16 +12856,10 @@
     "log.tab",
     "menu.settings",
     "desk.log",
-    "desk.log.pump"
+    "desk.log.pump",
+    "desk.log.day"
    ],
    "note": "A day's heading over its pumps in the Log, and the last backup's day in the Menu."
-  },
-  "log.week.none": {
-   "text": "No moves yet this week",
-   "screens": [
-    "desk.home"
-   ],
-   "note": "What Pump home's week marks on the computer are read as before the game week's first move."
   },
   "log.weeks.app": {
    "text": "App",
@@ -13435,10 +12880,12 @@
   "log.weeks.days": {
    "text": "Game days",
    "screens": [
-    "desk.log",
     "log.weeks"
    ],
-   "note": "Title of Pro's weeks' days: a row a game week, each day marked by its moves; VoiceOver's name of that block."
+   "platforms": [
+    "ios"
+   ],
+   "note": "VoiceOver's name of Pro's weeks' days on the iPhone: a row a game week, each day marked by its moves."
   },
   "log.weeks.days.count": {
    "text": "{count} days with a move",
@@ -13521,7 +12968,8 @@
     "log.tab",
     "menu.settings",
     "desk.log",
-    "desk.log.pump"
+    "desk.log.pump",
+    "desk.log.day"
    ],
    "note": "A day's heading over its pumps in the Log, and the last backup's day in the Menu."
   },
@@ -13874,7 +13322,8 @@
   "menu.callouts": {
    "note": "A switch in the Menu: one recorded line at a move's Ready view in the phone's own pumps, such as a record attempt, a step one day away or a streak day (on by default; Sounds off silences it too).",
    "screens": [
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
    "text": "Callouts"
   },
@@ -14237,10 +13686,12 @@
   "menu.free.experience.locked": {
    "text": "Your starting moves are set.",
    "screens": [
-    "desk.menu.setup",
     "menu.free_mode"
    ],
-   "note": "Under the experience question once the ladders have rungs, from the phone's own pumps or, with a helper paired, the game's rows (slice 26): the answer no longer changes them."
+   "note": "Under the experience question once the ladders have rungs, from the phone's own pumps or, with a helper paired, the game's rows (slice 26): the answer no longer changes them.",
+   "platforms": [
+    "android"
+   ]
   },
   "menu.free.focus": {
    "text": "Focus",
@@ -14383,13 +13834,6 @@
     "menu.free_mode"
    ],
    "note": "Title of the confirmation before the app's own pumps start over."
-  },
-  "menu.game": {
-   "text": "The game",
-   "screens": [
-    "menu.settings"
-   ],
-   "note": "Section label in the Menu over Helper, Your setup, Your moves and Linked games."
   },
   "menu.haptics": {
    "text": "Haptics",
@@ -14768,9 +14212,9 @@
    "text": "Your moves",
    "screens": [
     "desk.menu.moves",
-    "desk.menu.setup",
     "menu.moves",
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
    "note": "A row in the Menu's The game card, after Your setup, and the title of its page: the moves the player left out of pumps and the favourites, each with its switch."
   },
@@ -14784,8 +14228,8 @@
     "other": "{count} moves"
    },
    "screens": [
-    "desk.menu.setup",
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
    "note": "Your moves' value in the Menu: how many moves the player left out of pumps or made a favourite (a move both counts once)."
   },
@@ -14813,8 +14257,10 @@
   },
   "menu.moves.none": {
    "text": "None",
+   "platforms": [
+    "ios"
+   ],
    "screens": [
-    "desk.menu.setup",
     "menu.settings"
    ],
    "note": "Your moves' value in the Menu when no move is left out and none is a favourite."
@@ -14839,9 +14285,10 @@
    "text": "Off",
    "screens": [
     "pro.offer",
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
-   "note": "The coach's row on Pro's page: the coach is off; also the value of Your QuestPump's Pump first row while it is off."
+   "note": "The coach's row on Pro's page: the coach is off; also the value of the Menu's Pump first row while it is off."
   },
   "menu.on": {
    "text": "On",
@@ -14850,30 +14297,7 @@
     "pro.offer",
     "menu.settings"
    ],
-   "note": "The coach's row on Pro's page: the coach is on; on the iPhone also the value of Your QuestPump's Games on this phone row once a game's open and close arrived, and of its Pump first row while it is on."
-  },
-  "menu.phone": {
-   "text": "This phone",
-   "screens": [
-    "menu.settings"
-   ],
-   "note": "Section label in the Menu over the Sounds and Haptics switches, Backup and sync and Reminders. Android's; the iPhone's is menu.phone.ios.",
-   "platforms": [
-    "android"
-   ]
-  },
-  "menu.phone.ios": {
-   "text": "This {device}",
-   "args": {
-    "device": "string"
-   },
-   "screens": [
-    "menu.settings"
-   ],
-   "platforms": [
-    "ios"
-   ],
-   "note": "Section label in the Menu over the Sounds and Haptics switches, Backup and sync and Reminders. The iPhone's twin of menu.phone. {device} is the device's own word, iPhone or iPad: the iPhone app runs on iPads too since 2026-10-15."
+   "note": "The coach's row on Pro's page: the coach is on; on the iPhone also the value of the Menu's Games on this phone row once a game's open and close arrived, and of its Pump first row while it is on."
   },
   "menu.phonegames": {
    "text": "Games on this phone",
@@ -14881,7 +14305,7 @@
     "menu.settings",
     "menu.phonegames"
    ],
-   "note": "The Your QuestPump card's row and the title of its page: a pump on offer when a game on this phone closes."
+   "note": "The Menu's row (When a pump comes) and the title of its page: a pump on offer when a game on this phone closes."
   },
   "menu.phonegames.count": {
    "text": "{count} games",
@@ -14933,7 +14357,7 @@
     "menu.settings",
     "menu.pumpfirst"
    ],
-   "note": "The Your QuestPump card's row and the title of its page: apps the player picks wait each day for the first pump."
+   "note": "The Menu's row (When a pump comes) and the title of its page: apps the player picks wait each day for the first pump."
   },
   "menu.pumpfirst.count": {
    "text": "{count} apps",
@@ -14948,12 +14372,13 @@
     "menu.pumpfirst",
     "menu.settings"
    ],
-   "note": "Android: the Pump first row's value on Your QuestPump while it is on: how many apps wait. The iPhone: the Apps that wait row's value on the Pump first page once apps are picked in Screen Time's picker, each app, category and site one."
+   "note": "Android: the Pump first row's value in the Menu while it is on: how many apps wait. The iPhone: the Apps that wait row's value on the Pump first page once apps are picked in Screen Time's picker, each app, category and site one."
   },
   "menu.questpump": {
    "text": "QuestPump",
    "screens": [
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
    "note": "Section label in the Menu over Safety and about and Send feedback: the app's name.",
    "translate": false
@@ -14996,10 +14421,10 @@
   "menu.repcount": {
    "text": "Count reps aloud",
    "screens": [
-    "desk.menu.sound",
     "desk.place",
     "menu.settings",
-    "setup.experience"
+    "setup.experience",
+    "desk.menu"
    ],
    "note": "A switch: in the app's own pumps the voice says each rep's number as a running rep move's figure finishes that rep, in the game's own voice, so the player can follow along, the pump's ring shows the same count and the count after Done starts from it (on by default; Sounds off turns it off too, and on the computer the voice's switch; a move done one side at a time counts each side from 1 until the player presses Switch sides; none on a counted set or a game pump)."
   },
@@ -15079,6 +14504,29 @@
    "note": "Placeholder of the Paste a link field: the start of the helper's pairing link (a sheet text pasted there works too, but the Menu's Import a sheet is its place). Keep the link as it is.",
    "spellcheck": false
   },
+  "menu.section.devices": {
+   "text": "Devices and backup",
+   "screens": [
+    "menu.settings",
+    "desk.menu"
+   ],
+   "note": "Section name in the Menu, over Your computer, a watch or a game that still lacks QuestPump, Backup and sync, and Email."
+  },
+  "menu.section.sound": {
+   "text": "Sound and haptics",
+   "screens": [
+    "menu.settings"
+   ],
+   "note": "Section name in the Menu, over the switches Sounds, Callouts, Count reps aloud and Haptics."
+  },
+  "menu.section.when": {
+   "text": "When a pump comes",
+   "screens": [
+    "menu.settings",
+    "desk.menu"
+   ],
+   "note": "Section name in the Menu, over what makes a pump come besides the game: Reminders, Work mode, Linked games, Games on this phone, Pump first."
+  },
   "menu.setup": {
    "text": "Your setup",
    "screens": [
@@ -15120,7 +14568,8 @@
     "expedition.places",
     "menu.settings",
     "places.edit",
-    "pump.questdone"
+    "pump.questdone",
+    "desk.menu.setup"
    ],
    "note": "Your setup's value in the Menu: no equipment chosen."
   },
@@ -15136,7 +14585,8 @@
    "text": "Sounds",
    "screens": [
     "desk.menu.sound",
-    "menu.settings"
+    "menu.settings",
+    "desk.menu"
    ],
    "note": "A switch in the Menu: the app's sounds (on by default)."
   },
@@ -15544,41 +14994,20 @@
    ],
    "note": "The app's version at the foot of Safety and about (1.0)."
   },
-  "menu.yours": {
-   "text": "Your QuestPump",
-   "screens": [
-    "menu.settings"
-   ],
-   "note": "Section label over the card at the Menu's top: one Row per part of QuestPump (this phone, the watch, the computer, the game, the linked games), each with a check or its one next step (2026-10-09)."
-  },
   "menu.yours.game": {
    "text": "World of Warcraft",
    "screens": [
     "desk.home",
     "menu.settings"
    ],
-   "note": "The Your QuestPump card's row for the addon: the game it is for, named as the site and the addon card name it (contract/copy/words.json, blizzard: except). Its step is Get the addon, questpump.com/addon. Also the game's name on Pump home's recent games on the computer (2026-10-27), where its quest pumps count as its pumps."
-  },
-  "menu.yours.game.on": {
-   "text": "QuestPump is in the game",
-   "screens": [
-    "menu.settings"
-   ],
-   "note": "The game row's meta line once the paired computer says World of Warcraft has QuestPump, or a sheet of the addon's reached this phone."
-  },
-  "menu.yours.on": {
-   "text": "QuestPump is on it",
-   "screens": [
-    "menu.settings"
-   ],
-   "note": "The meta line of the Your QuestPump card's This phone row, and of Your watch while the watch app is on the paired watch."
+   "note": "The Menu's row for the addon: the game it is for, named as the site and the addon card name it (contract/copy/words.json, blizzard: except). Its step is Get the addon, questpump.com/addon. Also the game's name on Pump home's recent games on the computer (2026-10-27), where its quest pumps count as its pumps."
   },
   "menu.yours.watch": {
    "text": "Your watch",
    "screens": [
     "menu.settings"
    ],
-   "note": "The Your QuestPump card's watch row."
+   "note": "The Menu's watch row."
   },
   "menu.yours.watch.add": {
    "text": "Add QuestPump to it",
@@ -15605,15 +15034,18 @@
     "pumpfirst.priming",
     "pump.matches",
     "pump.tab",
-    "offers.pumpfirst"
+    "offers.pumpfirst",
+    "desk.home"
    ],
    "platforms": [
     "ios",
     "android",
-    "wearos"
+    "wearos",
+    "macos",
+    "windows"
    ],
    "max": 18,
-   "note": "The quiet button of the milestone offers of QuestPump's other parts (2026-10-09), and of the Wear OS start page's phone card: puts the offer away for good; the Menu's Your QuestPump card keeps the part findable. Also the quiet button of the priming windows before Android's usage access, overlay and battery settings, of the Good game! sheet and of Pump home's offer card after a game (docs/phone-games.md)."
+   "note": "The quiet button of the milestone offers of QuestPump's other parts (2026-10-09), and of the Wear OS start page's phone card: puts the offer away for good; the Menu's row keeps the part findable. Also the quiet button of the priming windows before Android's usage access, overlay and battery settings, of the Good game! sheet and of Pump home's offer card after a game (docs/phone-games.md)."
   },
   "offers.links.open": {
    "text": "Link a game",
@@ -15621,7 +15053,7 @@
     "offers.links",
     "menu.settings"
    ],
-   "note": "The offer's primary, which opens the Linked games page, and the Your QuestPump card's Linked games step while nothing is linked."
+   "note": "The offer's primary, which opens the Linked games page, and the Menu's Linked games step while nothing is linked."
   },
   "offers.links.title": {
    "text": "Link your games?",
@@ -15638,11 +15070,11 @@
    "note": "The offer's primary, which opens the Pump first page."
   },
   "offers.pumpfirst.title": {
-   "text": "Socials after your first pump?",
+   "text": "Pump before you scroll?",
    "screens": [
     "offers.pumpfirst"
    ],
-   "note": "Heading of the one-time offer of Pump first, after the first finished pump on the phone while it is off: the offer's only words over Pick apps and Not now (2026-10-22: no line under it)."
+   "note": "Heading of the one-time offer of Pump first, the first ask after a finished pump on the phone while it is off: the offer's only words over Pick apps and Not now (2026-10-22: no line under it). It asks the store page's promise, \"Push-ups before you scroll\" (2026-12-21; \"Socials after your first pump?\" until then, which read as this pump)."
   },
   "offers.watch.failed": {
    "text": "Your watch didn't answer. Open the Play Store on it and look for QuestPump.",
@@ -16694,7 +16126,7 @@
    "note": "This browser's own row in the Sync card's Devices (docs/plan.md slice 63); desk.menu.sync.this in the desktop app."
   },
   "play.unsaved": {
-   "text": "Not saved",
+   "text": "Progress not saved",
    "screens": [
     "desk.home"
    ],
@@ -16820,55 +16252,55 @@
    "note": "Under the plans after a purchase that failed (never after a cancel)."
   },
   "pro.has.cards": {
-   "text": "More looks for your share cards.",
+   "text": "More looks for your share cards",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment",
     "desk.menu.pro"
    ],
-   "note": "What Pro adds, the share-card styles' line, after its glyph: the card's ground and edge, never the figure."
+   "note": "What Pro adds, the share-card styles' line, after its glyph: the card's ground and edge, never the figure. One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view."
   },
   "pro.has.charts": {
-   "text": "Charts of your stats, your muscles and your records over time.",
+   "text": "Charts of stats, muscles and records",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment",
     "desk.menu.pro"
    ],
-   "note": "What Pro adds, the charts' line, after its glyph."
+   "note": "What Pro adds, the charts' line, after its glyph. One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view."
   },
   "pro.has.coach": {
-   "text": "Burnish, the coach: a short talk after the sets that matter, and the story of your week.",
+   "text": "Burnish, the coach, and your week's story",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment"
    ],
-   "note": "What Pro adds, the coach, after its glyph (the offer's moment shows it only to a player who did not decline the coach). Burnish is the coach's name."
+   "note": "What Pro adds, the coach, after its glyph (the offer's moment shows it only to a player who did not decline the coach). Burnish is the coach's name. One line on most phones, two on one 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view."
   },
   "pro.has.computer": {
-   "text": "Your weeks, charts and card styles in QuestPump on your computer too.",
+   "text": "Weeks and charts on your computer",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment"
    ],
-   "note": "What Pro adds, the computer's line, after its glyph: Pro on a paired phone shows Pro's weeks, every chart and the share-card styles in QuestPump on the computer too. On Pro's page always; in an offer's moment only while this phone is paired with a computer. QuestPump is the product name."
+   "note": "What Pro adds, the computer's line, after its glyph: Pro on a paired phone shows Pro's weeks, every chart and the share-card styles in QuestPump on the computer too. On Pro's page always; in an offer's moment only while this phone is paired with a computer. QuestPump is the product name. One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view. The card styles there go unsaid for the line's length."
   },
   "pro.has.path": {
-   "text": "Your pace on every ladder: about how long its next goal may take you.",
+   "text": "Your pace on every ladder",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment",
     "desk.menu.pro"
    ],
-   "note": "What Pro adds, the Path's pace, after its glyph (2026-10-14; the Path's steps free since then): on each ladder's page, about how long the steps to the Path's goal (the first orange or gold step above the step now, else the ladder's top) may take at the player's own pace, a guess from the days between their own climbs."
+   "note": "What Pro adds, the Path's pace, after its glyph (2026-10-14; the Path's steps free since then): on each ladder's page, about how long the steps to the Path's goal (the first orange or gold step above the step now, else the ladder's top) may take at the player's own pace, a guess from the days between their own climbs. One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view."
   },
   "pro.has.surfaces": {
-   "text": "Your week on the streak widget, and the next move in the pump's notification.",
+   "text": "The next move in the notification",
    "screens": [
     "pro.offer",
     "pro.purchase",
@@ -16877,10 +16309,10 @@
    "platforms": [
     "android"
    ],
-   "note": "What Pro adds on the system's surfaces, after its glyph: the medium widget's week (the streak's count on every widget, complication and Tile is free since 2026-10-09) and the Live Update's next move's line (the moves' segments are free since 2026-10-14, as the iPhone's StepsBar)."
+   "note": "What Pro adds on the system's surfaces, after its glyph: the medium widget's week (the streak's count on every widget, complication and Tile is free since 2026-10-09) and the Live Update's next move's line (the moves' segments are free since 2026-10-14, as the iPhone's StepsBar). One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view. The widget's week goes with Your weeks."
   },
   "pro.has.surfaces.ios": {
-   "text": "Your week on the streak widget, and the next move on the Lock Screen.",
+   "text": "The next move on the Lock Screen",
    "screens": [
     "pro.offer",
     "pro.purchase",
@@ -16889,16 +16321,16 @@
    "platforms": [
     "ios"
    ],
-   "note": "What Pro adds on the system's surfaces, after its glyph: the medium widget's week (the streak's count on every widget and complication is free since 2026-10-09) and the Live Activity's next move's line (the Live Activity itself, its StepsBar, the move that runs and its clock are free since 2026-10-13, as Android's Live Update; these words since 2026-10-14)."
+   "note": "What Pro adds on the system's surfaces, after its glyph: the medium widget's week (the streak's count on every widget and complication is free since 2026-10-09) and the Live Activity's next move's line (the Live Activity itself, its StepsBar, the move that runs and its clock are free since 2026-10-13, as Android's Live Update; these words since 2026-10-14). One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view. The widget's week goes with Your weeks."
   },
   "pro.has.weeks": {
-   "text": "Your weeks: the days you played, your moves and your minutes.",
+   "text": "Your weeks: days, moves and minutes",
    "screens": [
     "pro.offer",
     "pro.purchase",
     "pro.moment"
    ],
-   "note": "What Pro adds, the weeks' line, after its glyph (also the line under the Log's See Pro row until 2026-10-22)."
+   "note": "What Pro adds, the weeks' line, after its glyph (also the line under the Log's See Pro row until 2026-10-22). One line on a phone 375 wide, no full stop (2026-12-22): with sentences the list pushed the plans and the free time's days under the first view."
   },
   "pro.manage": {
    "text": "Manage your subscription",
@@ -17497,16 +16929,6 @@
    ],
    "note": "Pump home's status chip while the paired computer answers but QuestPump there cannot see World of Warcraft (its screen permission is missing, or its reading stopped): no pump's countdown comes. QuestPump is the app's name. Since 2026-10-13 also the line of Android's ongoing notification while the phone follows the game (LinkLine, one owner with the chip)."
   },
-  "pump.chip.here": {
-   "text": "{computer} · pumps show here",
-   "args": {
-    "computer": "string"
-   },
-   "screens": [
-    "pump.tab"
-   ],
-   "note": "The helper's status chip: connected, and each pump's countdown comes to this phone. {computer} is the computer's name."
-  },
   "pump.chip.hint": {
    "text": "Shows your computer",
    "screens": [
@@ -17538,7 +16960,10 @@
     "pump.tab",
     "system"
    ],
-   "note": "The status chip while the phone tries to reach the helper, and since 2026-10-13 the line of Android's ongoing notification while its link tries. {computer} is the computer's name."
+   "note": "The status chip while the phone tries to reach the helper, and since 2026-10-13 the line of Android's ongoing notification while its link tries. {computer} is the computer's name.",
+   "platforms": [
+    "android"
+   ]
   },
   "pump.chip.unreachable": {
    "text": "Can't reach {computer}",
@@ -17559,7 +16984,10 @@
    "screens": [
     "pump.tab"
    ],
-   "note": "The status chip while the watch's play session holds the link. {computer} is the computer's name."
+   "note": "The status chip while the watch's play session holds the link. {computer} is the computer's name.",
+   "platforms": [
+    "android"
+   ]
   },
   "pump.climb.again": {
    "text": "No step up yet.",
@@ -17625,7 +17053,8 @@
    "text": "Clean reps",
    "screens": [
     "desk.pump.count",
-    "pump.count"
+    "pump.count",
+    "desk.pump.run"
    ],
    "note": "The label of a counted set's optional count (slice 42): empty or 0 saves no count."
   },
@@ -17635,7 +17064,6 @@
     "move": "string"
    },
    "screens": [
-    "desk.pump.count",
     "pump.count"
    ],
    "note": "The question after a counted set (slice 42; since slice 53 it asks the effort too): {move} the form (Squat thrusts). Its answers: Yes, to the end, Form slipped and Not all out."
@@ -17643,7 +17071,8 @@
   "pump.count.form.ask": {
    "text": "All out and clean?",
    "screens": [
-    "pump.count"
+    "pump.count",
+    "desk.pump.count"
    ],
    "note": "The phones' question at the count after a counted set, over its answers Yes, to the end, Form slipped and Not all out: one line under the move's name, which stays in its place through the count (slice 75, since 2026-11-16; until then pump.count.form stood in the name's place). pump.count.form, with the name, stays the count's spoken label for VoiceOver and TalkBack and the head on the computer."
   },
@@ -17663,7 +17092,8 @@
   "pump.count.hold.ask": {
    "text": "How many seconds?",
    "screens": [
-    "pump.count"
+    "pump.count",
+    "desk.pump.count"
    ],
    "note": "The phones' question at the count after a hold: one line under the move's name, which stays in its place through the count (slice 75, since 2026-11-16; until then pump.count.hold stood in the name's place). pump.count.hold, with the name, stays the count's spoken label for VoiceOver and TalkBack and the head on the computer and in the correction window."
   },
@@ -17683,7 +17113,8 @@
   "pump.count.hold.side.ask": {
    "text": "Seconds on your weaker side?",
    "screens": [
-    "pump.count"
+    "pump.count",
+    "desk.pump.count"
    ],
    "note": "The phones' question at the count after a hold done on each side: one line under the move's name, which stays in its place through the count (slice 75, since 2026-11-16; until then pump.count.hold.side stood in the name's place). pump.count.hold.side, with the name, stays the count's spoken label for VoiceOver and TalkBack and the head on the computer and in the correction window."
   },
@@ -17750,42 +17181,6 @@
    "max": 18,
    "note": "The third of a counted set's three answers (slice 53): the player did not go all out; as Form slipped, the set is saved with its XP, counts no clean day and sets no best."
   },
-  "pump.count.preview.load": {
-   "text": "{count} reps with {kg} kg",
-   "args": {
-    "count": "int",
-    "kg": "string"
-   },
-   "screens": [
-    "pump.count",
-    "desk.pump.count",
-    "correct.window",
-    "desk.book.correct"
-   ],
-   "note": "What the count step will save on a move with a weight: {count} the reps, {kg} the weight in kilograms with at most one decimal (12.5).",
-   "plural": {
-    "one": "{count} rep with {kg} kg",
-    "other": "{count} reps with {kg} kg"
-   }
-  },
-  "pump.count.preview.load.each": {
-   "text": "{count} reps with {kg} kg each",
-   "args": {
-    "count": "int",
-    "kg": "string"
-   },
-   "plural": {
-    "one": "{count} rep with {kg} kg each",
-    "other": "{count} reps with {kg} kg each"
-   },
-   "screens": [
-    "pump.count",
-    "desk.pump.count",
-    "correct.window",
-    "desk.book.correct"
-   ],
-   "note": "What the count step will save on a move with a weight in each hand: {count} the reps, {kg} the kilograms of each (12.5)."
-  },
   "pump.count.reps": {
    "text": "{move}: how many reps?",
    "args": {
@@ -17802,7 +17197,8 @@
   "pump.count.reps.ask": {
    "text": "How many reps?",
    "screens": [
-    "pump.count"
+    "pump.count",
+    "desk.pump.count"
    ],
    "note": "The phones' question at the count after a move of reps: one line under the move's name, which stays in its place through the count (slice 75, since 2026-11-16; until then pump.count.reps stood in the name's place). pump.count.reps, with the name, stays the count's spoken label for VoiceOver and TalkBack and the head on the computer and in the correction window."
   },
@@ -17822,7 +17218,8 @@
   "pump.count.reps.side.ask": {
    "text": "How many on your weaker side?",
    "screens": [
-    "pump.count"
+    "pump.count",
+    "desk.pump.count"
    ],
    "note": "The phones' question at the count after a move of reps done on each side: one line under the move's name, which stays in its place through the count (slice 75, since 2026-11-16; until then pump.count.reps.side stood in the name's place). pump.count.reps.side, with the name, stays the count's spoken label for VoiceOver and TalkBack and the head on the computer and in the correction window."
   },
@@ -17890,16 +17287,6 @@
    ],
    "note": "Button at the Result of a pump started from a step's card or a move's window, in place of Continue: back to where it started, the move's window or its page."
   },
-  "pump.done.back.tree": {
-   "text": "Back to your tree",
-   "screens": [
-    "pump.done"
-   ],
-   "note": "Button at the Result of a pump started from a step's card or a move's window, in place of Continue: back to where it started, the talent tree, the started step selected and in view (its card closed; a tap on it opens the card again). Since 2026-10-29 only the iPhone shows it, until its twin of the ladders and their paths lands (docs/ui.md, \"The Book's ladders and paths\"), which Android and the computer show.",
-   "platforms": [
-    "ios"
-   ]
-  },
   "pump.done.banked": {
    "text": "Its moves come back in your next pump.",
    "screens": [
@@ -17917,7 +17304,6 @@
   "pump.done.continue": {
    "text": "Continue",
    "screens": [
-    "desk.pump.done",
     "pump.done",
     "pump.legendary",
     "desk.pump.legendary"
@@ -17939,14 +17325,6 @@
     "pump.done"
    ],
    "note": "A game pump the game ended (banked, or a fight) before any move ran."
-  },
-  "pump.done.experience": {
-   "text": "Experience",
-   "screens": [
-    "desk.pump.done",
-    "pump.done"
-   ],
-   "note": "Caps label under the experience points the pump earned."
   },
   "pump.done.gameasked": {
    "text": "The game asked for its own pump, so this one ended here.",
@@ -17977,6 +17355,15 @@
     "pump.done"
    ],
    "note": "Title of the result when the game offered a pump and never started it."
+  },
+  "pump.done.levelup": {
+   "text": "Level up",
+   "screens": [
+    "pump.done",
+    "expedition.done",
+    "desk.pump.done"
+   ],
+   "note": "Over the big number of the level a pump just reached, on its Result."
   },
   "pump.done.load.next": {
    "text": "Next time: {kg} kg, {target}+ reps",
@@ -18064,19 +17451,30 @@
    ],
    "note": "{time} is a time of day, such as 4:00 AM."
   },
-  "pump.done.sent": {
-   "text": "Sent to your computer. The game shows it the next time it loads.",
-   "screens": [
-    "pump.done"
-   ],
-   "note": "A catch-up pump reached QuestPump on the computer."
-  },
   "pump.done.skipped": {
    "text": "The game ended this pump.",
    "screens": [
     "pump.done"
    ],
    "note": "The line under Ended early when the game ended a game pump short of done without banking or pausing it: every move skipped, a reset or a restored backup, a stand-up dropped."
+  },
+  "pump.done.step": {
+   "text": "New step",
+   "screens": [
+    "pump.done",
+    "desk.pump.done",
+    "desk.log",
+    "desk.log.day"
+   ],
+   "note": "Over the name of the move a pump just unlocked, large on its Result: the next step of its ladder is open."
+  },
+  "pump.done.title": {
+   "text": "New title",
+   "screens": [
+    "pump.done",
+    "desk.pump.done"
+   ],
+   "note": "Over a title the player just earned (The Unbroken), large on the Result."
   },
   "pump.done.typecounts": {
    "text": "Type your counts in the game.",
@@ -18377,7 +17775,10 @@
     "pump.tab",
     "system"
    ],
-   "note": "{computer} is the computer's name. Since 2026-10-13 also the line of Android's ongoing notification while the phone follows the game (LinkLine, one owner with the chip)."
+   "note": "{computer} is the computer's name. Since 2026-10-13 also the line of Android's ongoing notification while the phone follows the game (LinkLine, one owner with the chip).",
+   "platforms": [
+    "android"
+   ]
   },
   "pump.helper.linked.wifi": {
    "text": "Connected to {computer} on Wi-Fi",
@@ -18435,13 +17836,6 @@
     "menu.helper"
    ],
    "note": "{computer} is the computer's name. QuestPump is the app's name. Client isolation is a router setting."
-  },
-  "pump.helper.none": {
-   "text": "No computer paired",
-   "screens": [
-    "pump.tab"
-   ],
-   "note": "Status: the app is not connected to QuestPump on a computer."
   },
   "pump.helper.othernetwork": {
    "text": "{computer} was last on another network. Put this phone on the same Wi-Fi as that computer, not a guest network.",
@@ -18593,14 +17987,15 @@
   "pump.home.streak.label": {
    "text": "Day streak",
    "screens": [
-    "StreakBoard",
+    "pump.tab",
     "desk.share",
     "desk.streak",
     "pump.done",
     "pump.streak",
-    "pump.tab",
     "share.window",
-    "surface.widgets"
+    "surface.widgets",
+    "desk.pump.done",
+    "desk.home"
    ],
    "max": 14,
    "note": "The caps label under the streak's day count (the big number), as in 12 / DAY STREAK, on Pump home, the widgets and since slice 45 the streak card."
@@ -18608,13 +18003,12 @@
   "pump.home.streak.line": {
    "text": "A quest a day.",
    "screens": [
-    "StreakBoard",
-    "desk.share",
-    "desk.streak",
-    "pump.streak",
     "pump.tab",
+    "desk.share",
+    "pump.streak",
     "share.window",
-    "surface.widgets"
+    "surface.widgets",
+    "desk.home"
    ],
    "max": 20,
    "note": "The line over the streak on Pump, on the widgets and since slice 45 at the top of the streak card (David's pick, 2026-10-06). A quest is the game's task the player turns in; one pump a day keeps the streak."
@@ -18622,10 +18016,10 @@
   "pump.home.streak.resting": {
    "text": "Resting today keeps your streak.",
    "screens": [
-    "StreakBoard",
     "pump.tab",
     "surface.widgets",
-    "desk.tray"
+    "desk.tray",
+    "desk.home"
    ],
    "note": "After I feel unwell: pumps are locked until the next game day, and that day keeps the streak without a rest token. On the widgets it stands in place of the today line while the lock holds and today has no pump yet.",
    "max": 34
@@ -18634,27 +18028,19 @@
    "text": "Pumps paused today.",
    "screens": [
     "pump.tab",
-    "StreakBoard",
     "surface.widgets",
     "desk.tray"
    ],
    "max": 20,
    "note": "The line while the felt-unwell lock holds and no streak counts (pump.home.streak.resting names a streak, so it shows only while one counts)."
   },
-  "pump.home.streak.share": {
-   "text": "Share your streak",
-   "screens": [
-    "StreakBoard"
-   ],
-   "note": "The name of the StreakBoard's round Share button (read aloud, and the computer's tooltip), from a 7-day streak: opens the streak card in the Share window (slice 45)."
-  },
   "pump.home.streak.today.done": {
    "text": "Today: done",
    "screens": [
     "pump.tab",
-    "StreakBoard",
     "surface.widgets",
-    "pump.done"
+    "pump.done",
+    "desk.home"
    ],
    "max": 16,
    "note": "Today's game day has a pump, so the streak counts it; also the Result's line over Apps open once that pump opened the apps that waited."
@@ -18663,26 +18049,11 @@
    "text": "Today: to do",
    "screens": [
     "pump.tab",
-    "StreakBoard",
-    "surface.widgets"
+    "surface.widgets",
+    "desk.home"
    ],
    "max": 16,
    "note": "Today's game day has no pump yet. Never words of loss or a deadline."
-  },
-  "pump.home.streak.tokens": {
-   "plural": {
-    "one": "{count} rest token",
-    "other": "{count} rest tokens"
-   },
-   "args": {
-    "count": "int"
-   },
-   "screens": [
-    "pump.tab",
-    "StreakBoard"
-   ],
-   "note": "The rest tokens held: each covers a day off so the streak goes on. Earned, never bought.",
-   "text": "{count} rest tokens"
   },
   "pump.joints.save": {
    "text": "Save",
@@ -18777,7 +18148,13 @@
     "desk.pump.run",
     "pump.ready"
    ],
-   "note": "Button: ends the pump here."
+   "note": "Button: ends the pump here.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "pump.leave.free": {
    "text": "The moves you did are kept.",
@@ -18797,7 +18174,13 @@
     "desk.pump.run",
     "pump.ready"
    ],
-   "note": "Leaving the player's own pump before any move was done: nothing is kept."
+   "note": "Leaving the player's own pump before any move was done: nothing is kept.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "pump.leave.owed": {
    "text": "The moves left wait for later.",
@@ -18816,7 +18199,13 @@
     "desk.pump.run",
     "pump.ready"
    ],
-   "note": "Leaving a catch-up pump, or a match pump on one of its riders (docs/plan.md slice 61), before any move was done."
+   "note": "Leaving a catch-up pump, or a match pump on one of its riders (docs/plan.md slice 61), before any move was done.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "pump.leave.title": {
    "text": "Leave this pump?",
@@ -18825,13 +18214,21 @@
     "desk.pump.run",
     "pump.ready"
    ],
-   "note": "Title of the window before leaving a pump the phone runs."
+   "note": "Title of the window before leaving a pump the phone runs.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "pump.length.minutes": {
    "text": "{minutes} min",
    "screens": [
     "desk.menu",
-    "menu.settings"
+    "menu.settings",
+    "desk.home",
+    "desk.expedition.done"
    ],
    "args": {
     "minutes": "int"
@@ -19055,7 +18452,8 @@
    },
    "screens": [
     "pump.matches",
-    "pump.tab"
+    "pump.tab",
+    "desk.home"
    ],
    "note": "The sheet's and Pump home's offer card's line under Good game!: the game's name and the session's minutes."
   },
@@ -19092,7 +18490,8 @@
     "pump.count",
     "pump.countdown",
     "pump.done",
-    "pump.running"
+    "pump.running",
+    "desk.pump.ready"
    ],
    "note": "Row in a pump's More window after its Ready view, which shows the move in full itself: shows the move with its steps, tips and when to stop."
   },
@@ -19350,7 +18749,8 @@
    "screens": [
     "desk.pump.run",
     "pump.running",
-    "watch.running"
+    "watch.running",
+    "desk.pump.ready"
    ],
    "max": 20,
    "note": "The phase of a counted set from its go (slice 42; Count every rep until then), with no count goal under it."
@@ -19394,7 +18794,6 @@
    "screens": [
     "desk.card",
     "pump.questdone",
-    "watch.size",
     "desk.pump.start"
    ],
    "note": "Label of the choice of the pump's size: Light, Balanced or Extreme (pump.size.*; Small, Normal or Big until 2026-10-27).",
@@ -19480,23 +18879,17 @@
    "max": 80,
    "note": "Read out only (VoiceOver hint) for the Quick pump button: it starts at once a pump of the moves the app picks for the player, with nothing to choose. Apple's hints start with a verb in the third person."
   },
-  "pump.ready.allout": {
-   "text": "All out",
+  "pump.quick.minutes": {
+   "text": "Quick pump, {minutes} min",
+   "args": {
+    "minutes": "int"
+   },
+   "noPlural": true,
    "screens": [
-    "pump.ready",
-    "desk.pump.ready",
-    "watch.ready"
+    "pump.tab",
+    "desk.home"
    ],
-   "max": 12,
-   "note": "A counted set's goal on its Ready view over its seconds (30 s), and on the watch's Ready row (slice 42), no number to reach."
-  },
-  "pump.ready.allout.clean": {
-   "text": "All out, clean reps",
-   "screens": [
-    "desk.pump.ready",
-    "pump.ready"
-   ],
-   "note": "A counted set's goal on its Ready view (slice 42), no number to reach."
+   "note": "The quiet way to the timed pump over Pump home's press while something else is the one next thing (banked moves, a match just played, work mode's pump): its length is the Menu's Quick pump length."
   },
   "pump.ready.bank": {
    "text": "Bank all",
@@ -19510,6 +18903,14 @@
   },
   "pump.ready.bank.rest": {
    "text": "Bank the rest",
+   "platforms": [
+    "ios",
+    "watchos",
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ],
    "screens": [
     "desk.pump.count",
     "desk.pump.ready",
@@ -19519,23 +18920,6 @@
    ],
    "note": "Button on every catch-up's Ready view and on a match pump's rider once only its riders are left, and past Ready in End the pump here's place on both, and since 2026-11-02 on the watches' Ready of an unfinished move, where it leaves that one move unfinished and goes back to the unfinished list (the game's Bank the rest, docs/plan.md slices 17, 58 and 61): one click, the moves done count and the moves left wait as unfinished; a match pump ends done, with its Result.",
    "max": 20
-  },
-  "pump.ready.best": {
-   "args": {
-    "count": "int"
-   },
-   "screens": [
-    "desk.pump.ready",
-    "pump.ready",
-    "pump.count",
-    "desk.pump.count"
-   ],
-   "note": "Under a counted set's goal on its Ready view and over the form step's count row after the set (slice 42): the form's best clean count, a record, never a goal.",
-   "text": "Your best: {count} clean reps",
-   "plural": {
-    "one": "Your best: {count} clean rep",
-    "other": "Your best: {count} clean reps"
-   }
   },
   "pump.ready.body": {
    "text": "Your body",
@@ -19569,6 +18953,14 @@
   },
   "pump.ready.end": {
    "text": "End the pump here",
+   "platforms": [
+    "ios",
+    "watchos",
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ],
    "screens": [
     "desk.pump.count",
     "desk.pump.run",
@@ -19577,17 +18969,6 @@
    ],
    "note": "Button: ends the pump without the moves left.",
    "max": 20
-  },
-  "pump.ready.flow.side": {
-   "text": "{seconds} s each side at your own pace",
-   "args": {
-    "seconds": "int"
-   },
-   "screens": [
-    "desk.pump.ready",
-    "pump.ready"
-   ],
-   "note": "{seconds} is a number of seconds for each side of the body."
   },
   "pump.ready.game": {
    "text": "Press Start in the game when you are ready.",
@@ -19616,34 +18997,6 @@
    ],
    "note": "Why a goal reaches the record at most (the game's 'Your record: 12 · your best lately: 11'): the goal is one step past the best of the move's last three fresh sets, and the record came on a better day. {form} is that best, a count (11), a hold's time as a clock (0:38) or, on a loaded move with a weight planned, its set (10 kg × 12)."
   },
-  "pump.ready.load": {
-   "text": "{target}+ reps with {kg} kg",
-   "args": {
-    "target": "int",
-    "kg": "string"
-   },
-   "screens": [
-    "pump.ready",
-    "desk.pump.ready",
-    "watch.ready"
-   ],
-   "note": "A move with a weight: the goal, {target} the reps to reach at least, at {kg} the weight planned for this set in kilograms (12.5).",
-   "max": 24
-  },
-  "pump.ready.load.each": {
-   "text": "{target}+ reps with {kg} kg each",
-   "args": {
-    "target": "int",
-    "kg": "string"
-   },
-   "screens": [
-    "pump.ready",
-    "desk.pump.ready",
-    "watch.ready"
-   ],
-   "note": "A move with a weight in each hand: the goal, {target} the reps to reach at least, {kg} the kilograms of each weight.",
-   "max": 28
-  },
   "pump.ready.load.heavier": {
    "text": "Heavier now: you did {reps} reps twice at {kg} kg",
    "args": {
@@ -19665,7 +19018,6 @@
    },
    "screens": [
     "pump.ready",
-    "desk.pump.ready",
     "watch.ready"
    ],
    "note": "A move with a weight before the player has typed one: the weight most people start with, {lo} to {hi} kilograms.",
@@ -19679,7 +19031,6 @@
    },
    "screens": [
     "pump.ready",
-    "desk.pump.ready",
     "watch.ready"
    ],
    "note": "A move with a weight in each hand before the player has typed one: the start weight of each, {lo} to {hi} kilograms.",
@@ -19722,15 +19073,6 @@
    ],
    "note": "pump.ready.mark.days where only Perfect counts the day (the slot's ask Perfect: ns.MarkNeeds below a harder step); {days} and {total} as there. The game's ui.target.posePerfect. Slice 47 (2026-10-19): any goal pose of the player's step counts the family's day; the step opens after three such days (pose_unlock_days), at least pose_anchor_days of them on its main pose (pose_anchor_days_risky where only Perfect counts) and pose_perfect_days answered Perfect where Good counts too (ns.PoseNeeds)."
   },
-  "pump.ready.new": {
-   "text": "New",
-   "screens": [
-    "desk.pump.ready",
-    "pump.ready"
-   ],
-   "max": 10,
-   "note": "A small tag beside the move's name on a pump's Ready view on the move's first appearance (a first max set, a placement, or a move never done), as the game's NEW."
-  },
   "pump.ready.pause": {
    "text": "Pause",
    "screens": [
@@ -19758,6 +19100,15 @@
    ],
    "note": "Button: starts the move's countdown.",
    "max": 12
+  },
+  "pump.ready.swap": {
+   "text": "Swap for",
+   "screens": [
+    "pump.ready",
+    "desk.pump.ready"
+   ],
+   "max": 14,
+   "note": "Over the name of the move a tap puts in this one's place, under its small picture on a pump's Ready view: Swap for, Wall sit."
   },
   "pump.rest.arms": {
    "text": "This pump rests your hands and arms for {game}.",
@@ -19938,7 +19289,8 @@
   "pump.running.other": {
    "text": "Other side",
    "screens": [
-    "pump.running"
+    "pump.running",
+    "desk.pump.run"
    ],
    "note": "Under a side move's name while its second side runs."
   },
@@ -20100,16 +19452,13 @@
     "move": "string"
    },
    "screens": [
-    "desk.pump.run",
     "pump.countdown",
     "pump.running",
     "system"
    ],
    "note": "{move} is a move's name: the first side of the body. Also the Android countdown notification's title.",
    "platforms": [
-    "android",
-    "macos",
-    "windows"
+    "android"
    ]
   },
   "pump.side.other": {
@@ -20118,16 +19467,13 @@
     "move": "string"
    },
    "screens": [
-    "desk.pump.run",
     "pump.countdown",
     "pump.running",
     "system"
    ],
    "note": "{move} is a move's name: the other side of the body. Also the Android countdown notification's title.",
    "platforms": [
-    "android",
-    "macos",
-    "windows"
+    "android"
    ]
   },
   "pump.size.big": {
@@ -20201,7 +19547,9 @@
     "pump.done",
     "pump.ready",
     "pump.running",
-    "desk.pump.ready"
+    "desk.pump.ready",
+    "desk.pump.run",
+    "desk.pump.count"
    ],
    "note": "The title of a pump started as a stretch check (ns.StartFor's kind check, slice 42); a caps label over the Ready view until 2026-10-22."
   },
@@ -20242,14 +19590,6 @@
    ],
    "max": 22,
    "note": "The streak's moment on the Result (slice 72), under the streak's count as it rolls to today's number, and the streak's row on a watch's Summary: {day} is the streak's day and {goal} the number it runs toward: since slice 74 the player's own streak goal while it is on or ahead of the day (Day 3 of 14, and Day 14 of 14 on the day that reaches it), else the next milestone (Day 3 of 7; the milestones are 7, 30, 100, 365 and on). Past the last milestone the count stands alone. Never worded as a deadline or a loss."
-  },
-  "pump.streak.goal": {
-   "text": "Your goal",
-   "screens": [
-    "desk.streak",
-    "pump.streak"
-   ],
-   "note": "Caps over the streak goal's words (14-day streak) and its bar on the streak page (slice 74), in the place of Next milestone (pump.streak.next) while the player's own goal is on or ahead of the streak's day."
   },
   "pump.streak.goal.days": {
    "text": "{days} days",
@@ -20310,14 +19650,6 @@
    ],
    "note": "The streak page's step on to the month after (none past this)."
   },
-  "pump.streak.next": {
-   "text": "Next milestone",
-   "screens": [
-    "desk.streak",
-    "pump.streak"
-   ],
-   "note": "Caps over the next milestone's words (30-day streak, or a 2-year streak from 730) and its bar."
-  },
   "pump.streak.next.none": {
    "text": "Every milestone reached",
    "screens": [
@@ -20344,17 +19676,16 @@
   "pump.streak.open": {
    "text": "Open your streak",
    "screens": [
-    "StreakBoard",
+    "pump.tab",
     "character.tab",
-    "desk.hero"
+    "desk.home"
    ],
-   "note": "The hint of the StreakBoard and of Hero's streak chip, both buttons since slice 51: they open the streak page."
+   "note": "The hint of the streak on Pump home and of Hero's streak: they open the streak page."
   },
   "pump.streak.share": {
    "text": "Share streak",
    "screens": [
-    "desk.streak",
-    "pump.streak"
+    "desk.streak"
    ],
    "note": "The streak page's primary: opens the Share window on the streak card as the streak stands (none at 0 days)."
   },
@@ -20364,7 +19695,7 @@
     "desk.streak",
     "pump.streak"
    ],
-   "note": "The streak page's title (slice 51), from the StreakBoard and Hero's streak chip."
+   "note": "The streak page's title (slice 51), from Pump home's streak and Hero's."
   },
   "pump.streak.tokens": {
    "text": "Rest tokens",
@@ -20384,18 +19715,6 @@
    "args": {
     "days": "int",
     "max": "int"
-   },
-   "noPlural": true
-  },
-  "pump.streak.tokens.full": {
-   "text": "All {count} held",
-   "screens": [
-    "desk.streak",
-    "pump.streak"
-   ],
-   "note": "In place of the next token's line while the most are held.",
-   "args": {
-    "count": "int"
    },
    "noPlural": true
   },
@@ -20427,24 +19746,18 @@
     "other": "Next one in {count} active days"
    }
   },
-  "pump.swap.more": {
-   "text": "More ways to swap",
-   "screens": [
-    "desk.pump.ready",
-    "pump.ready",
-    "watch.ready"
-   ],
-   "note": "The arrow at the right of the swap row on a pump's Ready view (the game's swap row menu, Locales ui.backup.menu), and on the watch the quiet word under the swap's own: opens every other move that can be swapped in.",
-   "max": 22
-  },
   "pump.timed.ask.clock": {
    "text": "You stopped at {clock} of {full}.",
    "args": {
     "clock": "string",
     "full": "string"
    },
+   "platforms": [
+    "ios",
+    "watchos",
+    "wearos"
+   ],
    "screens": [
-    "desk.pump.run",
     "pump.timed_ask",
     "watch.timed_ask"
    ],
@@ -20624,20 +19937,6 @@
    ],
    "max": 40,
    "note": "Read out only: a Skip's name to a screen reader where each unfinished move has one beside it. {move} is the move's name."
-  },
-  "pump.unsent": {
-   "text": "{count} moves not on your computer yet",
-   "args": {
-    "count": "int"
-   },
-   "plural": {
-    "one": "{count} move not on your computer yet",
-    "other": "{count} moves not on your computer yet"
-   },
-   "screens": [
-    "pump.tab"
-   ],
-   "note": "Under Pump home's card while moves done on this phone have not reached the paired computer yet (it was out of reach): they go by themselves, in the background too. {count} is how many moves."
   },
   "pump.unwell": {
    "text": "I feel unwell",
@@ -20841,13 +20140,6 @@
     "pump.done"
    ],
    "note": "The Result's heading once today's pump opened the apps that waited."
-  },
-  "pumpfirst.door.caps": {
-   "text": "Pump first",
-   "screens": [
-    "pump.tab"
-   ],
-   "note": "Caps label of Pump home's Pump first card."
   },
   "pumpfirst.door.open": {
    "text": "Open for {minutes} minutes",
@@ -21293,16 +20585,13 @@
    },
    "screens": [
     "system",
-    "watch.session",
-    "desk.home"
+    "watch.session"
    ],
    "platforms": [
     "ios",
     "android",
     "watchos",
-    "wearos",
-    "macos",
-    "windows"
+    "wearos"
    ],
    "max": 90,
    "note": "The offer's line after a game on the computer ended (slice 35; these words since slice 48's double-check): {link} is the game's name as the match_end command carries it (Counter-Strike 2, Dota 2, League of Legends, Rocket League). Never a win or a loss. Pump home's offer card on the computer, a phone's notification and a watch's notice on its session screen say it alike; the computer's match-over card names the game alone since 2026-10-22."
@@ -21883,16 +21172,6 @@
    ],
    "note": "At the foot of the Saga's earlier chapters on the computer while older days are not shown yet."
   },
-  "saga.day": {
-   "text": "Your day",
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "Caps title of the Saga's tile with the day's strip, alone (Your day; Your day · 22 pumps until 2026-10-27, the day's moves the hero's number above it)."
-  },
   "saga.hero.spoken": {
    "text": "Chapter {n}, {date}: {count} moves",
    "args": {
@@ -21936,78 +21215,6 @@
    ],
    "note": "Read by VoiceOver and TalkBack for the day's hero: its chapter, its date said in full, its moves and its word ({quality}: Best day ever, Epic day, Rare day, Uncommon day or Common day)."
   },
-  "saga.home": {
-   "text": "Today's chapter",
-   "screens": [
-    "desk.home",
-    "pump.tab"
-   ],
-   "note": "Caps title of Pump home's card with today's moves and strip, which opens the Saga."
-  },
-  "saga.kind.cardio": {
-   "text": "Cardio",
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "A kind of move under the day's kinds bar, with its count: the cardio moves."
-  },
-  "saga.kind.mobility": {
-   "text": "Mobility",
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "A kind of move under the day's kinds bar, with its count: the stretching and mobility moves."
-  },
-  "saga.kind.strength": {
-   "text": "Strength",
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "A kind of move under the day's kinds bar, with its count: the strength moves (push, pull, legs, trunk)."
-  },
-  "saga.kind.yoga": {
-   "text": "Yoga",
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "A kind of move under the day's kinds bar, with its count: the yoga poses."
-  },
-  "saga.level": {
-   "text": "Level",
-   "screens": [
-    "log.tab",
-    "log.day",
-    "desk.log",
-    "desk.log.day"
-   ],
-   "note": "Caps label on the Saga's XP tile before the character's level: the level at the day's start, and when it rose an arrow glyph and the level at its end (Level 23 → 24), the numbers drawn after the word."
-  },
-  "saga.level.up": {
-   "text": "Level {from} to {to}",
-   "args": {
-    "from": "int",
-    "to": "int"
-   },
-   "screens": [
-    "log.tab",
-    "log.day",
-    "desk.log",
-    "desk.log.day"
-   ],
-   "note": "Read by VoiceOver and TalkBack for the Saga's XP tile when the character's level rose that day: its level at the day's start and at its end."
-  },
   "saga.move": {
    "text": "Move",
    "screens": [
@@ -22050,6 +21257,20 @@
    ],
    "note": "Caps label beside a day's big number: the moves done that game day, on the Saga, on an earlier day's shared card in place of Moves today, and the Quest Bill's total."
   },
+  "saga.moves.all": {
+   "text": "Show all {count} moves",
+   "args": {
+    "count": "int"
+   },
+   "screens": [
+    "log.tab",
+    "log.day",
+    "desk.log",
+    "desk.log.day"
+   ],
+   "note": "Under a day's first five moves in the Saga: shows the rest of them.",
+   "noPlural": true
+  },
   "saga.moves.today": {
    "text": "Moves today",
    "screens": [
@@ -22071,7 +21292,6 @@
   "saga.muscles": {
    "text": "Muscles",
    "screens": [
-    "desk.expedition.done",
     "desk.log",
     "desk.log.day",
     "desk.share",
@@ -22085,7 +21305,6 @@
   "saga.muscles.most": {
    "text": "Main muscles",
    "screens": [
-    "desk.expedition.done",
     "desk.log",
     "desk.log.day",
     "expedition.done",
@@ -22097,7 +21316,6 @@
   "saga.muscles.some": {
    "text": "Also worked",
    "screens": [
-    "desk.expedition.done",
     "desk.log",
     "desk.log.day",
     "expedition.done",
@@ -22138,24 +21356,9 @@
    "text": "No moves yet today",
    "screens": [
     "desk.home",
-    "desk.log",
-    "log.tab",
-    "pump.tab"
+    "desk.log"
    ],
    "note": "In place of today's big number before the game day's first move."
-  },
-  "saga.plan": {
-   "text": "{focus} plan",
-   "args": {
-    "focus": "string"
-   },
-   "screens": [
-    "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
-   ],
-   "note": "The legend of the white ticks on the day's kinds bar: the share of each kind the player's focus plans. {focus} is the focus's name from the game (Balanced, Strength, Endurance or Flexibility)."
   },
   "saga.pumps": {
    "text": "Pumps",
@@ -22228,7 +21431,8 @@
     "desk.log.day",
     "desk.share",
     "log.day",
-    "share.window"
+    "share.window",
+    "desk.log"
    ],
    "note": "Caps line over an earlier day's highlight when it holds a record and no unlock."
   },
@@ -22246,9 +21450,16 @@
    "text": "Share day",
    "screens": [
     "desk.log.day",
-    "log.day"
+    "log.day",
+    "desk.log"
    ],
-   "note": "The gold button at the top of an earlier day's page: opens the Share window on that day's card."
+   "note": "The gold button at the top of an earlier day's page: opens the Share window on that day's card.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "saga.share.today": {
    "text": "Share today",
@@ -22256,7 +21467,13 @@
     "desk.log",
     "log.tab"
    ],
-   "note": "The Saga's one gold button at its top: opens the Share window on today's day card."
+   "note": "The Saga's one gold button at its top: opens the Share window on today's day card.",
+   "platforms": [
+    "android",
+    "macos",
+    "windows",
+    "web"
+   ]
   },
   "saga.share.week": {
    "text": "Share week",
@@ -22344,11 +21561,27 @@
    ],
    "note": "Caps word under the day's strip: 22:00 to 03:59, the time of day the pumps over it started, its moves' total over them."
   },
+  "saga.times": {
+   "text": "{count} times",
+   "args": {
+    "count": "int"
+   },
+   "screens": [
+    "log.tab",
+    "log.day",
+    "desk.log",
+    "desk.log.day"
+   ],
+   "note": "Under a move's name in the Saga: how often the day did it, from two times up.",
+   "noPlural": true
+  },
   "saga.unit.move": {
    "text": "move",
    "screens": [
     "desk.log",
-    "log.tab"
+    "log.tab",
+    "desk.pump.done",
+    "desk.log.day"
    ],
    "note": "The unit word when the count is 1, beside an earlier chapter's moves in its row, the number drawn large (Chapter 11 · Mon 13 Oct · 44 moves). The number stands before it."
   },
@@ -22356,7 +21589,9 @@
    "text": "moves",
    "screens": [
     "desk.log",
-    "log.tab"
+    "log.tab",
+    "desk.pump.done",
+    "desk.log.day"
    ],
    "note": "The unit word when the count is not 1, beside an earlier chapter's moves in its row, the number drawn large (Chapter 11 · Mon 13 Oct · 44 moves). The number stands before it."
   },
@@ -22365,10 +21600,7 @@
    "screens": [
     "desk.home",
     "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab",
-    "pump.tab"
+    "desk.log.day"
    ],
    "note": "The unit word when the count is 1, beside the day's records, the number drawn large (the Saga's 3 records · 1 unlock, Pump home's line). The number stands before it."
   },
@@ -22377,10 +21609,7 @@
    "screens": [
     "desk.home",
     "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab",
-    "pump.tab"
+    "desk.log.day"
    ],
    "note": "The unit word when the count is not 1, beside the day's records, the number drawn large (the Saga's 3 records · 1 unlock, Pump home's line). The number stands before it."
   },
@@ -22388,9 +21617,7 @@
    "text": "unlock",
    "screens": [
     "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
+    "desk.log.day"
    ],
    "note": "The unit word when the count is 1, beside the day's unlocks, the number drawn large (3 records · 1 unlock): steps reached for the first time. The number stands before it."
   },
@@ -22398,9 +21625,7 @@
    "text": "unlocks",
    "screens": [
     "desk.log",
-    "desk.log.day",
-    "log.day",
-    "log.tab"
+    "desk.log.day"
    ],
    "note": "The unit word when the count is not 1, beside the day's unlocks, the number drawn large (3 records · 1 unlock): steps reached for the first time. The number stands before it."
   },
@@ -22588,12 +21813,11 @@
   "setup.experience.continue": {
    "text": "Continue",
    "screens": [
+    "desk.place",
     "desk.welcome.experience",
-    "desk.welcome.hero",
-    "setup.experience",
-    "desk.place"
+    "desk.welcome.hero"
    ],
-   "note": "The experience page's button: on to the first pump. On the computer also the place step's button while the game, a felt-unwell rest or a failed start holds the first pump back (on to Done), and the place window's (the pump goes on)."
+   "note": "The computer's experience page's button: on to its next step. Also the place step's button while the game, a felt-unwell rest or a failed start holds the first pump back (on to Done), and the place window's (the pump goes on)."
   },
   "setup.failure.broken": {
    "text": "That text is cut off or mistyped. Copy it again from the game.",
@@ -23827,46 +23051,6 @@
    ],
    "max": 24
   },
-  "watch.glance.stat.agility": {
-   "text": "Agi",
-   "screens": [
-    "watch.glance"
-   ],
-   "max": 4,
-   "note": "Agility, short, shown in capitals over its number."
-  },
-  "watch.glance.stat.intellect": {
-   "text": "Int",
-   "screens": [
-    "watch.glance"
-   ],
-   "max": 4,
-   "note": "Intellect, short, shown in capitals over its number."
-  },
-  "watch.glance.stat.spirit": {
-   "text": "Spi",
-   "screens": [
-    "watch.glance"
-   ],
-   "max": 4,
-   "note": "Spirit, short, shown in capitals over its number."
-  },
-  "watch.glance.stat.stamina": {
-   "text": "Sta",
-   "screens": [
-    "watch.glance"
-   ],
-   "max": 4,
-   "note": "Stamina, short, shown in capitals over its number."
-  },
-  "watch.glance.stat.strength": {
-   "text": "Str",
-   "screens": [
-    "watch.glance"
-   ],
-   "max": 4,
-   "note": "Strength, short, shown in capitals over its number."
-  },
   "watch.glance.title": {
    "text": "Today",
    "screens": [
@@ -23875,21 +23059,7 @@
     "watch.session"
    ],
    "max": 12,
-   "note": "The glance's title and the row that opens it: the muscles worked today and the five stats."
-  },
-  "watch.goal.hold": {
-   "text": "{goal}+ s",
-   "args": {
-    "goal": "int"
-   },
-   "noPlural": true,
-   "screens": [
-    "watch.ready",
-    "watch.summary",
-    "watch.count"
-   ],
-   "max": 8,
-   "note": "A hold's goal in seconds: the least the pump asks, with a plus for more (26+ s). Keep the plus after the number."
+   "note": "The glance's title and the row that opens it: the muscles worked today."
   },
   "watch.heart.none": {
    "text": "No heart rate yet",
@@ -24044,28 +23214,6 @@
    "max": 24,
    "note": "On the wrist's Legendary moment, under the move: the ladder and its step on the one scale of fourteen (Push · step 13)."
   },
-  "watch.link.connected": {
-   "text": "Connected to {name}",
-   "args": {
-    "name": "string"
-   },
-   "screens": [
-    "watch.session"
-   ],
-   "max": 40,
-   "note": "The helper link is up. {name}: the computer's name (\"David's MacBook Pro\"). Read out only (VoiceOver, TalkBack): the link's dot in the session screen's top row."
-  },
-  "watch.link.connecting": {
-   "text": "Connecting to {name}",
-   "args": {
-    "name": "string"
-   },
-   "screens": [
-    "watch.session"
-   ],
-   "max": 40,
-   "note": "The helper link's first request is on its way. {name}: the computer's name. Read out only (VoiceOver, TalkBack): the link's dot in the session screen's top row."
-  },
   "watch.link.localnetwork": {
    "text": "Allow Nearby devices for QuestPump in the watch's settings.",
    "screens": [
@@ -24076,20 +23224,6 @@
    ],
    "max": 70,
    "note": "The watch may not use the local network (Android's Nearby devices permission was refused), so its link to the helper waits. Nearby devices is the name of the permission in the watch's settings: use the watch's name in the language."
-  },
-  "watch.link.looking": {
-   "text": "Looking for {name}",
-   "args": {
-    "name": "string"
-   },
-   "screens": [
-    "watch.session"
-   ],
-   "platforms": [
-    "watchos"
-   ],
-   "max": 40,
-   "note": "Read out only: the watch looks the computer up by its name on the network. {name}: the computer's name."
   },
   "watch.link.newcode.iphone": {
    "text": "New code on {name}. Pair again on your iPhone.",
@@ -24517,30 +23651,6 @@
     "key": "NSMotionUsageDescription"
    }
   },
-  "watch.reading.cadence": {
-   "text": "Cadence",
-   "screens": [
-    "watch.running"
-   ],
-   "max": 20,
-   "note": "Read out only (VoiceOver, TalkBack): the name of the steps-a-minute number."
-  },
-  "watch.reading.distance": {
-   "text": "Distance",
-   "screens": [
-    "watch.running"
-   ],
-   "max": 20,
-   "note": "Read out only (VoiceOver, TalkBack): the name of the distance number."
-  },
-  "watch.reading.steps": {
-   "text": "Steps",
-   "screens": [
-    "watch.running"
-   ],
-   "max": 20,
-   "note": "Read out only (VoiceOver, TalkBack): the name of the steps number."
-  },
   "watch.report.title": {
    "text": "Report",
    "screens": [
@@ -24576,17 +23686,6 @@
    "max": 24,
    "note": "The watch summary's line after a clean counted set under the form's best (slice 42): {count} the clean reps, {best} the best that stands (31 clean · best 34)."
   },
-  "watch.result.game": {
-   "text": "{goal} · type your count in the game",
-   "args": {
-    "goal": "string"
-   },
-   "screens": [
-    "watch.summary"
-   ],
-   "max": 40,
-   "note": "A game move's result on the watch: its goal ({goal}, like 16+), and that the count is typed in the game."
-  },
   "watch.result.join": {
    "text": "{first} · {second}",
    "args": {
@@ -24612,18 +23711,6 @@
    "max": 12,
    "note": "In the rewards line: the level the pump reached when it rose."
   },
-  "watch.result.saved": {
-   "text": "{count} · goal {goal}",
-   "args": {
-    "count": "string",
-    "goal": "string"
-   },
-   "screens": [
-    "watch.summary"
-   ],
-   "max": 20,
-   "note": "A move's result on the watch: the count saved, then its goal ({goal} is like 16+): 18 · goal 16+."
-  },
   "watch.result.typecount": {
    "text": "Type your count in the game",
    "screens": [
@@ -24636,7 +23723,8 @@
    "text": "Open QuestPump on your phone, then try again.",
    "screens": [
     "watch.size",
-    "watch.session"
+    "watch.session",
+    "watch.pick"
    ],
    "max": 60,
    "note": "When the phone's rows did not come: the watch needs them once before its first pump, so the goals are the player's own."
@@ -24645,7 +23733,8 @@
    "text": "Getting your records from your phone…",
    "screens": [
     "watch.size",
-    "watch.session"
+    "watch.session",
+    "watch.pick"
    ],
    "max": 40,
    "note": "While the watch waits for its phone's rows before its first pump (a new watch app, or a pump started from the phone): the pump's goals come from them."
@@ -24653,6 +23742,7 @@
   "watch.running.done": {
    "text": "Done",
    "screens": [
+    "watch.count",
     "watch.running"
    ],
    "max": 18,
@@ -24711,6 +23801,62 @@
    "max": 10,
    "note": "A clock in whole minutes: the session's minutes in the session screen's top row (both watches), and on the Apple Watch a clock in Always On at a minute's cadence, where seconds would stand still. {count}: whole minutes."
   },
+  "watch.running.pace.easy": {
+   "text": "Easy and steady",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.easy), short enough to read mid-move."
+  },
+  "watch.running.pace.rung1": {
+   "text": "Quick and steady",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung1), short enough to read mid-move."
+  },
+  "watch.running.pace.rung2": {
+   "text": "Fast",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung2), short enough to read mid-move."
+  },
+  "watch.running.pace.rung3": {
+   "text": "Hard",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung3), short enough to read mid-move."
+  },
+  "watch.running.pace.rung4": {
+   "text": "Fast and light",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung4), short enough to read mid-move."
+  },
+  "watch.running.pace.rung5": {
+   "text": "Hard, land softly",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung5), short enough to read mid-move."
+  },
+  "watch.running.pace.rung6": {
+   "text": "Strong and hard",
+   "screens": [
+    "watch.running"
+   ],
+   "max": 22,
+   "note": "Under a steady move's clock on the wrist while it runs: the first words of its Ready's pace line (pump.pace.rung6), short enough to read mid-move."
+  },
   "watch.running.switch": {
    "text": "Switch sides",
    "screens": [
@@ -24718,17 +23864,6 @@
    ],
    "max": 18,
    "note": "Button on a one-sided move's first side: this side is done, the other starts."
-  },
-  "watch.running.target": {
-   "text": "of {time}",
-   "args": {
-    "time": "string"
-   },
-   "screens": [
-    "watch.running"
-   ],
-   "max": 12,
-   "note": "Under the running clock of a catch-up from the watch: the move's target time on this side, which the clock counts up to (the wrist gives one haptic there). {time}: minutes and seconds (\"0:45\")."
   },
   "watch.running.time": {
    "text": "Time {time}",
@@ -24738,9 +23873,6 @@
    "screens": [
     "watch.running"
    ],
-   "platforms": [
-    "watchos"
-   ],
    "max": 30,
    "note": "Read out only: the move's clock. {time}: minutes and seconds, or whole minutes in Always On."
   },
@@ -24749,7 +23881,6 @@
    "screens": [
     "watch.ready",
     "watch.session",
-    "watch.swap",
     "watch.unfinished"
    ],
    "max": 12,
@@ -24786,25 +23917,25 @@
    "note": "Button at the foot of the session screen: ends the play session (a confirmation follows). End session, never End alone, beside the running move's End move."
   },
   "watch.session.end.health": {
-   "text": "The workout goes to Apple Health with a segment for every move.",
+   "text": "Saves a workout to Apple Health.",
    "screens": [
     "watch.session"
    ],
    "platforms": [
     "watchos"
    ],
-   "max": 80,
+   "max": 40,
    "note": "The confirmation's line: the session is saved as one workout with a part for each move."
   },
   "watch.session.end.phone": {
-   "text": "The session goes to your phone for Health Connect.",
+   "text": "Saves a workout to Health Connect.",
    "screens": [
     "watch.session"
    ],
    "platforms": [
     "wearos"
    ],
-   "max": 80,
+   "max": 40,
    "note": "The confirmation's line: the watch sends the session to the phone, which saves it in Health Connect."
   },
   "watch.session.end.save": {
@@ -24836,25 +23967,6 @@
    ],
    "max": 30,
    "note": "The confirmation's question before the session ends."
-  },
-  "watch.session.extra": {
-   "text": "Pump now",
-   "screens": [
-    "watch.session"
-   ],
-   "max": 30,
-   "note": "Button with a computer paired: a pump of the watch's own (an app pump), beside the game's pumps."
-  },
-  "watch.session.extra.hint": {
-   "text": "Starts a pump now, without the game. The game gets it when it next loads.",
-   "screens": [
-    "watch.session"
-   ],
-   "platforms": [
-    "watchos"
-   ],
-   "max": 80,
-   "note": "Read out only (VoiceOver hint) for the extra pump button: its counts reach the game's records when the game next loads (a login or a reload of its interface)."
   },
   "watch.session.fromgame": {
    "text": "Waiting for the game",
@@ -24980,17 +24092,6 @@
    "max": 140,
    "legal": true,
    "note": "Shown before the watch asks for the heart-rate permission (Google Play's health apps policy). Legal wording: keep \"not a medical device\" whole."
-  },
-  "watch.start.pairedwith": {
-   "text": "Paired with {name}",
-   "args": {
-    "name": "string"
-   },
-   "screens": [
-    "watch.start"
-   ],
-   "max": 30,
-   "note": "A line under the start button: the computer the watch's helper link is paired with. {name}: the computer's name, as the helper reports it (\"David's MacBook Pro\")."
   },
   "watch.start.problem.ended": {
    "text": "The workout ended before it started.",
@@ -25290,14 +24391,6 @@
    ],
    "max": 100,
    "note": "Read out only (VoiceOver hint) for an unfinished move's row: a tap opens the move's Ready (since 2026-11-02, with Swap), and the game sees the move when it next loads (a login or a reload of its interface)."
-  },
-  "watch.unit.cadence": {
-   "text": "steps/min",
-   "screens": [
-    "watch.running"
-   ],
-   "max": 12,
-   "note": "A unit beside a number: steps a minute (cadence). Short, as a unit."
   },
   "watch.unit.steps": {
    "text": "steps",
@@ -25617,10 +24710,11 @@
    "text": "Pump ready",
    "max": 24,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
     "surface.live",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): the state while a work pump is due and its ask stands (the tray's state line, the card, the Lock Screen countdown, Android's tile)."
   },
@@ -25645,8 +24739,7 @@
     "menu.work",
     "menu.settings",
     "desk.work.sheet",
-    "desk.menu.work",
-    "desk.menu"
+    "desk.menu.work"
    ],
    "note": "Work mode (docs/plan.md slice 67): one length of Every in its Segmented, and the Menu row's value."
   },
@@ -25654,9 +24747,10 @@
    "text": "On a call",
    "max": 24,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "platforms": [
     "ios",
@@ -25670,8 +24764,9 @@
    "text": "In full screen",
    "max": 24,
    "screens": [
-    "WorkCard",
-    "desk.tray"
+    "pump.tab",
+    "desk.tray",
+    "desk.home"
    ],
    "platforms": [
     "macos",
@@ -25683,9 +24778,10 @@
    "text": "In a game",
    "max": 24,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "platforms": [
     "ios",
@@ -25699,8 +24795,9 @@
    "text": "Presenting",
    "max": 24,
    "screens": [
-    "WorkCard",
-    "desk.tray"
+    "pump.tab",
+    "desk.tray",
+    "desk.home"
    ],
    "platforms": [
     "android",
@@ -25713,8 +24810,9 @@
    "text": "Pump in progress",
    "max": 24,
    "screens": [
-    "WorkCard",
-    "desk.tray"
+    "pump.tab",
+    "desk.tray",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): a hold: a pump is open on this device."
   },
@@ -25722,9 +24820,10 @@
    "text": "Quiet hours",
    "max": 24,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): a hold: the player's quiet hours (the reminders' own)."
   },
@@ -25732,9 +24831,10 @@
    "text": "Resting today",
    "max": 24,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): a hold: the player said they feel unwell on this device; nothing asks until the next game day."
   },
@@ -25834,11 +24934,12 @@
    "text": "Later",
    "max": 12,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "pumpfirst.door",
     "work.shield",
     "watch.work",
-    "system"
+    "system",
+    "desk.home"
    ],
    "platforms": [
     "ios",
@@ -25855,10 +24956,11 @@
    "text": "Not banked: your progress was reset.",
    "max": 60,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "pumpfirst.door",
     "watch.work",
-    "system"
+    "system",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): Later could not bank: a reset came after the pump was due (on the watches too, where their Later asked the phone; on the phones also a notification in the place of the ask whose Later it answered outside the app)."
   },
@@ -25866,10 +24968,11 @@
    "text": "Not banked: pumps rest today.",
    "max": 60,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "pumpfirst.door",
     "watch.work",
-    "system"
+    "system",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): Later could not bank: the felt-unwell lock holds on the device that banks (on the watches too, where their Later asked the phone; on the phones also a notification in the place of the ask whose Later it answered outside the app)."
   },
@@ -25881,9 +24984,10 @@
    "noPlural": true,
    "max": 30,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "desk.tray",
-    "surface.work"
+    "surface.work",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): the state while the work clock counts: the minutes left to Every (the tray's state line, the ring's spoken label, Android's tile)."
   },
@@ -25899,10 +25003,11 @@
    "text": "Pump now",
    "max": 20,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "pumpfirst.door",
     "work.shield",
-    "desk.tray"
+    "desk.tray",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): opens the work pump that is due (the work card's gold button once the ring is full, the door's and the shield's primary, the tray's item while work mode runs)."
   },
@@ -25929,7 +25034,8 @@
   "work.start.mode": {
    "text": "Start work mode",
    "screens": [
-    "WorkCard"
+    "pump.tab",
+    "desk.home"
    ],
    "note": "Work mode (docs/plan.md slice 67): the compact button with the desk glyph that turns work mode on, on Pump home while work mode is off (Rapha, 2026-11-23: the full-width card was too prominent)."
   },
@@ -25937,9 +25043,10 @@
    "text": "Stop",
    "max": 12,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "surface.live",
-    "system"
+    "system",
+    "desk.home"
    ],
    "platforms": [
     "ios",
@@ -25950,11 +25057,20 @@
    ],
    "note": "Work mode (docs/plan.md slice 67): turns work mode off at once, without a confirm (the work card while on, the Lock Screen countdown's button)."
   },
+  "work.stop.mode": {
+   "text": "Stop work mode",
+   "max": 24,
+   "screens": [
+    "pump.tab",
+    "desk.home"
+   ],
+   "note": "The quiet button over Pump home's press while work mode runs; Start work mode stands in its place while it is off."
+  },
   "work.title": {
    "text": "Work mode",
    "max": 20,
    "screens": [
-    "WorkCard",
+    "pump.tab",
     "work.sheet",
     "menu.work",
     "menu.settings",
@@ -25963,7 +25079,8 @@
     "desk.work.sheet",
     "desk.menu.work",
     "desk.menu",
-    "system"
+    "system",
+    "desk.home"
    ],
    "platforms": [
     "ios",

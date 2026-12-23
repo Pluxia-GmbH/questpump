@@ -23,12 +23,11 @@ const CLOSING: f64 = 0.62;
 const TILES: u8 = 7;
 
 /// The count bar (`CountBar`, every move's since slice 66; the hold bar of slice 65): the step's range from 0 to its top
-/// (`range` where a step has none), its label's ladder and step in the step's quality, the posts at the goal, at the
-/// record before this set (none once that stands at the top or past it) and at the top, and the unit its words are in
-/// (`seconds`: m:ss, else a number).
+/// (`range` where a step has none), its step and the step's quality, the posts at the goal, at the record before this
+/// set (none once that stands at the top or past it) and at the top, and the unit its words are in (`seconds`: m:ss,
+/// else a number).
 #[derive(Serialize, Clone, PartialEq)]
 pub(in crate::pump) struct CountBar {
-	ladder: Option<&'static str>,
 	step: Option<i64>,
 	quality: Option<u8>,
 	goal: Option<i64>,
@@ -41,12 +40,11 @@ pub(in crate::pump) struct CountBar {
 impl CountBar {
 	fn of(ladder: u8, rung: u8, posts: Posts, held: i64) -> Self {
 		let Posts { goal, best, top, seconds } = posts;
-		let name = Some(facts().ladder_name(ladder)).filter(|n| !n.is_empty());
 		let step = facts().step(ladder, rung).map(i64::from);
 		let quality = Some(facts().rung_quality(ladder, i64::from(rung))).filter(|&q| q > 0);
 		let range = top.unwrap_or_else(|| goal.into_iter().chain(best).chain([held, 1]).max().unwrap_or(1));
 		let best = best.filter(|&b| top.is_none_or(|t| b < t));
-		Self { ladder: name, step, quality, goal, best, top, range, seconds }
+		Self { step, quality, goal, best, top, range, seconds }
 	}
 }
 
@@ -98,9 +96,9 @@ pub(in crate::pump) struct Saved {
 	pub(in crate::pump) covered: bool,
 }
 
-/// The step-up reveal (`StepReveal`) over the figure's room: the ladder's tiles (`from` the current step's, `to` the one
+/// The step-up reveal (`StepReveal`), alone on the stage: the ladder's tiles (`from` the current step's, `to` the one
 /// the save opened), the light from `at`, the next tile opening at `opens`, the fold into the unlock row at `folds`;
-/// `colour` where the step brings a new quality, which adds the rays.
+/// `colour` where the step brings a new quality, which bursts once more at its gem.
 #[derive(Serialize, Clone, PartialEq)]
 pub(in crate::pump) struct StepReveal {
 	at: i64,
@@ -119,13 +117,12 @@ pub(in crate::pump) struct StepReveal {
 
 /// What this save earned, once it is written: its rows (the move, the step it opened, its stats, its XP), each coming
 /// in at its instant in `rows_at`, after the reveal where one plays (the rows after the one its hero lands on a
-/// flight later), and the bar the reveal rolls over to (`next_bar`).
+/// flight later).
 #[derive(Serialize, Clone, PartialEq)]
 pub(in crate::pump) struct SavedEarned {
 	rows: Vec<Row>,
 	rows_at: Vec<i64>,
 	reveal: Option<StepReveal>,
-	next_bar: Option<CountBar>,
 }
 
 /// The pour as the page draws it: the count saved (`value`, in the bar's unit) against the dial's whole (`against`), the
@@ -356,18 +353,18 @@ impl Pour {
 			goals,
 			nexts: &[],
 			days: &run.days,
+			before: self.before.as_ref(),
 			after,
 		};
 		let mut rows = moved(&sets, &|m: &PlannedMove| run.max_set(m));
 		let before = self.before.as_ref();
 		let mut reveal = None;
-		let mut next_bar = None;
 		// the row the reveal's hero lands on
 		let mut lands = None;
 		if let Some(after) = after {
 			for (u, row) in unlocks(after, before) {
 				if reveal.is_none() && !row.reward.quiet() {
-					(reveal, next_bar) = self.reveal(now, u).unzip();
+					reveal = self.reveal(now, u);
 					lands = reveal.as_ref().map(|_| rows.len());
 				}
 				rows.push(row);
@@ -406,7 +403,7 @@ impl Pour {
 				},
 			)),
 		};
-		self.view.earned = Some(SavedEarned { rows, rows_at, reveal, next_bar });
+		self.view.earned = Some(SavedEarned { rows, rows_at, reveal });
 		// Reduce Motion, or a click that came before what the save earned: its end at once, with the jingle
 		if self.still || self.hurried {
 			self.land_all(now, self.still);
@@ -416,9 +413,8 @@ impl Pour {
 		None
 	}
 
-	/// The reveal of unlock `u` (`[ladder, rung, move, quality, …]`) where it is a step of this move's own ladder, with
-	/// the bar of the step it opened.
-	fn reveal(&self, now: i64, u: &[i64]) -> Option<(StepReveal, CountBar)> {
+	/// The reveal of unlock `u` (`[ladder, rung, move, quality, …]`) where it is a step of this move's own ladder.
+	fn reveal(&self, now: i64, u: &[i64]) -> Option<StepReveal> {
 		let motion = &*MOTION;
 		let (&ladder, &rung, &hero, &quality) = (u.first()?, u.get(1)?, u.get(2)?, u.get(3)?);
 		let (ladder, rung) = (u8::try_from(ladder).ok()?, u8::try_from(rung).ok()?);
@@ -446,7 +442,7 @@ impl Pour {
 		let colour = facts().rung_quality(ladder, i64::from(self.rung)) != quality;
 		let at = now + motion.pour_hold;
 		let step = i64::from(facts().step(ladder, rung)?);
-		let reveal = StepReveal {
+		Some(StepReveal {
 			at,
 			opens: at + motion.reveal_from,
 			folds: at + if colour { motion.reveal_end } else { motion.reveal },
@@ -459,11 +455,7 @@ impl Pour {
 			hero: Tile { quality: Some(quality), ..tile(hero) },
 			colour,
 			landed: false,
-		};
-		let w = facts().window(ladder, rung, hero);
-		let posts = Posts { goal: w.map(|w| w.lo), best: None, top: w.map(|w| w.hi), seconds: self.view.bar.seconds };
-		let bar = CountBar::of(ladder, rung, posts, 0);
-		Some((reveal, bar))
+		})
 	}
 
 	/// A click on the stage once the pour landed: the reveal at its end and every row in now, with the jingle still to

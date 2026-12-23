@@ -9,14 +9,14 @@
 // window hidden and wherever the film does not play (not yet downloaded, a broken file). A still in a colour other than
 // the crimson it is drawn in is recoloured once per colour (player.js `recolour`) into a kept ImageBitmap. The other
 // side of a side move is the figure mirrored; the edges of the square that cut the film's floor light fade out over the
-// FigureStage's fadeFraction, and the square is drawn `lighten` over what lies below (the plinth's glow on the
+// FigureStage's fadeFraction, and the square is drawn `lighten` over what lies below (the
 // stage's ground), so no box shows. A move the table lacks (a newer game's library) shows the move's glyph instead.
 //
 // `MoveFigure` is one figure, filling its square (qp-figure-stage's): `new MoveFigure()`, its element `el`, then
-// `show({move, side, colour, still, calm, paused, beat, from})` as often as the moment changes (side "other" mirrors;
-// colour "#RRGGBB", the crimson without one; still: the key pose only; calm: the loop at a stroll; beat and from: a set
-// of reps' beat in ms and its go in unix ms, both Rust's, for Big view's figure phased to the go) and `stop()` when it
-// goes.
+// `show({move, side, colour, still, calm, paused, once, beat, from})` as often as the moment changes (side "other"
+// mirrors; colour "#RRGGBB", the crimson without one; still: the key pose only; calm: the loop at a stroll; once: a
+// reaction's film, below; beat and from: a set of reps' beat in ms and its go in unix ms, both Rust's, for Big view's
+// figure phased to the go) and `stop()` when it goes.
 // `figureOf(move)` gives a move's numbers, `drawnBox(move, side)` its figure's box as drawn, `tileStill(move)` the
 // MoveTile's crop of its crimson still, and `pairOf`, `PairStill` the right-versus-wrong pair (qp-move-figure-pair);
 // each takes a pump move's `figureName` too, the move drawn with the implement that carries its load (the table's
@@ -31,6 +31,12 @@
 // key frame), and so it is as it plays again after anything stopped it (off screen, the window hidden), never starting
 // over.
 // Under Reduce Motion it stands on its key pose as every figure does; the count runs on the clock all the same.
+//
+// A reaction to a win (`once`, 2026-12-22: figures.json's extras with a film, `react_record`) plays its film from its
+// first frame one time and stands on its last, which its still shows: nothing is drawn before the film's first frame,
+// since the still there would show the end first, and a film that has none within `ONCE_WAIT_MS`, a window hidden and
+// Reduce Motion leave the still alone, for good (`stood`). `prepareOnce(names, colour)` readies such films ahead, held
+// until a figure takes them or `releaseOnce()`.
 
 import {get, subscribe} from "./bridge.js";
 import {addTint, recolour, shares} from "./player.js";
@@ -49,6 +55,8 @@ const SEEK_LEAD_MAX = 0.5;
 const STEER_MOST = 0.35;
 /** The least change of a film's rate worth setting (each setting may cost the decoder a frame). */
 const RATE_STEP = 0.005;
+/** How long a reaction waits for its film's first frame before its still stands in its place (ms). */
+const ONCE_WAIT_MS = 500;
 
 let table = get("figures") ?? null;
 const live = new Set();
@@ -84,8 +92,8 @@ function colourOf(hex) {
 
 /** A move's figure: its entry and its owner's numbers, mirrored as the pack mirrors it (`mirror` true); null without.
  * `move` is a library move's key, or "<key>.<gear>" (`figureName`): the move drawn with the implement that gear key
- * names, its own where the table has no figure of that gear; or an extra's name (the standard-bearer
- * `streak_banner`, slice 51), its still alone (`extra`). */
+ * names, its own where the table has no figure of that gear; or an extra's name (`extra`): the standard-bearer
+ * `streak_banner` (slice 51), its still alone, or a reaction to a win, with a film (`film`) that plays once. */
 export function figureOf(move) {
 	const [key, gear] = (move ?? "").split(".");
 	const own = table?.moves?.[key];
@@ -93,7 +101,8 @@ export function figureOf(move) {
 	const owner = entry && table.owners[entry.owner];
 	if (owner) return {...entry, box: owner.box, fade: owner.fade, tile: owner.tile};
 	const extra = table?.extras?.[key];
-	return extra ? {owner: key, key: 0, box: extra.box, fade: extra.fade, tile: extra.tile, extra: true} : null;
+	return extra ? {owner: key, key: 0, box: extra.box, fade: extra.fade, tile: extra.tile, extra: true,
+		film: Boolean(extra.loop)} : null;
 }
 
 /** A pump move's figure name (`figureOf`): its key, and the gear whose implement carries its load (the engine's
@@ -209,6 +218,54 @@ function stillIn(prefix, name, hex) {
 	return made;
 }
 
+/** A figure's colour as its stills and films take it: "#RRGGBB" in capitals, the crimson for anything else. */
+function hexOf(colour) {
+	return /^#[0-9A-Fa-f]{6}$/.test(colour ?? "") ? colour.toUpperCase() : table.crimson;
+}
+
+/** A film's <video>, muted and loading, its address kept in its data (`src`). */
+function videoOf(src) {
+	const video = document.createElement("video");
+	video.className = "qp-figure-video";
+	video.dataset.src = src;
+	video.crossOrigin = "anonymous";
+	video.muted = true;
+	video.playsInline = true;
+	video.preload = "auto";
+	video.setAttribute("aria-hidden", "true");
+	video.src = src;
+	return video;
+}
+
+/** Lets a film go: it stops, frees its decoder and leaves the page. */
+function free(video) {
+	video.pause();
+	video.removeAttribute("src");
+	video.load();
+	video.remove();
+}
+
+/** The reactions' films made ready ahead (`prepareOnce`), by their URL. */
+const ready = new Map();
+
+/** Readies the reactions `names` in `colour`: each one's film loading and its still recoloured; no film under Reduce
+ * Motion, which shows the still alone. Again with the same names changes nothing. */
+export function prepareOnce(names, colour) {
+	for (const name of names) {
+		const extra = table?.extras?.[name];
+		if (!extra) continue;
+		stillIn(table.stills, name, hexOf(colour)).catch((e) => console.error("figure:", e));
+		const src = extra.loop && !motion.matches ? url(table.films, `${name}.mp4`) : null;
+		if (src && !ready.has(src)) ready.set(src, videoOf(src));
+	}
+}
+
+/** Lets the films go that `prepareOnce` readied and no figure took. */
+export function releaseOnce() {
+	for (const video of ready.values()) free(video);
+	ready.clear();
+}
+
 /** A canvas's backing store at its CSS size in the screen's pixels; false while it has no size. */
 function fit(canvas) {
 	const scale = window.devicePixelRatio || 1;
@@ -271,10 +328,19 @@ export class MoveFigure {
 	/** Lets the figure go: its film stops and frees its decoder. */
 	stop() {
 		live.delete(this);
+		clearTimeout(this.wait);
 		this.resize.disconnect();
 		this.view.disconnect();
 		this.dropFilm();
 		this.shown = null;
+	}
+
+	/** A reaction stands from now on: its film ended, was cut short or never came. */
+	stand() {
+		clearTimeout(this.wait);
+		if (this.stood) return;
+		this.stood = true;
+		this.refresh();
 	}
 
 	/** The loop stands on its key pose: Reduce Motion, unless a tap plays its rep. */
@@ -296,14 +362,19 @@ export class MoveFigure {
 			return;
 		}
 		const mirror = mirrored(figure, w.side);
-		const hex = /^#[0-9A-Fa-f]{6}$/.test(w.colour ?? "") ? w.colour.toUpperCase() : table.crimson;
+		const hex = hexOf(w.colour);
 		this.shown = {figure, mirror, hex, fade: mirror ? mirroredFade(figure.fade) : figure.fade};
 		this.loadStill(figure.owner, hex);
-		const film = w.still || figure.extra ? null : url(table.films, `${figure.owner}.mp4`);
-		if (film) this.film(film, figure.key);
+		if (w.once && (w.still || motion.matches || !table.films || document.visibilityState !== "visible")) {
+			this.stood = true;
+		}
+		const plain = w.still || (figure.extra && (!w.once || !figure.film || this.stood));
+		const film = plain ? null : url(table.films, `${figure.owner}.mp4`);
+		if (film && w.once) this.filmOnce(film);
+		else if (film) this.film(film, figure.key);
 		else this.dropFilm();
 		const video = this.video;
-		if (video && this.ready) {
+		if (video && this.ready && !w.once) {
 			const phased = this.phaseAt(Date.now()) !== null;
 			// a phased film lasts one beat (its own length, but for the beat's whole milliseconds)
 			video.playbackRate = phased ? video.duration / (w.beat / 1000) : w.calm ? CALM_RATE : 1;
@@ -371,17 +442,8 @@ export class MoveFigure {
 	/** The film for `src`, started on its key pose (`key` seconds in), or in phase with the go where it is phased. */
 	film(src, key) {
 		if (this.video?.dataset.src === src) return;
-		this.dropFilm();
-		const video = document.createElement("video");
-		video.className = "qp-figure-video";
-		video.dataset.src = src;
-		video.crossOrigin = "anonymous";
-		video.muted = true;
+		const video = videoOf(src);
 		video.loop = true;
-		video.playsInline = true;
-		video.preload = "auto";
-		video.setAttribute("aria-hidden", "true");
-		[this.off.width, this.off.height] = [table.film.side, table.film.side];
 		video.addEventListener("loadedmetadata", () => {
 			const phased = this.phaseAt(Date.now() + this.seekCost * 1000);
 			this.seek(phased ?? Math.min(key, Math.max(0, video.duration - 0.05)));
@@ -407,6 +469,29 @@ export class MoveFigure {
 			this.dropFilm();
 			this.paint();
 		}, {once: true});
+		this.take(video);
+	}
+
+	/** A reaction's film for `src`, the one made ready ahead where there is one, played from its first frame one time. */
+	filmOnce(src) {
+		if (this.video?.dataset.src === src) return;
+		const video = ready.get(src) ?? videoOf(src);
+		ready.delete(src);
+		// at its end, and wherever anything else stops it
+		const stand = () => this.video === video && this.stand();
+		for (const event of ["pause", "ended", "error"]) video.addEventListener(event, stand, {once: true});
+		this.take(video);
+		this.ready = true;
+		this.frames();
+		video.play().catch(stand);
+		clearTimeout(this.wait);
+		this.wait = setTimeout(() => this.framed || stand(), ONCE_WAIT_MS);
+	}
+
+	/** Shows `video` in the film's place from now on. */
+	take(video) {
+		this.dropFilm();
+		[this.off.width, this.off.height] = [table.film.side, table.film.side];
 		this.video = video;
 		this.ready = false;
 		this.framed = false;
@@ -414,7 +499,6 @@ export class MoveFigure {
 		this.seekStart = null;
 		this.seekCost = 0;
 		this.el.append(video);
-		video.src = src;
 	}
 
 	/** A tap's one rep is over: back to the key pose. */
@@ -438,7 +522,7 @@ export class MoveFigure {
 		const next = () => {
 			if (this.video !== video) return;
 			this.framed = true;
-			if (!video.paused) this.phase();
+			if (!video.paused && !this.wanted.once) this.phase();
 			this.paint();
 			if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(next);
 			else requestAnimationFrame(next);
@@ -453,11 +537,7 @@ export class MoveFigure {
 		this.ready = false;
 		this.framed = false;
 		this.filmDrawn = false;
-		if (!video) return;
-		video.pause();
-		video.removeAttribute("src");
-		video.load();
-		video.remove();
+		if (video) free(video);
 	}
 
 	clear() {
@@ -477,7 +557,8 @@ export class MoveFigure {
 		if (!filmShows && this.filmDrawn) return;
 		if (!fit(this.canvas)) return;
 		const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
-		if (!filmShows && !this.still) return;
+		// a reaction whose film is still to come shows nothing yet: its still is the pose it ends on
+		if (!filmShows && (!this.still || (this.wanted.once && !this.stood))) return;
 		this.clear();
 		ctx.save();
 		if (shown.mirror) ctx.setTransform(-1, 0, 0, 1, W, 0);
@@ -528,7 +609,7 @@ export class PairStill {
 	}
 
 	show(pair, which, hex) {
-		const colour = /^#[0-9A-Fa-f]{6}$/.test(hex ?? "") ? hex.toUpperCase() : table.crimson;
+		const colour = hexOf(hex);
 		const key = `${pair.owner}.${which}#${colour}`;
 		this.pair = pair;
 		if (this.key === key) return this.paint();

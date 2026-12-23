@@ -6,18 +6,17 @@
 // 2026-10-25, whose end handed the focus back and closed the window until then), with the window in front and shown,
 // never over a pump's or the welcome's cover nor over another window (it waits for that one's `qp-closed`), and never
 // into a page the player reads
-// (a best day a later log brings waits for the window's next coming forward), a modal page on the iron ground with slow
-// gold rays, sized to the window so its Close shows at the default size: Ding!, the banner bar, New best day, the
-// banner bar, the day's moves with the knight (the jumping jacks' key pose, arms up) behind the number's foot, its
-// helmet and arms clear of the digits, Moves in one day, Your old best: N · date, the gold Share it (the Share window
-// on today's Saga card in Story, for that opening alone) and the quiet Close (Escape too); it opens at its top, and
-// where the window is too short for it (a large zoom) it scrolls with a fade at its foot that says more is below. Rust
-// hears it showed as it shows (`log.best {day}`,
+// (a best day a later log brings waits for the window's next coming forward), a modal page sized to the window so its
+// Close shows at the default size: New best day, the knight (the jumping jacks' key pose, arms up), the day's moves in
+// gold, Moves in one day, Your old best: N · date, the gold Share it (the Share window on today's Saga card in Story,
+// for that opening alone) and the quiet Close (Escape too), the knight on the left of the rest on a wide window; it
+// opens at its top, and where the window is too short for it (a large zoom) it scrolls with a fade at its foot that
+// says more is below. Rust hears it showed as it shows (`log.best {day}`,
 // as the phones mark it), so a quit or a closed window never shows it twice that game day; a pump starting, the
 // felt-unwell lock or a new game day closes it, and its close says `qp-closed` as a window's does (the reminder offer
-// waits for it). While it shows or is due, the Saga's reveal waits (`momentDue`) and plays once it closes. The bars
-// slide in, the number counts up and pops, the rays turn (sagaReveal, digitPop, fanfareBars, bestDayRays; Reduce
-// Motion: the still page, the sound kept), with the milestone sound once. It shows the number and awards nothing: no
+// waits for it). While it shows or is due, the Saga's reveal waits (`momentDue`) and plays once it closes. The
+// number counts up and pops (sagaReveal, digitPop; Reduce Motion: it stands, the sound kept), with the milestone sound
+// once. It shows the number and awards nothing: no
 // XP, title, badge, countdown or dare.
 
 import {get, intent, subscribe} from "../../lib/bridge.js";
@@ -32,7 +31,7 @@ import {openShare} from "../../lib/share.js";
 import {h} from "../../kit/element.js";
 import {context} from "./chapter.js";
 
-/** The knight behind the number: the jumping jacks' key pose, arms up. */
+/** The knight: the jumping jacks' key pose, arms up. */
 const KNIGHT = "jumping_jacks";
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -41,15 +40,11 @@ function moment(best, share, done) {
 	const count = h("span", {class: "qp-best-number", text: number(best.moves)});
 	const close = () => dialog.close();
 	const dialog = h("dialog", {class: "qp-best", "aria-label": `${t("best.title")}: ${number(best.moves)}`},
-		h("div", {class: "qp-best-rays", "aria-hidden": "true"}),
 		h("div", {class: "qp-best-page"},
-			h("p", {class: "qp-best-ding", text: t("best.ding")}),
-			h("qp-art", {name: "banner_bar", class: "qp-best-bar"}),
-			h("h1", {class: "qp-best-title", text: t("best.title")}),
-			h("qp-art", {name: "banner_bar", class: "qp-best-bar"}),
-			h("div", {class: "qp-best-stage", "aria-hidden": "true"},
-				h("qp-figure-stage", {move: KNIGHT, still: true}), count),
-			h("p", {class: "qp-best-label", text: t("best.label")}),
+			h("h1", {class: "qp-type-display qp-best-title", text: t("best.title")}),
+			h("qp-figure-stage", {move: KNIGHT, still: true, "aria-hidden": "true"}),
+			count,
+			h("p", {class: "qp-type-heading", text: t("best.label")}),
 			h("p", {class: "qp-type-meta qp-best-old", text: t("best.old",
 				{count: best.oldBest.moves, date: shortDate(best.oldBest.day)})}),
 			h("div", {class: "qp-best-foot"},
@@ -57,8 +52,8 @@ function moment(best, share, done) {
 					close();
 					share();
 				}}),
-				h("qp-quiet-button", {label: t("common.close"), "on:click": close})),
-			h("div", {class: "qp-best-more", "aria-hidden": "true"}, h("i", {class: "qp-chevron"}))),
+				h("qp-quiet-button", {label: t("common.close"), "on:click": close}))),
+		h("div", {class: "qp-best-more", "aria-hidden": "true"}, h("i", {class: "qp-chevron"})),
 		h("div", {class: "qp-unseen", "aria-live": "polite", "data-live": ""}));
 	// the fade at the foot while more of the page is below (a window too short for it)
 	const below = () => dialog.classList.toggle("qp-best-below",
@@ -83,7 +78,6 @@ function moment(best, share, done) {
 	sized.observe(dialog.querySelector(".qp-best-page"));
 	feedback("milestone");
 	if (!motion.matches) {
-		dialog.classList.add("qp-best-in");
 		roll(count, 0, best.moves, "saga-reveal");
 	}
 	return dialog;
@@ -121,7 +115,7 @@ function startBest() {
 			const log = get("log");
 			const words = get("book.words");
 			if (log && words) {
-				openShare({kind: "day", day: log.today, ctx: context(words, get("book"), log.plan), card: "saga",
+				openShare({kind: "day", day: log.today, ctx: context(words, get("book")), card: "saga",
 					format: "story"});
 			}
 		};

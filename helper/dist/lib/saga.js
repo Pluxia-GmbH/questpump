@@ -1,18 +1,15 @@
-// The Saga's words and shapes (the Saga, 2026-10-15; contract/fixtures/history.json `saga`, questpump-desk/src/saga.rs), shared by
-// the Saga's pages (views/log), Pump home's today's chapter (views/home) and the share cards (lib/share.js), so a day
+// The Saga's words and shapes (the Saga, 2026-10-15; contract/fixtures/history.json `saga`,
+// questpump-desk/src/saga.rs), shared by the Saga's pages (views/log) and the share cards (lib/share.js), so a day
 // reads alike on every one: its chapter and date, its word in its tone, a set as the Log writes it, the parts of the
-// day, the units drawn small beside a large number, the strip's bars placed on the 24 hours, and what a screen reader
-// hears for a day and for its strip. Every key is named by its literal, so the copy's lint finds it.
+// day, the units drawn small beside a large number, the cards' strip's bars placed on the 24 hours, and what a screen
+// reader hears for a day. Every key is named by its literal, so the copy's lint finds it.
 
 import {t} from "./copy.js";
 import {amount, lifted} from "../views/pump/words.js";
-import {LOCALE} from "./format.js";
+import {LOCALE, clock} from "./format.js";
 
 /** The kinds of moves in the strip's order from its axis (library.json's blocks). */
 export const KINDS = ["strength", "cardio", "mobility", "yoga"];
-
-/** The kinds' words, by their place in KINDS. */
-export const KIND_WORDS = [t("saga.kind.strength"), t("saga.kind.cardio"), t("saga.kind.mobility"), t("saga.kind.yoga")];
 
 /** The parts of the day by the hour a pump started (rule 9), in the strip's order. */
 export const PARTS = ["morning", "afternoon", "evening", "night"];
@@ -116,12 +113,6 @@ export function heroSpoken(day) {
 	return quality ? t("saga.hero.spoken.quality", {...args, quality}) : t("saga.hero.spoken", args);
 }
 
-/** What a screen reader hears for a day's strip: each part with moves and its total. */
-export function stripSpoken(buckets) {
-	return PARTS.map((part, i) => [part, buckets[i]]).filter(([, n]) => n > 0)
-		.map(([part, n]) => t("saga.strip.spoken", {part: partWord(part), count: n})).join(", ");
-}
-
 /** What a screen reader hears for a day of the week's bars: "Tuesday: 12 moves". */
 export function weekdaySpoken(day, moves) {
 	return t("saga.strip.spoken", {part: WEEKDAY.format(noon(day)), count: moves});
@@ -133,7 +124,7 @@ const BIG = {
 	week: [() => t("saga.move.week"), () => t("saga.moves.week")],
 };
 
-/** The caps label beside a day's big number (`what`: "day" an earlier day's, "today", "week"), singular for 1: "Move",
+/** The label beside a day's big number (`what`: "day" an earlier day's, "today", "week"), singular for 1: "Move",
  * "Moves today", "Move this week". */
 export function movesLabel(count, what) {
 	const [one, many] = BIG[what];
@@ -155,6 +146,30 @@ export function unit(count, what) {
 /** A set as the Log writes it: a hold's m:ss, a loaded set's "20 kg × 8" (each hand's with `each`), else its count. */
 export function setWords(set, hold, each) {
 	return set.load != null ? lifted(set.load, set.value, each) : amount(set.value, hold);
+}
+
+/** A counted set's answer's words beside its count (`answer`: 1 Form slipped, 2026-10-19; 2 Not all out, slice 53). */
+const SAID = {1: "log.result.slipped", 2: "log.result.notallout"};
+
+/** What a move did, shown and spoken with its unit: the typed count (with its weight, a loaded move's in each hand
+ * where `each`), a counted set's count or Not counted (with "form slipped" or "not all out" where it was saved so),
+ * else its seconds as a clock; none for a rep move done without a count. */
+export function doneWords(m, each) {
+	const has = m.reps !== undefined && m.reps !== null;
+	if (m.counted) {
+		const shown = has ? number(m.reps) : t("pump.count.none");
+		const spoken = has ? t("log.reps", {count: m.reps}) : shown;
+		const said = SAID[m.answer];
+		return said ? {shown: t(said, {value: shown}), spoken: t(said, {value: spoken})} : {shown, spoken};
+	}
+	if (has) {
+		if (m.load == null) return {shown: number(m.reps), spoken: t("log.reps", {count: m.reps})};
+		const weighed = lifted(m.load, m.reps, each);
+		return {shown: weighed, spoken: weighed};
+	}
+	if (m.seconds <= 0) return null;
+	const time = t("kit.objective.spoken.time", {seconds: m.seconds});
+	return {shown: clock(m.seconds), spoken: m.hold ? t("log.held", {time}) : time};
 }
 
 /** The strip's 24 hours from the day's turn, in minutes. */
@@ -237,7 +252,7 @@ export function stripWords(parts, ends, width, gap) {
 /** The middles of words on one line (`items` {x, width}: each one's wanted middle and its width), moved apart so
  * none comes within `gap` of the next and all stay between `left` and `right` (the strip's part names between its
  * ends' times). */
-export function spread(items, left, right, gap) {
+function spread(items, left, right, gap) {
 	const xs = items.map((i) => i.x);
 	for (let i = 0; i < items.length; i += 1) {
 		const least = i === 0 ? left + items[i].width / 2 : xs[i - 1] + (items[i - 1].width + items[i].width) / 2 + gap;

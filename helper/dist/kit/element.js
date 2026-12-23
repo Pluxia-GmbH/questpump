@@ -120,6 +120,19 @@ export function token(el, name) {
 	return value;
 }
 
+/** Calls `fn(width)` whenever `el`'s width in whole px is a new one, a frame after the observer's report: a drawing
+ * that sets its own height inside the report would leave that change undelivered, which the browser says as an error
+ * ("ResizeObserver loop"). A width of 0 (out of sight) says nothing. */
+export function onWidth(el, fn) {
+	let known = 0;
+	new ResizeObserver(() => requestAnimationFrame(() => {
+		const width = Math.round(el.clientWidth);
+		if (!width || width === known) return;
+		known = width;
+		fn(width);
+	})).observe(el);
+}
+
 /** The animation an element runs now, in ms (0 for none): a step that waits for its end waits no longer than this, since
  * a window the system hides runs no animation and so ends none. */
 export function animationMs(el) {

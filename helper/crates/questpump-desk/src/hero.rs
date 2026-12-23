@@ -1,4 +1,4 @@
-//! Hero on the computer (docs/ui.md, "Hero, the Book and the Log"; slices 27 and 30 on the phones, iOS `SheetTab`,
+//! Hero on the computer (docs/ui.md, "Hero, the Book and the Saga"; slices 27 and 30 on the phones, iOS `SheetTab`,
 //! `HeroPages` and `FocusWindow`, Android's twins): the game's own sheet once the player has one (the newest
 //! character's, as `GET /v1/sheet` serves it) and the app's own fold otherwise (the engine's `summary`, which
 //! `home.rs` keeps), from the same rows; the body map lit by muscle from both (the core's `HeroBody`: each muscle
@@ -6,7 +6,7 @@
 //! rested part, the title (on the app's own sheet chosen in the title window among the titles its fold holds earned,
 //! kept in the shared body, which the engine's profile takes) and the beast, the focus (a row: `hero.focus` writes it
 //! through the engine's `focus_row` and `Session::keep_computer`; at QP 10 the focus window asks once a launch, as an
-//! app pump that ended done leaves the screen, as the phones' `HomeView.askFocus`), the streak's chip, and the pages a
+//! app pump that ended done leaves the screen, as the phones' `HomeView.askFocus`), and the pages a
 //! muscle, a stat and the level open, their ladder lines from the engine's Book rows (`questpump_engine::BookLadder`,
 //! the phones' `HeroBody.ladder`) with only a muscle's own move picked here. Pro's charts on those pages (the
 //! `hero.charts` topic: the level, the stats and their weekly gains, each muscle's best rung and its moves per week,
@@ -19,8 +19,8 @@
 //! rested XP, the ladders a page lists); a file that does not read shows Hero and Pump home without its words or facts.
 //! The page words the rest through copy.js.
 //!
-//! The `hero` topic: `{summary, own, source, name, title, title_key, titles, grammar, level, beast, focus, focuses,
-//! ask_focus, streak, stats, figure, muscles, pro}` (`HeroView`: each muscle and each stat carries its page's ladder
+//! The `hero` topic: `{summary, own, name, title, title_key, titles, grammar, level, beast, focus, focuses,
+//! ask_focus, stats, figure, muscles, pro}` (`HeroView`: each muscle and each stat carries its page's ladder
 //! lines, a muscle how to raise it); `hero.charts`: `HeroCharts` or null. Intents: `hero.focus {focus}` (a focus code
 //! of contract/sheet.json's `focus`), `hero.focus.asked` (the QP 10 ask showed: not again this launch) and `hero.title
 //! {key}` (a title's key of contract/sheet.json's `titles`, or null for none).
@@ -39,7 +39,6 @@ use serde_json::Value;
 use super::Intent;
 use super::facts::{self, Facts, Focus, facts};
 use super::history::{self, GameDay};
-use super::home::Board;
 use super::menu_pages::setup::stamped;
 use super::seams::StoreMark;
 use crate::{Desk, Platform};
@@ -738,14 +737,6 @@ fn lines(f: &Facts, ids: Vec<u8>, ladders: &[BookLadder], muscle: Option<u8>, ow
 
 // The topic ------------------------------------------------------------------------------------------------------------
 
-/// Whose sheet Hero shows: the app's own on this computer, or the game's, folded at `at` (unix seconds).
-#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-enum Source {
-	Computer,
-	Game { at: i64 },
-}
-
 /// The level line: the level, the XP into it over what it needs, the Paragon rank past the cap, the rested XP now.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 struct XpLine {
@@ -804,13 +795,6 @@ enum Raise {
 	Top { quality: String },
 }
 
-/// The streak's chip while a streak runs.
-#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
-struct StreakChip {
-	days: i64,
-	tokens: i64,
-}
-
 /// A title the title window offers: its key (the profile's `title`) and its name.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 struct TitleChoice {
@@ -825,7 +809,6 @@ struct HeroView {
 	summary: bool,
 	/// The sheet is the app's own on this computer (no game sheet yet).
 	own: bool,
-	source: Source,
 	/// The character's name on the game's sheet; none on the app's own (the page says "Your hero").
 	name: Option<String>,
 	title: Option<String>,
@@ -845,7 +828,6 @@ struct HeroView {
 	/// on a bare open, over a pump or under the first five minutes), while Hero shows the app's own sheet at the level
 	/// or above, no focus row is folded (its summary names none) and no felt-unwell lock holds.
 	ask_focus: Option<i64>,
-	streak: Option<StreakChip>,
 	stats: Vec<StatCell>,
 	/// The body map's figure: female or male.
 	figure: &'static str,
@@ -857,14 +839,13 @@ struct HeroView {
 }
 
 /// What Hero's view is made of: the game's sheet (none before the game painted one), the app's own fold's summary and
-/// what its state says, its Book rows and the titles it holds earned, the streak's board, Pro, and the QP 10 ask.
+/// what its state says, its Book rows and the titles it holds earned, Pro, and the QP 10 ask.
 struct HeroFrom<'a> {
 	game: Option<&'a GameSheet>,
 	own_summary: Option<&'a Summary>,
 	own: Own<'a>,
 	ladders: &'a [BookLadder],
 	titles: &'a [u8],
-	board: &'a Board,
 	/// The week's omen (`Engine::embers`, slice 54): the vault card's title.
 	omen: Option<&'a str>,
 	pro: bool,
@@ -1000,7 +981,6 @@ fn hero_view(from: &HeroFrom, now: i64) -> HeroView {
 	HeroView {
 		summary: shown.is_some(),
 		own: game.is_none(),
-		source: game.map_or(Source::Computer, |g| Source::Game { at: g.summary.at }),
 		name: game.and_then(|g| g.name.clone()),
 		title: title.map(|t| t.name.clone()),
 		title_key: title.map(|t| t.key.clone()),
@@ -1011,7 +991,6 @@ fn hero_view(from: &HeroFrom, now: i64) -> HeroView {
 		focus,
 		focuses: f.sheet.focus.clone(),
 		ask_focus: from.ask_focus,
-		streak: (from.board.days > 0).then_some(StreakChip { days: from.board.days, tokens: from.board.tokens }),
 		stats,
 		figure: if shown.and_then(|s| s.body.as_deref()) == Some("female") { "female" } else { "male" },
 		muscles,
@@ -1129,7 +1108,7 @@ fn charts(sheets: &[&Summary], reset: Option<i64>, counted: Counted, day: &GameD
 
 impl<P: Platform> Desk<P> {
 	/// The `hero` topic now, and `hero.charts` while Pro holds.
-	pub fn publish_hero(&mut self, sheet: &Sheet, board: &Board, now: i64) {
+	pub fn publish_hero(&mut self, sheet: &Sheet, now: i64) {
 		let f = facts();
 		let game = self.game_shown(sheet);
 		let pro = self.pro_on() == Some(true);
@@ -1149,7 +1128,6 @@ impl<P: Platform> Desk<P> {
 			own: Own { records: &self.home.records, seen: &self.home.days.done, set_aside: &self.home.set_aside },
 			ladders: &self.home.ladders,
 			titles: &self.home.titles,
-			board,
 			omen: self.home.embers.as_ref().and_then(|e| e.omen.as_deref()),
 			pro,
 			ask_focus,

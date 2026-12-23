@@ -1,37 +1,22 @@
-// A step's card on the computer (slice 36's design, built in slice 38; docs/ui.md, "The step's card"; the phones'
-// StepCard, ladders.step_card): its header the step's move in its quality's colour with its QualityWord (a ladder that
-// waits whole too, its note under it: "Not open yet", the setup's or the list's); on a step above the player's whose
-// own move its Start does not run (the next step, a step ahead, a family not open yet) the ahead line ("Above your
-// step for now") with the move's How to and
-// its stop line; the figure on every step, pausable; on an owned step how it was reached; on a step the player has its
-// mastery after its groups (slice 42: when it was mastered, or under Master this step how many of its moves reached
-// their top with its pips, 2026-10-29); the step's measure, on every step: a strength or hold step's record and range
-// and the player's step's stars as the cells of a still StatStrip (2026-10-29: "Record 22 · Range 20-30" as one line
-// until then), a counted cardio step's clean days of 30 s all out with the shown form's best clean count, a timed one's
-// Pace with its full moves under it off the player's step and the ladder's top, slice 52, each once a card, and the goal
-// pose a climb line names; on a ladder of the Stamina Ledger's holds the player's step's Now row; a ladder back from a
-// break its placing line; on a step above the player's what reaching it takes (the climb or the Path's need, with its
-// count and DayPips and its path's stages as rows) or what holds it (the setup, the list, a pain flag); then the step's
-// moves in three groups (slice 42, "The steps' order"): Your main move, To step up on the player's step (what opens the
-// next step, its path's stages, the needs and the checks the climb waits for, 2026-10-29), Then, for the next step on a
-// step above it (its path's stages in order, each in its state: done, open, waiting with what opens it, skipped with
-// why), For variety (the other moves, folded past six under one row with no label over it); each step of another
-// ladder the climb waits for with a check or a dash and, while it waits,
-// its waits line (the engine's ns.NeedDone and ns.NeedAt, `needs`; no mark where the engine did not answer), an `any`
-// group as one row, each such step a button to its card, which takes this one's place; each stretch check the climb or a stage waits for as a check row with "Do the check" (slice 42);
-// the Helps row where the step's move names a pose that helps it; the one Start (a StartBlock: its label and lines by
-// ns.StartFor, greyed with its reason by the pump's gate, in its block with the tile of the move it trains wherever
-// that is not the move the card shows, "Train with" on the player's own step and "To get here" elsewhere; a refused
-// one's lines and their link rows), and beside it on the player's own cardio step the Long Haul (slice 55); a timed
-// cardio climb from the player's step reads as its Full moves row with its DayPips and, with Pro, its date at the row's
-// end, as a hold climb's line ends in it (slice 52); then, quieter, the steps it opens on other ladders as buttons, the
-// ladder's top (but on its top step), the weight line, what one more piece of the setup opens there, and the Ladder
-// page row. Every group's move shows in place in the card with its own Start and Back to the step, never a modal
-// window, which would take the focus the card closes on. Every word comes from views/book/steps.js over the Book's own
-// fields. A ladder's page and the list show it in the kit's Window from the foot, which a click on its dim closes
-// (beside its step on a talent tree's board until 2026-10-29, when the ladders' paths took the trees' place). Opened
-// from a tapped step (a ladder page's path step, an Up next or a list row) or a Moves tile, the card's Window and the move's window grow out of it and shrink back into it as the
-// player closes them (`origin`, slice 46; lib/grow.js).
+// A step's card on the computer (docs/ui.md, "The step's card"; the phones' StepCard, ladders.step_card), in the kit's
+// Window from the foot, which a click on its dim closes: the step's move as its heading in its quality's colour, its
+// figure the largest thing, and under it its quality with the step's pips. A step above the player's whose own move its
+// Start does not run says so and shows its How to and its stop line; a ladder that waits whole says why. Then how the
+// step was reached, its measure (its record and range, a counted cardio step's clean days, a timed one's Pace, a pose's
+// goal pose), its stars once anything is measured, and what opens the next step (To step up on the player's own) or what
+// reaching this one takes: the climb's line with its day pips and, with Pro, its date (slice 52), the path's stages in
+// order (slice 42), the steps of other ladders it waits for, each a row to that step's card in this one's place, and the
+// stretch checks with "Do the check"; its mastery; the pose that helps it; For variety, the step's other moves (folded
+// past six). Every move is one row, tile and words, and shows in place in the card with its own Start and Back to the
+// step, never a modal window, which would take the focus the card closes on. The rest folds under "More on this step":
+// the steps it opens on other ladders, the ladder's top, the weights, what one more piece of the setup opens, the
+// ladder's page. At its foot the one Start (a StartBlock: its label and lines by ns.StartFor, greyed with its reason by
+// the pump's gate, in its block with the tile of the move it trains wherever that is not the move the card shows,
+// "Train with" on the player's own step and "To get here" elsewhere; a refused one's lines and their link rows), and
+// beside it on the player's own cardio step the Long Haul (slice 55). Every word comes from views/book/steps.js over the
+// Book's own fields. Opened from a tapped step (a ladder page's path step, a list row) or a Moves tile, the card's
+// Window and the move's window grow out of it and shrink back into it as the player closes them (`origin`, slice 46;
+// lib/grow.js).
 
 import {get, intent, subscribe} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
@@ -41,8 +26,8 @@ import {h, qualityName} from "../../kit/element.js";
 import {howAndTips, markLine, stopLine} from "../../kit/move-how.js";
 import {lifted} from "../pump/words.js";
 import {
-	MOVE, SETUP, aboveReach, amount, factsOf, follow, guideOf, moveName, moveValue, qualityWord, recordOf, spanWords,
-	switches, tileQuality, valueWords,
+	LADDER, MOVE, SETUP, aboveReach, amount, factsOf, follow, guideOf, moveName, moveValue, qualityLine, qualityWord, recordOf,
+	spanWords, switches, tile, tileQuality, valueWords,
 } from "./common.js";
 import {
 	checkWords, chipWords, climbWords, closedLine, heldBy, kindOf, ladderOf, linksOf, masteryLine, needLine, needOf,
@@ -76,20 +61,15 @@ function forecastOf(book, lad) {
 		{span: spanWords(lad.row.forecast)})});
 }
 
-/** A still StatStrip of the card's measure (2026-10-29) holding `cells` ({value, name} or {stars, name}; a null one
- * left out), none where none stands. */
-function statStrip(cells) {
-	const shown = cells.filter(Boolean);
-	if (!shown.length) return [];
-	const strip = h("qp-stat-strip", {still: true});
-	strip.cells = shown;
-	return [strip];
+/** The player's step's stars; none before anything is measured, where they would be zeros that say nothing. */
+function starsOf(w, lad, st) {
+	if (st.state.stars == null || lad.row.ring?.fill == null) return [];
+	return [h("qp-rung-stars", {stars: st.state.stars, total: w.words.stars})];
 }
 
-/** The step's own measure under its figure, on every step: a strength or hold step's record and its window's range as
- * the cells of a still StatStrip (its range alone before the first), the player's step's stars its third cell (alone on
- * another step's measure); a counted cardio step's clean days of 30 s all out with the best clean count of the form it shows
- * (the ring's on the player's step, else the best of its forms), a timed cardio step's Pace (slice 52, the Book's
+/** The step's own measure, on every step: a strength or hold step's record and its window's range as one line (its range
+ * alone before the first), a counted cardio step's clean days of 30 s all out with the best clean count of the form it
+ * shows (the ring's on the player's step, else the best of its forms), a timed cardio step's Pace (slice 52, the Book's
  * `pace` of the full move's `full`, ns.SteadyPace; the ladder's top's too, which is timed) with its full moves under it
  * on a step that is not the player's nor the ladder's top, which no climb leaves (a counted rung's too where the setup
  * shuts every form, which climbs by them: the Book's `clean`); a pose step's goal pose, each once a card (`said`, what
@@ -101,15 +81,13 @@ function statStrip(cells) {
 function measure(w, book, lad, st, kind, said) {
 	const m = w.moves.get(st.move);
 	const own = kind === "now" || kind === "top";
-	const stars = own && st.state.stars != null
-		? {name: t("ladders.card.stat.stars"), stars: {stars: st.state.stars, total: w.words.stars}} : null;
-	if (own && lad.row.placing) return [...statStrip([stars]), body(placingLine(lad))];
-	if (!m || (kind === "now" && unplaced(lad))) return statStrip([stars]);
+	if (own && lad.row.placing) return [body(placingLine(lad))];
+	if (!m || (kind === "now" && unplaced(lad))) return [];
 	const facts = factsOf(book);
 	const ring = own ? lad.row.ring : null;
 	if (lad.words.dose === "pose") {
-		return [...statStrip([stars]), ...(m.mark && m.mark !== said.mark
-			? [h("span", {class: "qp-type-caps", text: t("ladders.mark")}), body(m.mark)] : [])];
+		return m.mark && m.mark !== said.mark ? [h("div", {class: "qp-mark"},
+			h("span", {class: "qp-type-small", text: t("ladders.mark")}), body(m.mark))] : [];
 	}
 	if (lad.words.dose === "cardio") {
 		if (st.clean != null) {
@@ -118,26 +96,27 @@ function measure(w, book, lad, st, kind, said) {
 			const best = ring?.move != null ? ring.record ?? 0
 				: Math.max(0, ...formsOf(w, lad, st).map((x) => recordOf(book, facts, x.move) ?? 0));
 			if (best > 0) parts.push(body(t("ladders.card.best", {count: best})));
-			return [...statStrip([stars]), ...parts];
+			return parts;
 		}
 		const parts = st.pace != null
 			? [pair(t("ladders.card.pace"), t("ladders.card.pace.value", {seconds: st.pace, full: st.full}))] : [];
 		if (!own && !said.full && st.rung < lad.top) {
 			parts.push(body(t("ladders.path.need.full", {need: w.words.fullDays})));
 		}
-		return [...statStrip([stars]), ...parts];
+		return parts;
 	}
 	const win = windowOf(w, lad, st.rung, st.move);
+	if (!win) return [];
 	const hold = m.dose === "hold";
 	const record = (ring?.move === st.move ? ring.record : null) || recordOf(book, facts, st.move);
-	const now = win && own && lad.row.now ? [pair(t("ladders.card.now"), t("ladders.card.now.value",
-		{low: amount(lad.row.now[0], hold), high: amount(lad.row.now[2], hold)}))] : [];
-	return [...statStrip([
-		win && record ? {name: t("ladders.record.label"), value: amount(record, hold)} : null,
-		win ? {name: t("ladders.card.stat.range"), value: t("ladders.card.now.value", {low: amount(win.lo, hold),
-			high: amount(win.hi, hold)})} : null,
-		stars,
-	]), ...now];
+	const range = {low: amount(win.lo, hold), high: amount(win.hi, hold)};
+	const parts = [body(record ? t("ladders.measure.record", {record: amount(record, hold), ...range})
+		: t("ladders.card.range", range))];
+	if (own && lad.row.now) {
+		parts.push(pair(t("ladders.card.now"), t("ladders.card.now.value",
+			{low: amount(lad.row.now[0], hold), high: amount(lad.row.now[2], hold)})));
+	}
+	return parts;
 }
 
 /** The countable forms of a cardio ladder's step the setup allows, in the words' order (road order, slice 54): the
@@ -148,20 +127,44 @@ function formsOf(w, lad, st) {
 	return w.words.moves.filter((x) => x.ladder === lad.id && x.rung === st.rung && x.count && allowed.has(x.move));
 }
 
-/** A line with a check where what it names is in, a dash where it is not, and that state in words for a screen
- * reader (`spoken`: done, not done by default), since the marks are pictures; neither where it is not known (`done`
- * null: the engine did not answer); `meta` a line under it (or a list of lines, each under the one before). With `act`
- * the line is a button (a step of another ladder: its card), its key `key`. */
-function checked(text, done, meta = null, act = null, key = null, spoken = null) {
-	const known = done != null;
-	const parts = [known ? h("qp-art", {name: done ? "mark_check" : "mark_dash", "aria-hidden": "true"}) : "",
-		h("div", {class: "qp-card-check-words"}, h("span", {class: "qp-type-meta", text}),
-			...[meta].flat().filter(Boolean).map((line) => h("span", {class: "qp-type-meta", text: line})),
-			known ? h("span", {class: "qp-unseen", text: spoken ?? t(done ? "kit.objective.state.done"
-				: "kit.objective.state.missed")}) : "")];
-	const cls = ["qp-card-check", ...(done ? ["qp-done"] : []), ...(act ? ["qp-card-link"] : [])].join(" ");
-	if (!act) return h("div", {class: cls}, ...parts);
-	return h("button", {type: "button", class: cls, "data-focus-key": key, "on:click": act}, ...parts);
+/** The mark at the start of a row that says whether what it names is in: a check, or a dash where it is not. */
+function markOf(done) {
+	return h("qp-art", {class: `qp-card-mark${done ? " qp-done" : ""}`, name: done ? "mark_check" : "mark_dash",
+		"aria-hidden": "true"});
+}
+
+/** A row's words: its line, the quiet ones under it (null ones left out) and what a screen reader alone hears
+ * (`spoken`), since the marks are pictures. */
+function rowWords(line, metas, spoken = null) {
+	return h("span", {class: "qp-step-words"}, h("span", {class: "qp-type-body", text: line}),
+		...metas.filter(Boolean).map((meta) => (typeof meta === "string" ? h("span", {class: "qp-type-meta", text: meta})
+			: meta)), spoken ? h("span", {class: "qp-unseen", text: spoken}) : "");
+}
+
+/** The chevron at the end of a row that opens something. */
+function chevron() {
+	return h("span", {class: "qp-ladder-chevron", "aria-hidden": "true"});
+}
+
+/** A move in one of the card's groups as a row (slice 42; the phones'): its tile (its key pose in its quality where
+ * trained, the ahead face above the player's reach or while it `waits`, the off face where the setup or the player's
+ * list leaves it out, its topped mark once it reached its top once), its `line` (its name by default) over `metas`; the
+ * row shows the move in place in the card (`ctx.show`), `end` in its chevron's place. */
+function moveRow(ctx, move, {line = null, metas = [], waits = false, spoken = null, end = null} = {}) {
+	const {w, book} = ctx;
+	const fact = factsOf(book).get(move);
+	const said = [spoken, fact?.topped ? t("ladders.card.topped") : null].filter(Boolean).join(", ");
+	return h("button", {type: "button", class: "qp-reach qp-step-row", "data-focus-key": `card:move:${move}`,
+		"on:click": () => ctx.show(move)},
+	tile(w, move, {size: "44", quality: fact?.trained ? fact.quality ?? null : null,
+		face: waits || aboveReach(w, book, fact, move) ? "ahead" : "pose", off: Boolean(fact?.off || fact?.gap),
+		topped: Boolean(fact?.topped)}),
+	rowWords(line ?? moveName(w, move), metas, said), end ?? chevron());
+}
+
+/** Rows of one group, a hairline between them. */
+function rowsOf(...rows) {
+	return h("qp-card", {rows: true}, ...rows);
 }
 
 /** A move's How and Tips on a step's card, as the phones' StepCard draws them (MoveGuide, 2026-10-24; the game's card,
@@ -181,17 +184,17 @@ function targetOf(lad, st, kind) {
 	return kind === "next" || kind === "ahead" || kind === "kept" ? st.rung : null;
 }
 
-/** A group's caps label. */
-function caps(text) {
-	return h("span", {class: "qp-type-caps", text});
+/** A group's label. */
+function groupLabel(text) {
+	return h("qp-section-label", {label: text});
 }
 
 /** What opens the next step from the player's (its climb, with its pips), or what reaching a step above it takes (the
  * Path's need); on the player's step, and on a step further up, what holds a climb that cannot move (the setup, the
  * player's own list, a pain flag: the hover's words); the top's line; nothing more on a ladder back from a break, whose
  * measure says what finds the step again. Returns `reached` (an owned step's line), `climb` (the climb's or the Path's
- * line with its pips), `stages` (that climb's path, the card's own Then
- * group on the player's step, rows of their own on a step above it), the steps of other ladders that climb waits for
+ * line with its pips), `stages` (that climb's path as it stands on a step above the player's), the steps of other
+ * ladders that climb waits for
  * (`into`, linksOf's, none where the step's own Start is stopped), the step they stand into (`up`: the climb's target
  * step, which a check row opens) and what a line of them says already (`said`: the clean days or full moves, the goal
  * pose). The climb from the player's step: a counted cardio one's proving window once its days and path are in
@@ -266,27 +269,11 @@ function opensNext(ctx, lad, st, kind) {
 	return out;
 }
 
-/** A move of the card's step as its group shows it (slice 42): its tile (44: its key pose in its quality where
- * trained, the ahead face above the player's reach or while it waits, the off face where the setup or the player's
- * list leaves it out, its topped mark once it reached its top once), a button that shows the move in place in the card
- * (`ctx.show`). */
-function groupTile(ctx, move, waiting = false) {
-	const {w, book} = ctx;
-	const m = w.moves.get(move);
-	const fact = factsOf(book).get(move);
-	const el = h("qp-move-tile", {move: m?.key ?? "", size: "44", action: true, name: m?.name ?? "",
-		quality: fact?.trained ? fact.quality ?? null : null, word: fact?.quality ? qualityWord(w, fact.quality) : null,
-		step: fact?.step ?? 0, face: waiting || aboveReach(w, book, fact, move) ? "ahead" : "pose",
-		off: Boolean(fact?.off || fact?.gap), topped: Boolean(fact?.topped), "data-focus-key": `card:move:${move}`});
-	el.addEventListener("click", () => ctx.show(move));
-	return el;
-}
-
 /** A stretch check's row (slice 42; a rung's need or a move's check the engine reads as one, `state.check`): the
- * pose's tile, "{move}: Good or better, once" (Perfect where it asks it), a dash and, while undone, what one hold at
- * its goal pose opens (`opens`: the move waiting on it, or the climb to its step) and its button "Do the check" (none
- * where the card's own Start is that same check, which then reads "Do the check"), or done its check and how it
- * passed. The button takes the card's Start gate (2026-10-19, the program's double-check: `heldBy`, greyed with its
+ * pose's tile, "{move}: Good or better, once" (Perfect where it asks it) over what one hold at its goal pose opens
+ * (`opens`: the move waiting on it, or the climb to its step), a dash, and while undone its button "Do the check" under
+ * it (none where the card's own Start is that same check, which then reads "Do the check"), or done its check and how
+ * it passed. The button takes the card's Start gate (2026-10-19, the program's double-check: `heldBy`, greyed with its
  * note while felt unwell locks the pumps or the game asks them, busy while the engine folds); where the check's own Start
  * refuses (the Book's `start` of its row, ns.StartFor of the check: the setup, a pain flag) its refusal's lines stand
  * in the button's place, named on the check's own ladder as the phones name it. `entry` the need as the library names
@@ -299,15 +286,15 @@ function checkRow(ctx, entry, state, opens) {
 	const live = !state.done && !own && Boolean(ctx.check);
 	const refused = live && state.start?.refused ? refusalOf(w, {id: entry.ladder}, state.start).lines : [];
 	const held = live && !refused.length ? heldBy(ctx.pump) : null;
-	const row = h("div", {class: "qp-card-check-row"}, pose != null ? groupTile(ctx, pose) : "",
-		checked(words.need, Boolean(state.done), [words.line, ...refused, held?.note]));
-	if (live && !refused.length) {
-		const key = `card:check:${entry.ladder}:${entry.step}:${pose ?? ""}`;
-		row.append(h("qp-secondary-button", {label: t("ladders.start.check"), "data-focus-key": key,
-			disabled: held?.state === "disabled", busy: held?.state === "busy",
-			"on:click": () => ctx.check(needOf(entry), opens)}));
-	}
-	return row;
+	const metas = [words.line, ...refused, held?.note];
+	const spoken = t(state.done ? "kit.objective.state.done" : "kit.objective.state.missed");
+	const row = pose != null ? moveRow(ctx, pose, {line: words.need, metas, spoken, end: markOf(Boolean(state.done))})
+		: h("div", {class: "qp-step-row"}, rowWords(words.need, metas, spoken), markOf(Boolean(state.done)));
+	if (!live || refused.length) return row;
+	return h("div", {}, row, h("qp-secondary-button", {label: t("ladders.start.check"),
+		"data-focus-key": `card:check:${entry.ladder}:${entry.step}:${pose ?? ""}`,
+		disabled: held?.state === "disabled", busy: held?.state === "busy",
+		"on:click": () => ctx.check(needOf(entry), opens)}));
 }
 
 /** A move's own checks as rows under the row that names it (slice 42: library `checks`, the Book's move `checks` as
@@ -327,17 +314,21 @@ function moveChecks(ctx, move) {
 }
 
 /** One step of another ladder the climb waits for (an `any` group's steps joined, "{first}, or {second}": done when one
- * is), named by its chip, with a check or a dash and its waits line while undone (`needLine`), a button to that step's
- * card in this one's place where it stands on a rung (`ctx.select`; an `any` group's the step the setup offers). */
+ * is), named by its chip, with a check or a dash (neither where the engine did not answer) and its waits line while
+ * undone (`needLine`), a button to that step's card in this one's place where it stands on a rung (`ctx.select`; an
+ * `any` group's the step the setup offers). */
 function needRow(ctx, group, key) {
 	const {w, book} = ctx;
 	const words = group.map((x) => chipWords(w, book, x.ladder, x.step))
 		.reduce((first, second) => t("ladders.card.need.or", {first, second}));
 	const need = group[0].need;
 	const pick = group.find((x) => x.ladder === w.moves.get(need?.move)?.ladder) ?? group[0];
-	const onRung = w.ladders.get(pick.ladder)?.steps.includes(pick.step);
-	const act = onRung ? () => ctx.select(pick.ladder, pick.step) : null;
-	return checked(words, need?.done ?? null, needLine(w, pick), act, key);
+	const known = need?.done != null;
+	const parts = [known ? markOf(need.done) : "", rowWords(words, [needLine(w, pick)],
+		known ? t(need.done ? "kit.objective.state.done" : "kit.objective.state.missed") : null)];
+	if (!w.ladders.get(pick.ladder)?.steps.includes(pick.step)) return h("div", {class: "qp-step-row"}, ...parts);
+	return h("button", {type: "button", class: "qp-reach qp-step-row", "data-focus-key": key,
+		"on:click": () => ctx.select(pick.ladder, pick.step)}, ...parts, chevron());
 }
 
 /** What a climb's stretch check opens (`up`, the step of ladder `ladder` it climbs into): that step's move and its step
@@ -348,7 +339,7 @@ function climbOpens(ladder, up) {
 }
 
 /** The steps of other ladders a climb of ladder `ladder` waits for (`into`, linksOf's), as rows: each stretch check a
- * check row under the caps label "Stretch check" (opening the climb to `up`; an `any` group's by the choice the setup
+ * check row under the label "Stretch check" (opening the climb to `up`; an `any` group's by the choice the setup
  * offers, `showsCheck`, as the game's Tree.CardWaits), each other step its need row, an `any` group one row. */
 function climbNeeds(ctx, ladder, into, up) {
 	const groups = new Map();
@@ -364,7 +355,8 @@ function climbNeeds(ctx, ladder, into, up) {
 			needs.push(needRow(ctx, group, `card:need:${x.ladder}:${x.step}`));
 		}
 	}
-	return {needs, checks: checks.length ? [caps(t("ladders.card.check")), ...checks] : []};
+	return [...(needs.length ? [rowsOf(...needs)] : []),
+		...(checks.length ? [groupLabel(t("ladders.card.check")), rowsOf(...checks)] : [])];
 }
 
 /** A family not open yet's stretch checks (slice 42's fix round, 2026-10-17: the planche's wrist lean, as the game's
@@ -379,128 +371,80 @@ function familyChecks(ctx, lad) {
 	const rows = linksOf(ctx.w, lad.id, first.step, ctx.book).into
 		.filter((x) => x.link.opens && showsCheck(x))
 		.map((x) => checkRow(ctx, x.entry, x.need, opens));
-	return rows.length ? [h("div", {class: "qp-card-next"}, caps(t("ladders.card.check")), ...rows)] : [];
+	return rows.length ? [groupLabel(t("ladders.card.check")), rowsOf(...rows)] : [];
 }
 
-/** A stage of a step's path as its row in the card's Then group (slice 42): its moves' tiles (both where the setup
- * offers two), what it takes (`stageLine`, which joins them) and its state: done (a check), open (its DayPips),
- * waiting (the tiles greyed and what opens it), skipped (dimmed with a dash and why, with a row to Your setup or to the
- * move's Include in pumps); its state in words for a screen reader; under it the checks its moves wait for. */
-function stageRow(ctx, stage, i) {
+/** The stages of a step's path as rows (slice 42): each its move's tile (each of two alternatives the setup offers a row
+ * of its own while the stage is still out, a done stage the one that did it), what it takes (`stageLine`) and its
+ * state: done (a check), open (its DayPips), waiting (the tile greyed, what opens it under its line), skipped (dimmed
+ * with a dash and why, and a row to Your setup or to the move's Include in pumps); its state in words for a screen
+ * reader; under it the checks its moves wait for. */
+function stageRows(ctx, stages) {
 	const {w, book} = ctx;
 	const facts = factsOf(book);
-	const waiting = stage.state === "waiting";
-	const tiles = h("div", {class: "qp-card-stage-tiles"}, ...stage.ids.map((id) => groupTile(ctx, id, waiting)));
-	const meta = stage.state === "waiting" ? stageOpens(w, stage) : stage.state === "skipped" ? stageSkip(stage)
-		: null;
-	const done = stage.state === "done" ? true : stage.state === "skipped" ? null : false;
-	const words = h("div", {class: "qp-card-stage-words"},
-		h("span", {class: "qp-type-body", text: stageLine(w, stage)}),
-		meta ? h("span", {class: "qp-type-meta", text: meta}) : "",
-		stage.state === "open" && stage.days > 0 ? h("qp-day-pips", {have: stage.have ?? 0, need: stage.days}) : "",
-		h("span", {class: "qp-unseen", text: stageSpoken(stage)}));
-	const mark = stage.state === "done" ? h("qp-art", {name: "mark_check", "aria-hidden": "true"})
-		: stage.state === "skipped" ? h("qp-art", {name: "mark_dash", "aria-hidden": "true"}) : "";
-	const row = h("div", {class: "qp-card-stage", role: "group", "data-state": stage.state,
-		"data-focus-key": `card:stage:${i}`}, tiles, words, mark);
-	const parts = [row];
-	// a stage skipped by the setup or the player's list opens what to change
-	if (stage.state === "skipped" && ctx.go) {
-		const name = moveName(w, stage.move);
-		const link = stage.skip === "off"
-			? {heading: t("ladders.refuse.include", {move: name}), glyph: "action_pump", kind: "include",
-				move: stage.move}
-			: {heading: t("menu.setup"), glyph: "action_character", kind: "setup",
-				focus: facts.get(stage.move)?.gap?.key};
-		parts.push(h("qp-row", {heading: link.heading, glyph: link.glyph, trailing: "nav",
-			"on:click": () => ctx.go(link)}));
-	}
-	for (const id of stage.ids) if (done === false) parts.push(...moveChecks(ctx, id));
-	return parts;
+	return stages.flatMap((stage) => {
+		const {state} = stage;
+		const out = state === "open" || state === "waiting";
+		const apart = out && stage.offered?.length > 1 ? stage.offered : null;
+		const under = state === "waiting" ? stageOpens(w, stage) : state === "skipped" ? stageSkip(stage) : null;
+		const pips = state === "open" && stage.days > 0 ? h("qp-day-pips", {have: stage.have ?? 0, need: stage.days,
+			"aria-hidden": "true"}) : null;
+		const rows = (apart ?? [stage.move]).map((move, i, all) => {
+			const last = i === all.length - 1;
+			const only = {...stage, move, ids: [move], offered: [move], top: stage.tops?.find((x) => x.move === move)?.top
+				?? stage.top};
+			const row = moveRow(ctx, move, {line: stageLine(w, apart ? only : stage), metas: last ? [under, pips] : [],
+				waits: state === "waiting", spoken: stageSpoken(stage),
+				end: state === "done" ? markOf(true) : state === "skipped" ? markOf(false) : null});
+			row.classList.toggle("qp-dim", state === "skipped");
+			return row;
+		});
+		// a stage skipped by the setup or the player's list opens what to change
+		if (state === "skipped") {
+			const link = stage.skip === "off"
+				? {heading: t("ladders.refuse.include", {move: moveName(w, stage.move)}), glyph: "action_pump",
+					kind: "include", move: stage.move}
+				: {heading: t("menu.setup"), glyph: "action_character", kind: "setup", focus: facts.get(stage.move)?.gap?.key};
+			rows.push(h("qp-row", {heading: link.heading, glyph: link.glyph, trailing: "nav",
+				"on:click": () => ctx.go(link)}));
+		}
+		return [...rows, ...(out ? stage.ids.flatMap((id) => moveChecks(ctx, id)) : [])];
+	});
 }
 
-/** A stage of the climb that leads into a step above the player's, as one line with its mark (slice 42; the climb's
- * proof row until then): what it takes, and what opens it or why it is skipped. */
-function roadRow(w, stage) {
-	const meta = stage.state === "waiting" ? stageOpens(w, stage) : stageSkip(stage);
-	return checked(stageLine(w, stage), stage.state === "skipped" ? null : stage.state === "done", meta, null, null,
-		stageSpoken(stage));
-}
-
-/** The step's mastery (slice 42, a reward, never a gate): "Mastered 16 Oct", or under the caps label Master this step
- * its progress row, "1 of 2 moves at their top" with its pips (2026-10-29); none where the Book gives neither. */
-function masteryOf(w, st) {
+/** The step's mastery on a step the player has (slice 42, a reward, never a gate): "Mastered 16 Oct", or its progress,
+ * "1 of 2 moves at their top" with its pips under Master this step; none where the Book gives neither, nor on the
+ * player's step before anything is measured. */
+function masteryOf(w, lad, st, kind) {
 	const line = masteryLine(w, st);
-	if (!line) return [];
+	if (!line || (kind === "now" && lad.row.ring?.fill == null)) return [];
 	if (st.mastered) return [h("p", {class: "qp-type-meta", text: line})];
 	const {have, need} = st.mastery;
-	return [h("div", {class: "qp-card-group"}, caps(t("ladders.card.group.master")),
-		pair(line, h("qp-day-pips", {have: Math.min(have, need), need, "aria-hidden": "true"})))];
+	return [groupLabel(t("ladders.card.group.master")),
+		pair(line, h("qp-day-pips", {have: Math.min(have, need), need, "aria-hidden": "true"}))];
 }
 
-/** The step's moves in its groups (slice 42, "The steps' order"; every move of the step's rung in exactly one): Your
- * main move (the move standing for the step, "{move} stands in for {anchor} with your setup." where that is not the
- * rung's anchor, and on the top the top's line, `climb`); on the player's step (`kind` now) To step up (2026-10-29: what
- * opens the next step, `climb`, its path's stages as rows and the steps of other ladders and the stretch checks the
- * climb waits for, `needs`; none where none of them stands), else Then, for the next step (the step's path's stages as
- * rows, none for a step whose climb has no path); its mastery (`masteryOf`); For variety (the rest, folded past six
- * under one row, "For variety · 9 moves", with no caps label over it, which the row names already, 2026-10-29). */
-function groups(ctx, lad, st, kind, climb, needs) {
+/** For variety: the step's other moves (every move of its rung that is neither its main move nor on its path), a row
+ * each, folded past six under one row that names them ("For variety · 9 moves") and opens in place (`ctx.variety`,
+ * whether it is open). */
+function variety(ctx, lad, st) {
 	const {w} = ctx;
-	const parts = [];
-	const main = [h("div", {class: "qp-card-main"}, groupTile(ctx, st.move),
-		h("span", {class: "qp-type-body-strong", text: moveName(w, st.move)}))];
-	if (st.anchor != null && st.anchor !== st.move) {
-		main.push(h("p", {class: "qp-type-meta", text: t("ladders.card.main.standin", {move: moveName(w, st.move),
-			anchor: moveName(w, st.anchor)})}));
-	}
-	const up = kind === "now";
-	parts.push(h("div", {class: "qp-card-group"}, caps(t("ladders.card.group.main")), ...main, ...(up ? [] : climb),
-		...moveChecks(ctx, st.move)));
-	const stages = (st.stages ?? []).flatMap((stage, i) => stageRow(ctx, stage, i));
-	if (up) {
-		const rows = [...climb, ...stages, ...needs.needs, ...needs.checks];
-		if (rows.length) parts.push(h("div", {class: "qp-card-group"}, caps(t("ladders.card.group.up")), ...rows));
-	} else if (stages.length) {
-		parts.push(h("div", {class: "qp-card-group"}, caps(t("ladders.card.group.then")), ...stages));
-	}
-	parts.push(...masteryOf(w, st));
 	const inPath = new Set((st.stages ?? []).flatMap((s) => s.ids));
 	const same = w.words.moves.filter((m) => m.ladder === lad.id && m.rung === st.rung && m.move !== st.move
 		&& !inPath.has(m.move)).map((m) => m.move);
-	if (same.length) {
-		const tiles = h("div", {class: "qp-card-moves"}, ...same.map((move) => groupTile(ctx, move)));
-		const label = caps(t("ladders.card.group.same"));
-		const group = h("div", {class: "qp-card-group"}, label, tiles);
-		// a crowded step's group folds under one row naming it, which opens it in place (its label back, its first tile
-		// then focused)
-		if (same.length > SAME_SHOWN) {
-			tiles.hidden = true;
-			label.hidden = true;
-			const more = h("qp-quiet-button", {label: t("ladders.card.group.same.more", {count: same.length}),
-				"data-focus-key": "card:same", "on:click": () => {
-					tiles.hidden = false;
-					label.hidden = false;
-					more.remove();
-					tiles.querySelector("qp-move-tile")?.focus({preventScroll: true});
-				}});
-			group.insertBefore(more, tiles);
-		}
-		parts.push(group);
-	}
-	return parts;
+	if (!same.length) return [];
+	const rows = () => rowsOf(...same.map((move) => moveRow(ctx, move)));
+	if (same.length <= SAME_SHOWN) return [groupLabel(t("ladders.card.group.same")), rows()];
+	return [h("qp-row", {heading: t("ladders.card.group.same.more", {count: same.length}), glyph: "action_book",
+		trailing: "expander", expanded: ctx.variety, "data-focus-key": "card:same", "on:click": () => ctx.fold("variety")}),
+	...(ctx.variety ? [rows()] : [])];
 }
 
 /** The Helps row (slice 42, a soft need, never a gate): "Helps: {move}" where the step's move names a pose that helps
- * it and the setup offers that pose (the Book's move `hint`), the pose's tile a button showing it in place; the move's
- * own advice stands in its How to (2026-10-22). */
+ * it and the setup offers that pose (the Book's move `hint`), showing that pose in place. */
 function hintOf(ctx, move) {
-	const {w, book} = ctx;
-	const pose = factsOf(book).get(move)?.hint;
-	if (pose == null) return [];
-	return [h("div", {class: "qp-card-check-row"}, groupTile(ctx, pose),
-		h("div", {class: "qp-card-check-words"}, h("span", {class: "qp-type-meta",
-			text: t("ladders.card.hint", {move: moveName(w, pose)})})))];
+	const pose = factsOf(ctx.book).get(move)?.hint;
+	return pose == null ? [] : [rowsOf(moveRow(ctx, pose, {line: t("ladders.card.hint", {move: moveName(ctx.w, pose)})}))];
 }
 
 /** What a stretch check a Start runs opens (slice 42: its lines and the Result name it): the move the
@@ -542,123 +486,128 @@ export function startBlock(ctx, start, lad, shown, move = false, own = false) {
 	return block;
 }
 
-/** The card's header: the move in its quality's colour, with its QualityWord. */
-function header(w, move, quality, id) {
-	const title = h("h3", {class: "qp-type-heading qp-card-title", id, text: moveName(w, move)});
-	const tone = qualityName(quality);
-	if (tone) title.style.setProperty("--qp-tone", `var(--qp-quality-${tone})`);
-	return h("div", {class: "qp-card-head"}, title,
-		quality ? h("qp-quality-word", {quality, word: qualityWord(w, quality)}) : "");
-}
-
-/** The figure of a move, pausable as any loop. */
+/** The figure of a move, as large as its stage lets it be, pausable as any loop. */
 function figure(w, move) {
 	const m = w.moves.get(move);
-	return h("qp-figure-stage", {move: m?.key ?? "", pausable: true, label: m?.name ?? ""});
+	return h("qp-figure-stage", {move: m?.key ?? "", stands: true, middle: true, pausable: true, label: m?.name ?? ""});
 }
 
-/** The ahead line over a step above the player's or a move above their reach. */
+/** The ahead line of a step above the player's or a move above their reach. */
 function aheadLine() {
 	return h("p", {class: "qp-type-subtitle", text: t("ladders.move.locked")});
 }
 
-/** Another move of the step shown in place in the card: its header, figure, How and Tips (its advice last in Tips
- * since 2026-10-24, after How's steps from 2026-10-22, when its hint line went), its checks (slice 42), its own Start
- * (its move window's, ns.StartFor of the move: a move that waits for what opens it runs that, "Do the check" or the
- * move whose top opens its stage) and Back to the step. */
-function inPlace(ctx, lad, move, back) {
+/** Another move of the step shown in place in the card: its figure, its quality, How and Tips (its advice last), its
+ * checks (slice 42), its own Start (its move window's, ns.StartFor of the move: a move that waits for what opens it runs
+ * that, "Do the check" or the move whose top opens its stage) and Back to the step. */
+function inPlace(ctx, lad, move) {
 	const {w, book} = ctx;
 	const fact = factsOf(book).get(move);
 	const quality = fact?.quality ?? null;
-	const above = aboveReach(w, book, fact, move);
 	const start = book.moves.find((x) => x.move === move)?.start ?? null;
-	const backButton = h("qp-quiet-button", {label: t("ladders.card.step"), "data-focus-key": "card:back",
-		"on:click": back});
 	const own = {...ctx, ownStart: start};
+	const checks = moveChecks(own, move);
 	return {
-		body: [header(w, move, quality, ctx.titleId), above ? aheadLine() : "", figure(w, move),
-			howTo(w, book, move), ...moveChecks(own, move), ...hintOf(own, move)],
+		name: moveName(w, move), quality,
+		body: [figure(w, move), quality ? qualityLine(w, quality, fact?.step ?? 0) : "",
+			aboveReach(w, book, fact, move) ? aheadLine() : "", howTo(w, book, move), checks.length ? rowsOf(...checks) : "",
+			...hintOf(own, move), h("qp-quiet-button", {label: t("ladders.card.step"), "data-focus-key": "card:back",
+				"on:click": () => ctx.show(null)})],
 		start: startBlock(ctx, start, lad, move, true),
-		quiet: [backButton],
 	};
 }
 
-/** A step's card: `ctx` {w, book, pump, titleId, start(start, opens), check(need, opens), haul(start), go(link),
- * select(ladder, step), page(ladder), show(move)}, the ladder (`lad`, steps.js `ladderOf`) and the
- * step (`st`; a ladder that waits whole: its lowest step). Returns its parts: `body` (the header down to the groups,
- * the needs, the checks and the hint), `start` (its StartBlock) and `quiet` (the links out, the top, the weight, the
- * gear and the Ladder page row). A ladder that waits whole has the header and the quiet part of any step's card, its
- * note ("Not open yet", the setup's or the list's) under its header. */
+/** A step's card: `ctx` {w, book, pump, start(start, opens), check(need, opens), haul(start), go(link), select(ladder,
+ * step), page(ladder), show(move), fold(part), variety, more (the folds open)}, the ladder (`lad`, steps.js `ladderOf`)
+ * and the step (`st`; a ladder that waits whole: its lowest step). Returns its `name` and `quality` (the window's
+ * heading in its tone), its `body` and its `start` (the StartBlock at the foot): the figure, the quality with the
+ * step's pips, what stands before the step (its waits, the ahead line with How to), how it was reached, its measure and
+ * its mastery, then what opens the next step (under To step up on the player's own) or what reaching this one takes,
+ * the path's stages, needs and checks as rows, the hint and For variety; last one row that folds the rest: the links
+ * out, the ladder's top, the weights, the gear and the ladder's page. */
 function cardParts(ctx, lad, st, showing = null) {
 	const {w, book} = ctx;
-	if (showing) return inPlace(ctx, lad, showing, () => ctx.show(null));
+	if (showing) return inPlace(ctx, lad, showing);
 	const kind = kindOf(lad, st);
 	const closed = kind === "waiting" && lad.row.waits === "closed";
 	// a step above the player's whose own move its Start does not run: the ahead line, its How to and its stop line
 	const ahead = kind === "next" || kind === "ahead" || closed;
 	const start = st.start ?? null;
 	const card = {...ctx, ownStart: start};
-	const parts = [header(w, st.move, st.quality, ctx.titleId)];
-	if (kind === "waiting") parts.push(h("p", {class: "qp-type-subtitle", text: waitingNote(lad)}));
-	if (ahead) parts.push(aheadLine());
+	const own = kind === "now" || kind === "top";
+	const parts = [figure(w, st.move), qualityLine(w, st.quality, st.step)];
+	if (kind === "waiting") parts.push(h("p", {class: "qp-type-meta", text: waitingNote(lad)}));
+	else if (ahead) parts.push(aheadLine());
 	// a family not open yet says what opens it, beside its Start where that runs the climb that opens it
-	if (closed && st.start?.via !== "opens") {
-		const line = opensLine(w, lad);
-		if (line) parts.push(h("p", {class: "qp-type-subtitle", text: line}));
-	}
-	parts.push(figure(w, st.move));
+	const opening = closed && start?.via !== "opens" ? opensLine(w, lad) : null;
+	if (opening) parts.push(body(opening));
 	// a pose's goal pose is its measure, so its How to leaves it out
 	if (ahead) parts.push(howTo(w, book, st.move, lad.words.dose !== "pose"));
 	const next = opensNext(card, lad, st, kind);
-	parts.push(...next.reached);
-	parts.push(h("div", {class: "qp-card-measure"}, ...measure(w, book, lad, st, kind, next.said)));
-	// on the player's step the climb stands under To step up, on the top its line in its main move's group; above it,
-	// what reaching the step takes stands before the step's own groups, its path's stages each a line
-	const own = kind === "now" || kind === "top";
-	if (!own && (next.climb.length || next.stages)) {
-		parts.push(h("div", {class: "qp-card-next"}, ...next.climb,
-			...(next.stages ?? []).map((stage) => roadRow(w, stage))));
+	parts.push(...next.reached, ...measure(w, book, lad, st, kind, next.said), ...(own ? starsOf(w, lad, st) : []));
+	const mastery = masteryOf(w, lad, st, kind);
+	const waits = moveChecks(card, st.move);
+	// the player's own step names its path whole, a climb it cannot make now too
+	const road = kind === "now" ? st.stages : next.stages;
+	const up = [...next.climb, ...(road?.length ? [rowsOf(...stageRows(card, road))] : []),
+		...climbNeeds(card, lad.id, next.into, next.up)];
+	if (st.anchor != null && st.anchor !== st.move) {
+		parts.push(body(t("ladders.card.main.standin", {move: moveName(w, st.move), anchor: moveName(w, st.anchor)})));
 	}
-	const needs = climbNeeds(card, lad.id, next.into, next.up);
-	parts.push(...groups(card, lad, st, kind, own ? next.climb : [], needs));
-	if (kind !== "now" && (needs.needs.length || needs.checks.length)) {
-		parts.push(h("div", {class: "qp-card-next"}, ...needs.needs, ...needs.checks));
+	if (waits.length) parts.push(rowsOf(...waits));
+	if (kind === "now" && up.length) parts.push(groupLabel(t("ladders.card.group.up")));
+	parts.push(...up);
+	// a step the player has: its own path under its label (the player's stands in its climb, the top has none)
+	if (!own && kind !== "waiting" && !road && st.stages?.length) {
+		parts.push(groupLabel(t("ladders.card.group.then")), rowsOf(...stageRows(card, st.stages)));
 	}
+	parts.push(...mastery);
 	if (closed) parts.push(...familyChecks(card, lad));
-	parts.push(...hintOf(card, st.move));
-	const quiet = [];
+	parts.push(...hintOf(card, st.move), ...variety(card, lad, st));
+	const more = moreOf(card, lad, st, kind);
+	if (more.length) {
+		parts.push(h("qp-row", {heading: t("ladders.card.more"), glyph: "action_book", trailing: "expander",
+			expanded: ctx.more, "data-focus-key": "card:more", "on:click": () => ctx.fold("more")}),
+		...(ctx.more ? more : []));
+	}
+	return {name: moveName(w, st.move), quality: st.quality, body: parts,
+		start: withHaul(ctx, lad, kind, start, startBlock(ctx, start, lad, st.move, false, own))};
+}
+
+/** The card's quieter part: the steps of other ladders this one leads to (a row each to that step's card in this one's
+ * place), the ladder's top but on its top step, a loaded move's weights, what the setup's gear would open, and the
+ * ladder's page (none from that page itself). */
+function moreOf(ctx, lad, st, kind) {
+	const {w, book} = ctx;
+	const parts = [];
 	const out = linksOf(w, lad.id, st.step).out;
 	if (out.length) {
-		quiet.push(caps(t("ladders.card.opens")),
-			h("div", {class: "qp-card-opens"}, ...out.map((link) => {
-				const words = chipWords(w, book, link.ladder, link.step);
-				// a button that swaps that step's card in
-				return h("qp-secondary-button", {label: words, "data-focus-key": `card:opens:${link.ladder}:${link.step}`,
-					"on:click": () => ctx.select(link.ladder, link.step)});
-			})));
+		parts.push(groupLabel(t("ladders.card.opens")), rowsOf(...out.map((link) => h("qp-row", {
+			heading: chipWords(w, book, link.ladder, link.step), glyph: "mark_arrow", trailing: "nav",
+			"data-focus-key": `card:opens:${link.ladder}:${link.step}`,
+			"on:click": () => ctx.select(link.ladder, link.step)}))));
 	}
-	// the ladder's top, but on its top step, whose header names it
+	const line = (text) => parts.push(h("p", {class: "qp-type-meta", text}));
 	const topStep = stepAt(lad, lad.top);
 	if (topStep && kind !== "top") {
-		quiet.push(h("p", {class: "qp-type-meta", text: t("ladders.card.top", {move: moveName(w, topStep.move),
-			quality: qualityWord(w, topStep.quality)})}));
+		line(t("ladders.card.top", {move: moveName(w, topStep.move), quality: qualityWord(w, topStep.quality)}));
 	}
 	const fact = factsOf(book).get(st.move);
 	if (fact?.topLoad != null) {
 		const each = w.moves.get(st.move)?.load === "each";
-		quiet.push(h("p", {class: "qp-type-meta", text: t("ladders.card.weight", {best: lifted(fact.topLoad, fact.topReps,
-			each), last: fact.lastLoad != null ? lifted(fact.lastLoad, fact.last ?? fact.topReps, each) : "–"})}));
+		line(t("ladders.card.weight", {best: lifted(fact.topLoad, fact.topReps, each),
+			last: fact.lastLoad != null ? lifted(fact.lastLoad, fact.last ?? fact.topReps, each) : "–"}));
 	}
 	const gear = lad.row.gear?.find((g) => g.quality);
 	if (gear) {
-		quiet.push(h("p", {class: "qp-type-meta", text: t("ladders.card.gear", {count: gear.count,
-			gear: w.words.gear[gear.key] ?? gear.key, quality: qualityWord(w, gear.quality)})}));
+		line(t("ladders.card.gear", {count: gear.count, gear: w.words.gear[gear.key] ?? gear.key,
+			quality: qualityWord(w, gear.quality)}));
 	}
 	if (!lad.row.opens && ctx.page) {
-		quiet.push(h("qp-row", {heading: t("ladders.card.page"), glyph: "action_book", trailing: "nav",
+		parts.push(h("qp-row", {heading: t("ladders.card.page"), glyph: "action_book", trailing: "nav",
 			"data-focus-key": "card:page", "on:click": () => ctx.page(lad.id)}));
 	}
-	return {body: parts, start: withHaul(ctx, lad, kind, start, startBlock(ctx, start, lad, st.move, false, own)), quiet};
+	return parts;
 }
 
 /** The Start (`start`, its `block`) of the player's own cardio step's card, its top step's too (Tree.lua's `ownStep`),
@@ -724,7 +673,7 @@ function cardSignature(w, book, lad, st, showing, pump) {
 		ladders.map((l) => book.ladders.find((row) => row.ladder === l) ?? null)]);
 }
 
-/** Puts the focus in a card's Window that opened or changed what it shows (`root`): on the tile
+/** Puts the focus in a card's Window or a move's that opened or changed what it shows (`root`): on the tile
  * of the move it came back from (`from`), else its Start where it can run, else Back to the step, else its title (a
  * greyed Start takes no focus, and a screen reader then starts at the card's name). */
 function focusCard(root, from = null) {
@@ -736,7 +685,7 @@ function focusCard(root, from = null) {
 		target.focus({preventScroll: true});
 		return;
 	}
-	const title = root.querySelector(".qp-card-title");
+	const title = root.querySelector(".qp-window-head h2");
 	title?.setAttribute("tabindex", "-1");
 	title?.focus({preventScroll: true});
 }
@@ -809,6 +758,7 @@ export function openCardWindow(opts) {
 	let pump = get("pump");
 	const win = h("qp-window", {placement: "bottom", class: "qp-card-window", dim: true});
 	win.card = {ladder: opts.ladder, step: opts.step, showing: null};
+	const folds = {variety: false, more: false};
 	/** Starts `target` from the card's step, the window closed first, with what a stretch check opens (`opens`). */
 	const begin = (target, start, opens) => {
 		const lad = ladderOf(w, book, win.card.ladder);
@@ -817,7 +767,7 @@ export function openCardWindow(opts) {
 		win.close();
 		opts.start(target, {place: opts.place, ladder: win.card.ladder, step: st.step, ...(opens ? {opens} : {})});
 	};
-	const ctx = {w, titleId: `qp-card-title-${opts.ladder}`,
+	const ctx = {w,
 		start: (start, opens) => {
 			const lad = ladderOf(w, book, win.card.ladder);
 			const st = lad && cardStep(lad, win.card.step);
@@ -839,7 +789,7 @@ export function openCardWindow(opts) {
 			win.card = {ladder, step: lad.row.waits ? null : step, showing: null};
 			// a swap: the tile it grew from is another step's
 			win.origin = null;
-			ctx.titleId = `qp-card-title-${ladder}`;
+			Object.assign(folds, {variety: false, more: false});
 			draw();
 			win.content.scrollTop = 0;
 			focusCard(win);
@@ -856,6 +806,10 @@ export function openCardWindow(opts) {
 			draw();
 			focusCard(win, move == null ? from : null);
 		},
+		fold: (part) => {
+			folds[part] = !folds[part];
+			draw();
+		},
 	};
 	let sig = null;
 	const draw = () => {
@@ -865,16 +819,25 @@ export function openCardWindow(opts) {
 			win.close();
 			return;
 		}
-		const now = JSON.stringify([win.card.ladder, win.card.step])
+		const now = JSON.stringify([win.card.ladder, win.card.step, folds])
 			+ cardSignature(w, book, lad, st, win.card.showing, pump);
 		if (now === sig) return;
 		sig = now;
-		Object.assign(ctx, {book, pump});
+		Object.assign(ctx, {book, pump}, folds);
 		const parts = cardParts(ctx, lad, st, win.card.showing);
-		win.label = parts.body[0]?.textContent ?? lad.words.name;
+		const tone = qualityName(parts.quality);
+		win.heading = parts.name;
+		win.style.setProperty("--qp-tone", tone ? `var(--qp-quality-${tone})` : "var(--qp-color-text)");
 		keepFocus(win, () => {
-			win.content.replaceChildren(...parts.body, ...(parts.quiet.length
-				? [h("div", {class: "qp-card-quiet"}, ...parts.quiet)] : []));
+			// the figure of the same move plays on
+			const [old] = win.content.children;
+			const [stage, ...rest] = parts.body;
+			if (old?.getAttribute("move") === stage.getAttribute("move")) {
+				while (old.nextSibling) old.nextSibling.remove();
+				win.content.append(...rest);
+			} else {
+				win.content.replaceChildren(...parts.body);
+			}
 			win.foot.replaceChildren(parts.start);
 		});
 	};
@@ -918,7 +881,7 @@ export function openMoveWindow(w, book, move, opts = {}) {
 	const value = moveValue(w, move, recordOf(book, facts, move), above, fact);
 	const guide = guideOf(m, fact);
 	const win = h("qp-move-window", {heading: m?.name ?? "", quality: quality ?? null,
-		"quality-word": quality ? qualityWord(w, quality) : null,
+		"quality-word": quality ? qualityWord(w, quality) : null, step: fact?.step ?? null,
 		record: value && value.kind !== "maxset" ? valueWords(value).number : null, bare: !value,
 		ahead: above ? t("ladders.move.locked") : null, setup: guide.setup, stop: m?.stop ?? null});
 	win.how = guide.how;
@@ -934,7 +897,13 @@ export function openMoveWindow(w, book, move, opts = {}) {
 			}});
 		win.extra.append(h("qp-card", {rows: true}, helps));
 	}
+	const ladder = book.ladders.find((l) => l.ladder === m?.ladder && !l.opens && !l.waits);
 	win.extra.append(h("qp-card", {rows: true}, ...switches(w, book, facts, move, close),
+		...(ladder && fact?.step ? [h("qp-row", {heading: t("ladders.move.path"), glyph: "mark_arrow", trailing: "nav",
+			"on:click": () => {
+				close();
+				push(LADDER, {ladder: ladder.ladder, step: fact.step});
+			}})] : []),
 		h("qp-row", {heading: t("ladders.move.open"), glyph: "action_book", trailing: "nav", "on:click": () => {
 			close();
 			push(MOVE, {move});
@@ -972,5 +941,6 @@ export function openMoveWindow(w, book, move, opts = {}) {
 	});
 	document.body.append(win);
 	win.open(opts.origin ?? null);
+	focusCard(win);
 	return win;
 }

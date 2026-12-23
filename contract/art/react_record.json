@@ -1,0 +1,54 @@
+{
+  "move": "react_record",
+  "extra": true,
+  "once": true,
+  "view": "side",
+  "camera": {"yaw": 38, "pitch": 6},
+  "working": ["chest", "pauldron", "upper_arm", "abdomen", "thigh", "shin"],
+  "poses": {
+    "stand": {
+      "pelvis": [2, 94.2, 0],
+      "trunk": [2, 0, 0],
+      "arms": {"fk": [8, 8, 22]},
+      "legs": {"foot": [0, 17], "turn": 20, "knee_out": 10},
+      "contacts": ["toe_near", "toe_far", "ankle_near", "ankle_far"]
+    },
+    "gather": {
+      "from": "stand",
+      "pelvis": [-3, 86, 0],
+      "trunk": [13, 0, 0],
+      "chest": [4, 0, 0],
+      "head": [4, 0, 0],
+      "arm_near": {"fk": [-14, 14, 70]},
+      "arm_far": {"ik": [26, 112, 12], "pole": [-0.4, -1, 0.8], "hand": [0.3, 0.4, -1]}
+    },
+    "peak": {
+      "from": "stand",
+      "pelvis": [4, 94.8, 0],
+      "trunk": [-3, 0, 0],
+      "chest": [-7, 0, 0],
+      "head": [-12, 0, 0],
+      "arm_near": {"fk": [-16, 16, 60]},
+      "arm_far": {"ik": [20, 196, 14], "pole": [0.6, -1, 0.9], "hand": [0.1, 0.35, -1]}
+    },
+    "fist": {
+      "from": "peak",
+      "pelvis": [3, 94.4, 0],
+      "trunk": [-1, 0, 0],
+      "chest": [-5, 0, 0],
+      "head": [-8, 0, 0],
+      "arm_near": {"fk": [-12, 14, 52]},
+      "arm_far": {"ik": [22, 192, 14], "pole": [0.6, -1, 0.9], "hand": [0.1, 0.35, -1]}
+    }
+  },
+  "timeline": [
+    {"pose": "stand"},
+    {"hold": 0.1, "phase": "stand", "effort": 0.2},
+    {"to": "gather", "s": 0.4, "phase": "gather", "effort": 0.1},
+    {"to": "peak", "s": 0.3, "ease": "inout", "phase": "fist_up", "effort": 1.0},
+    {"to": "fist", "s": 0.35, "phase": "fist_up", "effort": 1.0},
+    {"hold": 0.75, "phase": "fist_up", "effort": 0.9}
+  ],
+  "key": "fist",
+  "note": "A new record: a fist up, every rune flaring."
+}

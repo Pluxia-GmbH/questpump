@@ -1,4 +1,4 @@
-// RungStars: a rung's stars (a ladder's page's now step): `total` of them, the first `stars` earned in gold, the rest
+// RungStars: a rung's stars (a ladder's page's now step): `total` of them, the first `stars` earned in text, the rest
 // text3 (3:1 on the card, so every star shows); read as "2 of 3 stars".
 
 import {t} from "../lib/copy.js";

@@ -690,6 +690,17 @@ impl Helper {
 		}
 	}
 
+	/// Pump home's Not now on the offer `offer`: counted, its card closed, and it no longer stands, here, in the tray or
+	/// on any device.
+	pub(crate) fn offer_put_off(&mut self, offer: &str) {
+		let Some(link) = self.desk.p.standing.current().filter(|o| o.id == offer).map(|o| o.link) else { return };
+		self.counts_offer(link, "dismissed");
+		self.offer_ends(offer, lan::now_ms().div_euclid(1_000));
+		log::info!("offer {offer}: put away on Pump home");
+		self.show_games();
+		self.desk.home_publish();
+	}
+
 	/// A start from the offer `offer` went through (DESK-PUMP's `offer_started`, for every Start from it: the card, the
 	/// tray, the firmer choice, Pump home, the Games tab's Now card, Start a pump opened from it): the test's card goes;
 	/// the standing offer's card closes for good, so the offer no longer goes out to the devices (`offer <id>: answered

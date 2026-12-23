@@ -1,6 +1,6 @@
 /* The desktop app's frame (docs/ui.md, "The window model"): the root host fills the window; under 720 CSS px wide the
- * ActionBar sits at the foot as on the phones, from 720 it is the left rail with the same glyphs, caps labels and gold
- * chosen tab (a media query reads no custom property: 720 is --qp-wide-rail-from). The content is one centred column
+ * ActionBar sits at the foot as on the phones, from 720 it is the left rail with the same glyphs and labels, the chosen
+ * tab in text (a media query reads no custom property: 720 is --qp-wide-rail-from). The content is one centred column
  * of at most --qp-wide-column, extra width page ground; each page scrolls on its own, so a stack keeps its place. The
  * layout holds down to 192 CSS px wide (a 480-px window at the largest size: the page's 125 % times 200 %). A pump's
  * cover takes the whole window. */
@@ -57,9 +57,57 @@ qp-root-host {
 	padding: var(--qp-layout-space8) var(--qp-layout-margin) var(--qp-layout-space32);
 }
 
+/* a section's name stands its own space over and under it, the column's gap within it */
+:is(.qp-column, .qp-part) > qp-section-label {
+	margin-block: calc(var(--qp-layout-section-above) - var(--qp-layout-space12))
+		calc(var(--qp-layout-section-below) - var(--qp-layout-space12));
+}
+
+/* a pushed page's first words stand as far under its head as a first row's, whatever they are */
+qp-detail-bar + .qp-column > :nth-child(1 of :not([hidden])):is(p, qp-card:not([rows])),
+qp-detail-bar + .qp-column > :nth-child(1 of :not([hidden])).qp-part > p:first-child {
+	margin-top: var(--qp-layout-space16);
+}
+
 qp-page > qp-top-bar, qp-page > qp-detail-bar {
 	max-width: var(--qp-wide-column);
 	margin-inline: auto;
+}
+
+/* A root with one press (Pump home, Hero and the Saga before the first pump): the column fills the page between its bar
+   and a foot that stays at the window's bottom, the press at one height on each, the root scrolling under it, never
+   through it. */
+qp-page.qp-footed {
+	display: flex;
+	flex-direction: column;
+}
+
+qp-page.qp-footed > qp-top-bar {
+	width: 100%;
+}
+
+/* the foot's own room stands under the column */
+qp-page.qp-footed > .qp-column {
+	flex: 1 1 auto;
+	padding-bottom: var(--qp-layout-space8);
+}
+
+.qp-page-foot {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--qp-layout-space4);
+	width: 100%;
+	max-width: var(--qp-wide-column);
+	margin-inline: auto;
+	padding: var(--qp-layout-space8) var(--qp-layout-margin) var(--qp-layout-space12);
+	background: var(--qp-color-page);
+}
+
+/* why the press waits, over it, so the press keeps its place */
+.qp-page-foot > .qp-words-block {
+	text-align: center;
 }
 
 /* The ActionBar at the foot ---------------------------------------------------------------------------------------- */
@@ -71,13 +119,13 @@ qp-action-bar {
 	background: var(--qp-surface-action-bar-fill);
 }
 
-/* its top edge: lineStrong with the gold shine fading out to both sides */
+/* its top edge, a hairline */
 qp-action-bar::before {
 	content: "";
 	position: absolute;
 	inset: 0 0 auto;
 	height: var(--qp-layout-hairline);
-	background: var(--qp-surface-action-bar-shine), var(--qp-surface-action-bar-edge);
+	background: var(--qp-surface-action-bar-edge);
 }
 
 qp-action-bar nav {
@@ -94,9 +142,11 @@ qp-action-bar nav {
 	align-items: center;
 	gap: var(--qp-surface-action-bar-gap);
 	min-width: 0;
-	padding: var(--qp-layout-space14) var(--qp-layout-space2) var(--qp-layout-space8);
+	margin: var(--qp-layout-space4) 0;
+	padding: var(--qp-layout-space6) var(--qp-layout-space2) var(--qp-layout-space4);
+	border-radius: var(--qp-layout-button-radius);
 	color: var(--qp-surface-action-bar-idle);
-	transition: color var(--qp-motion-glow);
+	transition: color var(--qp-motion-glow), background-color var(--qp-motion-glow);
 }
 
 .qp-tab qp-art {
@@ -115,35 +165,17 @@ qp-action-bar nav {
 }
 
 .qp-tab:hover {
-	color: var(--qp-color-text2);
+	color: var(--qp-color-text);
 }
 
 .qp-tab:active {
 	opacity: 0.6;
 }
 
+/* the tab the page is on: light words on a raised fill, never gold */
 .qp-tab.qp-chosen {
 	color: var(--qp-surface-action-bar-selected);
-}
-
-/* the chosen tab's marker on the bar's edge above its glyph */
-.qp-tab::before {
-	content: "";
-	position: absolute;
-	top: calc(var(--qp-layout-hairline) * -1);
-	left: 50%;
-	width: var(--qp-surface-action-bar-marker-width);
-	height: var(--qp-surface-action-bar-marker-height);
-	border-radius: var(--qp-surface-action-bar-marker-height);
-	background: var(--qp-surface-action-bar-selected);
-	box-shadow: var(--qp-surface-action-bar-marker-glow);
-	opacity: 0;
-	transform: translateX(-50%);
-	transition: opacity var(--qp-motion-glow);
-}
-
-.qp-tab.qp-chosen::before {
-	opacity: 1;
+	background: var(--qp-color-raised);
 }
 
 .qp-tab:focus-visible {
@@ -152,13 +184,12 @@ qp-action-bar nav {
 
 .qp-tab-dot {
 	position: absolute;
-	top: calc(var(--qp-layout-space14) - var(--qp-layout-space2));
+	top: calc(var(--qp-layout-space10) - var(--qp-layout-space2));
 	left: calc(50% + var(--qp-surface-action-bar-glyph) / 2 - var(--qp-layout-space4));
 	width: var(--qp-surface-chip-dot);
 	height: var(--qp-surface-chip-dot);
 	border-radius: 50%;
-	background: var(--qp-surface-action-bar-selected);
-	box-shadow: 0 0 calc(var(--qp-surface-chip-dot-glow-radius) / 2) var(--qp-surface-action-bar-selected);
+	background: var(--qp-color-text);
 }
 
 /* The rail, from 720 CSS px wide ----------------------------------------------------------------------------------- */
@@ -170,39 +201,27 @@ qp-action-bar nav {
 		grid-template-areas: "bar stage";
 	}
 
-	qp-action-bar {
-		background: linear-gradient(to right, var(--qp-surface-action-bar-fill-stops));
-	}
-
 	/* the edge runs down the rail's trailing side */
 	qp-action-bar::before {
 		inset: 0 0 0 auto;
 		width: var(--qp-layout-hairline);
 		height: auto;
-		background: linear-gradient(to bottom, var(--qp-surface-action-bar-shine-stops)), var(--qp-surface-action-bar-edge);
 	}
 
 	/* the five tabs scroll in the rail where the window is lower than they are tall (a short window, a zoomed page) */
 	qp-action-bar nav {
 		flex-direction: column;
+		gap: var(--qp-layout-space4);
 		height: 100%;
-		padding: var(--qp-layout-space12) 0;
+		padding: var(--qp-layout-space8);
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
 
 	.qp-tab {
 		flex: none;
-		padding: var(--qp-layout-space12) var(--qp-layout-space4);
-	}
-
-	/* the marker beside the chosen glyph, on the rail's leading edge */
-	.qp-tab::before {
-		top: 50%;
-		left: 0;
-		width: var(--qp-surface-action-bar-marker-height);
-		height: var(--qp-surface-action-bar-marker-width);
-		transform: translateY(-50%);
+		margin: 0;
+		padding: var(--qp-layout-space10) var(--qp-layout-space2);
 	}
 
 	.qp-tab-dot {
@@ -210,9 +229,13 @@ qp-action-bar nav {
 	}
 }
 
-/* a forced palette paints over the backgrounds these two marks are: the chosen tab's marker and the owed step's dot */
+/* a forced palette draws every button's words in one colour and paints over a background: the chosen tab and the dot */
 @media (forced-colors: active) {
-	.qp-tab::before, .qp-tab-dot {
+	.qp-tab.qp-chosen {
+		color: Highlight;
+	}
+
+	.qp-tab-dot {
 		background: Highlight;
 	}
 }
@@ -233,6 +256,11 @@ qp-card.qp-step, qp-card.qp-pair, .qp-stack-small {
 
 qp-card.qp-pair {
 	align-items: stretch;
+}
+
+/* the address stands under the code, with it */
+.qp-pair + .qp-type-meta {
+	text-align: center;
 }
 
 .qp-next {

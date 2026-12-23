@@ -1,4 +1,4 @@
-//! The Book on the computer (docs/ui.md, "Hero, the Book and the Log"; docs/plan.md slice 35; the phones' Book, slices
+//! The Book on the computer (docs/ui.md, "Hero, the Book and the Saga"; docs/plan.md slice 35; the phones' Book, slices
 //! 28 to 30 and 34: `BookTab`, `LadderDetail`, `MoveJournal` and their cores), as two topics. `book.words` holds what
 //! never changes in a build: the moves' names, setups, How, Tips and stop lines (contract/moves.json), the library's
 //! facts the pages read (contract/library.json: each move's ladder, rung, dose, region, block, group, muscles,
@@ -10,8 +10,7 @@
 //! `book`, the game's own rules beside the game's sheet the app shows): every ladder's row (a ladder that waits whole
 //! too, since the talent trees draw them all: slice 38), its fourteen steps with what each step's card starts (`start`,
 //! `ns.StartFor`) and its Path (the road to its top, every step free since 2026-10-14, its pace Pro's), its entry in
-//! its tree (the ring, the day, `waits`, `placing`, `appRung`), the step-up closest to done of all the trees (Pump
-//! home's row: `closest`, docs/ui.md "The Book's ladders and paths"), every move's record (a loaded move's with its
+//! its tree (the ring, the day, `waits`, `placing`, `appRung`), every move's record (a loaded move's with its
 //! weight), familiarity and switches, the move that takes its place while it is set aside and what its window's Start
 //! starts (`Engine::starts`), this computer's favourites, the share card's style, the shown
 //! sheet's character, and, with Pro (`Desk::pro_on`), the open ladder page's charts from the game's sheets and rows (`history`). It is built again whenever the engine's state
@@ -42,9 +41,9 @@ use questpump_core::body::Body;
 use questpump_core::codes::{answer, outcome};
 use questpump_core::link::Sheet;
 use questpump_engine::{
-	Book, BookLadder, BookMove, BookTree, Check, Clear, CorrectCheck, CorrectKind, CorrectSet, Corrected,
-	CorrectionCheck, EngineError, GameLadders, NeedEntry, NeedState, OwnSide, SetKey, SetReading, SetupStep, Start,
-	Stays, StepChanges, StepState, Target,
+	Book, BookLadder, BookMove, Check, Clear, CorrectCheck, CorrectKind, CorrectSet, Corrected, CorrectionCheck,
+	EngineError, GameLadders, NeedEntry, NeedState, OwnSide, SetKey, SetReading, SetupStep, Start, Stays, StepChanges,
+	StepState, Target,
 };
 use serde::Serialize;
 
@@ -675,43 +674,6 @@ impl Reads {
 	}
 }
 
-/// A tree's climb closest to its next step (2026-10-29; the twin of the phones' core `upNext`'s first, SheetBoard.kt):
-/// of its ladders a set can move now (Progress.lua `ns.TreeGlow`'s test: open, its day not in, no pain flag holding
-/// it, a ring with a fill) whose player's step has a step above it, the one with the fullest ring (`ns.StepRing`, the
-/// share of the climb done), a tie in the tree's order, with that fill; none while felt unwell locks every pump
-/// (`rest`).
-fn tree_climb(words: &Words, tree: &BookTree, ladders: &[BookLadder]) -> Option<(u8, i64)> {
-	if tree.reason.as_deref() == Some("rest") {
-		return None;
-	}
-	let sheet = words.trees.iter().find(|t| t.key == tree.tree)?;
-	sheet
-		.branches
-		.iter()
-		.flat_map(|b| b.ladders.iter())
-		.filter_map(|&id| {
-			let row = ladders.iter().find(|l| l.ladder == id)?;
-			let fill = row.ring.as_ref()?.fill?;
-			let open = row.rung > 0 && row.opens.is_none() && row.waits.is_none() && row.day_in.is_none() && !row.pain;
-			let now = row.steps.iter().find(|s| matches!(s.state, StepState::Now { .. }))?.rung?;
-			let above = row.steps.iter().any(|s| s.r#move.is_some() && s.rung.is_some_and(|r| r > now));
-			(open && above).then_some((id, fill))
-		})
-		.fold(None, fuller)
-}
-
-/// The fuller of two climbs, the first on a tie.
-fn fuller(best: Option<(u8, i64)>, climb: (u8, i64)) -> Option<(u8, i64)> {
-	if best.is_none_or(|(_, top)| climb.1 > top) { Some(climb) } else { best }
-}
-
-/// The step-up closest to done across the trees (2026-11-02, Pump home's row; the twin of the phones' core
-/// `upNextFirst`, SheetBoard.kt): of each tree's closest climb ([`tree_climb`]), the one with the fullest ring, a tie
-/// in the trees' order; none while nothing climbs (felt unwell rests every tree).
-fn closest(words: &Words, trees: &[BookTree], ladders: &[BookLadder]) -> Option<u8> {
-	trees.iter().filter_map(|t| tree_climb(words, t, ladders)).fold(None, fuller).map(|(id, _)| id)
-}
-
 /// `book`: what the one progression says now.
 #[derive(Serialize, Debug, Clone, PartialEq)]
 struct BookTopic {
@@ -735,9 +697,6 @@ struct BookTopic {
 	#[serde(skip_serializing_if = "Option::is_none")]
 	tint: Option<String>,
 	ladders: Vec<LadderRow>,
-	/// The step-up closest to done of all the trees, Pump home's row ([`closest`]): its ladder.
-	#[serde(skip_serializing_if = "Option::is_none")]
-	closest: Option<u8>,
 	moves: Vec<MoveRow>,
 	favourites: Vec<u16>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -921,7 +880,6 @@ impl<P: Platform> Desk<P> {
 				figure,
 				tint: tint.clone(),
 				ladders: rows(words, &book.ladders, opens, needs),
-				closest: closest(words, &book.trees, &book.ladders),
 				moves: book
 					.moves
 					.iter()
@@ -946,7 +904,6 @@ impl<P: Platform> Desk<P> {
 				figure,
 				tint: tint.clone(),
 				ladders: Vec::new(),
-				closest: None,
 				moves: Vec::new(),
 				favourites: self.favourites(),
 				chart: None,

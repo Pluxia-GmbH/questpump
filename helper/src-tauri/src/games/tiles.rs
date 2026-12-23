@@ -191,8 +191,8 @@ impl Games {
 	/// The icons at a look: each watched game running gives the program its process runs from, the folders of the
 	/// named games installed and the records of the found and picked games give the others, and the icons not made
 	/// yet in this run are asked for (`Icons::look`; on a volume under `/Volumes` only a game's the player asked for).
-	/// World of Warcraft's too while Pump home's recent games may show it (`set_wow`): its running client's program,
-	/// else its install folder's.
+	/// World of Warcraft's too while the Games tab may show it (`set_wow`): its running client's
+	/// program, else its install folder's.
 	pub(super) fn icons_look(&mut self, snap: &Snapshot, settings: &GamesSettings) {
 		for id in self.running.clone() {
 			let named = Watched::from_key(&id);
@@ -207,7 +207,8 @@ impl Games {
 				}
 			}
 		}
-		// World of Warcraft (Pump home's recent games): its running client's program, else one in its install's folder
+		// World of Warcraft (a tile on the Games tab): its running client's program, else one in its install's
+		// folder
 		let wow_proc = self.wow.as_ref().and_then(|w| w.pid).and_then(|pid| snap.procs.iter().find(|p| p.pid == pid));
 		if let Some(source) = wow_proc.and_then(|p| wow_source(p.path.as_deref()?)) {
 			self.icons.saw(WOW, source);

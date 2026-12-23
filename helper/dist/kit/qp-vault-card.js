@@ -1,48 +1,51 @@
 // VaultCard: the weekly vault (2026-10-09; Stats.lua ns.Vault, the summary's va; iOS Kit/Card.swift VaultCard,
-// Android's kit/Card.kt): a Card with the week's omen in caps ("Hare week", slice 54; Weekly vault until then) and when
+// Android's kit/Card.kt): the week's omen ("Hare week", slice 54; Weekly vault until then) and when
 // it resets beside it (the week's turn in the locale's short weekday and time; "Complete · resets …" once all three
 // goals are reached), then its three goals in Stats.lua's order, each its label, its value over its goal (a goal of
-// tiers, the embers' since slice 55, over its next tier, its tiers' pips under its name lit gold as each is reached)
-// and a thin gold bar filled to it, the check glyph in the number's place once reached (its last tier); read as one
+// tiers, the embers' since slice 55, over its next tier) and a thin bar filled to it, in as many parts as it has tiers,
+// the check glyph in gold in the number's place once reached (its last tier); read as one
 // element a goal ("Moves done, 12 of 40", Reached). `vault` is the hero topic's {omen (the omen's key; none where the
 // engine did not answer), goals: [{key: moves | records | embers, value, need, tiers?}], reset (unix seconds)}.
 
 import {t} from "../lib/copy.js";
 import {LOCALE} from "../lib/format.js";
-import {KitElement, define, h} from "./element.js";
+import {KitElement, define, h, styled} from "./element.js";
 
 const LABELS = {moves: "kit.vault.moves", records: "kit.vault.records", embers: "kit.vault.embers"};
 /** The week's title by its omen (contract/library.json `omens`). */
 const WEEKS = {hare: "kit.vault.week.hare", oak: "kit.vault.week.oak", fist: "kit.vault.week.fist",
 	frog: "kit.vault.week.frog", bear: "kit.vault.week.bear"};
-const WHEN = new Intl.DateTimeFormat(LOCALE, {weekday: "short", hour: "2-digit", minute: "2-digit"});
+const WHEN = new Intl.DateTimeFormat(LOCALE, {weekday: "short", hour: "numeric", minute: "2-digit"});
 
-/** One goal: its label (a goal of tiers' pips under it), its value over its goal (the check once reached) and its
- * bar. */
+/** One bar of a goal, filled to `share`. */
+function bar(share) {
+	return h("span", {class: "qp-vault-track"}, styled(h("span", {class: "qp-vault-fill"}), {"--qp-vault-share": share}));
+}
+
+/** One goal: its label, its value over its goal (the check once reached) and its bar: in tiers, the ones paid full and
+ * the next filling. */
 function goalRow(goal) {
 	const name = t(LABELS[goal.key] ?? "kit.vault.embers");
 	const done = goal.value >= goal.need;
 	const share = goal.need > 0 ? Math.min(1, goal.value / goal.need) : 0;
-	const track = h("span", {class: "qp-vault-track"}, h("span", {class: "qp-vault-fill"}));
-	track.style.setProperty("--qp-vault-share", String(share));
+	const paid = goal.tiers?.filter((n) => goal.value >= n).length ?? 0;
+	const bars = goal.tiers ? goal.tiers.map((_, i) => bar(i < paid ? 1 : i === paid ? share : 0)) : [bar(share)];
 	const value = done ? h("qp-art", {name: "mark_check", class: "qp-gold"})
 		: h("span", {class: "qp-type-meta", text: t("kit.vault.value", {value: goal.value, need: goal.need})});
 	const row = h("div", {class: "qp-vault-goal", role: "group",
 		"aria-label": t("kit.vault.label", {goal: name, value: goal.value, need: goal.need})
 			+ (done ? `, ${t("kit.vault.reached")}` : "")},
 	h("span", {class: "qp-vault-line", "aria-hidden": "true"}, h("span", {class: "qp-type-body", text: name}), value),
-	goal.tiers ? h("qp-day-pips", {"aria-hidden": "true", have: goal.tiers.filter((n) => goal.value >= n).length,
-		need: goal.tiers.length}) : null,
-	track);
+	h("span", {class: "qp-vault-bars", "aria-hidden": "true"}, ...bars));
 	return row;
 }
 
 class QpVaultCard extends KitElement {
 	build() {
-		this.week = h("span", {class: "qp-type-caps"});
+		this.week = h("h2", {class: "qp-type-body-strong"});
 		this.reset = h("span", {class: "qp-type-meta"});
 		this.goals = h("div", {class: "qp-vault-goals"});
-		this.append(h("qp-card", {}, h("div", {class: "qp-vault-head"}, this.week, this.reset), this.goals));
+		this.append(h("div", {class: "qp-vault-head"}, this.week, this.reset), this.goals);
 	}
 
 	set vault(value) {

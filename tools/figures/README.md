@@ -15,7 +15,7 @@ films and the key-pose stills in `contract/figures/` (which the site's pages als
 | `python3 tools/figures/figures.py clip [moves]` (`--json[=<file>]`) | plate-on-plate clipping in the real armour, measured ("Clipping" below): every frame and the fault still posed as the renderer poses them, each part against every part it does not meet at a joint; named moves print each pair from 0.5 cm deep (its deepest frame and phase, the part that reaches in, its frames from 0.5 cm) and a line a move with its worst, no moves that line for the whole library, worst first; `--json` writes the whole result (default `build/clip.json`) to compare a fix round with. `make check` does not run it | Blender |
 | `python3 tools/figures/figures.py fmt` | rewrites the motion files in the house layout | Python 3 |
 | `make figures` (`MOVES=a,b`, `ARGS=--prune`) | the whole build (renders, pack, icons, films, review page); with `MOVES` only theirs, the pack keeping every other entry and the icon sheets every other cell as the committed files have them, never as the build folder does; a move that fails to load, fails its checks or fails in its build keeps its pack entry as it was, and the run writes everything else, then lists those moves last and exits nonzero | setup below |
-| `tools/figures/.venv/bin/python tools/figures/figures.py films [moves]` | the films (both encodings) and the phones' fault pairs alone, then `publish` (slice 29), only when the films' form alone changed: renders what the cache lacks, never writes the pack, the icons, the fixture, the contact sheets or the review page, and names a move whose frames would change its pack entry instead of filming it (`make figures` rebuilds both); a timing variant is filmed with its reference, its own run table over the reference's frames, and naming a variant builds its reference (`films tempo_squat` films `air_squat` and `tempo_squat`); a style, Blender script, ground or fault-pose change gives new pixels under the same entry, which it cannot see, so it needs `make figures` | setup below |
+| `tools/figures/.venv/bin/python tools/figures/figures.py films [moves]` | the films (both encodings) alone, then `publish` (slice 29), only when the films' form alone changed: renders every tick a film lacks, passes over a film that stands (the same command goes on after a stop), never writes the pack, the pairs, the icons, the fixture, the contact sheets or the review page, and names a move whose pack entry shows another motion or look instead of filming it (`make figures` rebuilds both); a timing variant is filmed with its reference, and naming a variant builds its reference (`films tempo_squat` films `air_squat` and `tempo_squat`); a change too small for that reading (a shade in the style, the ground's) needs `make figures` too | setup below |
 | `python3 tools/figures/figures.py approve <moves>` | records David's approval in `contract/art/approvals.json` | Python 3 |
 | `tools/figures/.venv/bin/python tools/figures/figures.py publish` | the apps' figures in `contract/figures/`: `loops/<owner>.mp4` and `films/<owner>.mp4` (this build's films, HEVC and H.264; after any build, a full one too, only the moves it built whole, since the build folder is a cache other runs share: a move not rebuilt, or whose film failed, keeps its committed files, 2026-10-05; a render's ground pass counts as done only with each frame's floor and, where the props show, its prop layer whole), `stills/<owner>.png` (each film's key-pose frame in crimson, cut from the film in its own square, the card keyed out) with its tint `stills/<owner>.t.png` (cut only where the committed still is not that film's: the table names another film, key second, crimson, layout or version for it, or a still file is not the table's, since pngquant's versions write one picture as different bytes), the right-versus-wrong pair of each owner with a fault (`pairs/<owner>.key.png` and `.fault.png`, slice 22, with their tints `.key.t.png` and `.fault.t.png`, slice 29, as the build wrote them; a timing variant's are its reference's files under its own name), each extra's still `stills/<extra>.png` with its tint as its build wrote them ("Writing an extra") and `figures.json` (version 6: each move's owner, the move itself, key-pose second, mirror and fault caption, and the same of each of its gear variants under `gear` (owner `<move>.<gear>`); each owner's box (its figure and props over the whole loop, the bottom where it stands), the edges that cut its floor light, its tile's square and its `loop`, the film's length in seconds; each extra's box, fade and tile under `extras`; the crimson and the films' layout; each file's sha256; `films_digest`, the H.264 set's name); the rest is pruned, player.js is copied again to the site and the desktop app, and last the watches' pack is brought up to the pack (`--watch` below); `make figures` and `films` run it | setup below |
 | `tools/figures/.venv/bin/python tools/figures/publish.py --watch` | the watches' own pack alone, `contract/figures/watch/` ("The watches' pack" below): `pack.json` and `s/<owner>.<hash>.png` with its tint `s/<owner>.t.<hash>.png`, cut from `QuestPump_FigArmor/`; an owner whose table and game sheets are unchanged and whose watch sheets exist keeps them, and a file no table names is deleted | setup below |
@@ -26,7 +26,8 @@ films and the key-pose stills in `contract/figures/` (which the site's pages als
 `make check` and CI run `figures.py check` and `publish.py --check` (`make figures-check`): every motion file bakes and
 passes every check (`test_motion.py`, which also held each approval to its motion file's hash, went on 2026-10-03 with
 the tests), and every library move has its two films, still and tint still in `contract/figures/` (each fault its pair
-with both tints), every extra its still and tint, both 960 px square, and its numbers, every film the stacked size in its folder's codec (`loops/` hvc1, `films/` avc1) with as many frames
+with both tints), every extra its still and tint, both 960 px square (a reaction's 480, beside its two films), and its
+numbers, every film the stacked size in its folder's codec (`loops/` hvc1, `films/` avc1) with as many frames
 and seconds as its owner's other film, each owner's `loop` its film's length, each timing variant's pair its
 reference's, the table's crimson tokens.json's `figureCrimson`, `films_digest` the films', the table matching the pack
 and the files, with no stray file, the watches' pack what the game's pack gives within its budget, and the site's
@@ -71,10 +72,8 @@ unsigned release APK 44.9 MB.
 Each owner's `loops/<owner>.mp4` is one stacked film, 480 wide and 992 high (`publish.py` `SIDE`, `GUARD`, `TINT`;
 `figures.json` `film`): the base in rows 0-479 (the sash and the crest a very dark indigo, on the card with its floor
 and props), a 32-px black band, then the tint in rows 512-991 (the cloth's light on black). It is the pack's class
-colour split at the film's size: `build.py` composites each stored frame's five grey cloth levels at 480 px and splits
-them with `pack.split`, as the sheets' cells are, so a phone shows `clamp(base + tint x colour / 255)` per channel on
-the stored sRGB values, exactly as the game's ADD tint draws the sheets, and one decoder keeps both halves in step. The
-tint starts on x265's 64-px coding tree block boundary (512, with `ctu=64` pinned), so no block or its SAO parameters
+colour split at the film's size, so a phone shows `clamp(base + tint x colour / 255)` per channel on the stored sRGB
+values, exactly as the game's ADD tint draws the sheets, and one decoder keeps both halves in step. The tint starts on x265's 64-px coding tree block boundary (512, with `ctu=64` pinned), so no block or its SAO parameters
 hold both the card and the tint, and the band ends the block row above it, so HEVC's deblocking filter across row 512
 mixes in only black (the band was 16 px, the tint at 496, until 2026-10-06's review).
 Both halves ship or neither: a base alone shows a near-black crest. `stills/<owner>.png` stays the film's key frame in
@@ -83,11 +82,10 @@ crimson (`figures.json` `crimson`, tokens.json's `figureCrimson`, Figure.lua's C
 still alone holds the cloth's light only at its alpha) as `clamp(S - tint x crimson + tint x colour)`; the pairs' tints
 work the same way on their opaque stills, as the game's `View:ShowPair` tints its pair. The tint stills are truecolour
 PNGs (a few KB each).
-The film is libx265 at the loops' crf 28 with `aq-mode=3` (x265's adaptive quantisation biased to dark scenes), its
-colour tagged as what it is (`build.py` `FILM_COLOUR`: ffmpeg's BT.601 matrix in the limited range, BT.709 primaries
+The loop is libx265 with `aq-mode=3` (x265's adaptive quantisation biased to dark scenes), its colour tagged as what it is (`build.py` `FILM_COLOUR`: ffmpeg's BT.601 matrix in the limited range, BT.709 primaries
 and transfer, in the VUI and the MP4's `colr` box), since an untagged 480 x 992 film would get BT.709's matrix from
 Android's default by frame size (AOSP `ColorUtils`) while `publish.py`'s ffmpeg decodes BT.601.
-Measured on 2026-10-06: at plain crf 28 the crimson composite scored as the old crimson loop did against the direct
+Measured on 2026-10-06, at the crf 28 and medium preset of then: at plain crf 28 the crimson composite scored as the old crimson loop did against the direct
 crimson render (the archer pull-up: SSIMULACRA2 worst 65.9 against 65.4, mean 75.5 against 73.5), seven class colours
 scored alike against the exact split (worst 65.6 to 65.9) and the tint half decoded black away from the cloth, but the
 encoder left ghosts of the moving cloth in the tint half for a frame, pixels up to 100 levels above black more than
@@ -97,37 +95,68 @@ against 40.1 MB). The 32-px band, re-encoded from the same frames the same day: 
 films (every 20th by size) the tint's pixels more than 8 levels above black and more than 4 px from the exact tint's
 cloth fell from 709 to 319 over every frame, the brightest from 59 to 49 levels.
 Each owner's `films/<owner>.mp4` is the desktop app's copy (slice 35, 2026-10-08): the same frames through the same
-listing in H.264 (`build.py` `ENCODINGS`, libx264 High at crf 24 with x264's own `aq-mode=3`, `avc1`, the index first
-in the file), since WebView2 plays HEVC only through an extra Windows extension; its layout and colour tags are the
-loop's (row 512 is a multiple of H.264's 16-px macroblock and of the 8-px chroma block, and its deblocking filter also
-reaches 3 px across an edge). The first set was encoded from the build cache's film frames without a render (each
-owner's HEVC encoded again from them came out byte for byte the committed loop). Measured on the same 16 films against
+listing in H.264 (`build.py` `ENCODINGS`, libx264 High with x264's own `aq-mode=3`, `avc1`, the index first in the
+file), since WebView2 plays HEVC only through an extra Windows extension; its layout and colour tags are the loop's
+(row 512 is a multiple of H.264's 16-px macroblock and of the 8-px chroma block, and its deblocking filter also reaches
+3 px across an edge). Measured for the first set, at the medium preset, on the same 16 films against
 their exact frames: the HEVC loops 2.56 MB with 333 ghost pixels (the brightest 52 levels), mean errors 1.84 (base) and
 0.037 (tint); H.264 at crf 20 4.97 MB, 0 ghosts; crf 22 4.14 MB, 30; crf 24 3.42 MB, 3 (the brightest 13), mean errors
 1.59 and 0.033; crf 26 2.80 MB, 36, 1.70 and 0.038; crf 28 2.29 MB, 23, 1.84 and 0.044. Crf 24 keeps every error under
 the phones' film for a third more bytes; on six moving films its tint's first four rows sit within 1 level of the exact
 frames (the HEVC's within 8) and the band's brightest leak is 7 levels (the HEVC's 13).
 Every library move owns its films (2026-10-09, for the rep count that follows the figure): a timing variant's film is
-its own run table over its reference move's stored frames (`write_loop` given the reference's build), written whenever
-the reference is built, so the apps play `tempo_squat` at its 5.3 s and not `air_squat`'s 2.87 s, as the game does; its
-still and numbers are cut from its own film, and its pair is its reference's files under its own name, since the apps
-find a pair by owner. The ten variants (nine rep moves and `burpee_chest`) were filmed from the cache's frames without
-a render, each reference's films coming out byte for byte the committed ones again: 1.59 MB of loops, 2.06 MB of
-desktop films, 0.42 MB of stills and 0.72 MB of pairs (byte copies, one blob each in git). Each owner's `loop` is its
-film's length in seconds, the samples' durations summed over the track's timescale (its frames / 30), never the `mdhd`
-duration, which the H.264 muxer lengthens by its B-frame delay on 12 of the desktop films. 104 films, all of them of an
-odd-ticked run table, hold one frame more than their pack entry's ticks, so an app counts by `loop`, the film it shows,
-never by the pack's ticks. The cause (traced 2026-11-18): the concat listing's `duration` a tick was rounded into the
-images' 1/25 s time base, where every sixth tick's stamp fell on its neighbour's. So a film encoded before that day
-shows tick 6k + 3's frame at tick 6k + 2 too and never tick 6k + 2's own, a stall five times a second, and one of 6k + 3
-ticks ends a frame late. `build.encode` now has ffmpeg stamp the images itself at 30 a second: a film then holds its
-ticks' frames and no more (16 to 573 ticks tried), and step jacks' films, each frame matched to its stored frame, play
-their run table tick for tick. A film keeps the old stamps until it is built again (`figures.py films` where its entry
-stands), and one of 6k + 3 ticks then loses its extra frame, its `loop` a tick shorter. Encoded again on 2026-11-21:
-the films of every fast move (`fast_phase`) and of every other move whose old film dropped a frame of its own run table
-every two seconds or more, 61 owners, each frame matched to its source frame. The rest keep the old stamps: read off the
-pack's run tables, about 215 of them drop a frame less often than that, and in about 340 a run only ends a tick early. The
-library is about 135,000 ticks to render, so a film is encoded again with its move's next build, never in one pass.
+its reference's motion baked at the variant's own ticks (`motion.retimed`), in the reference's crop and written
+whenever the reference is built, so the apps play `tempo_squat` at its 5.3 s and not `air_squat`'s 2.87 s, as the game
+does; its still and numbers are cut from its own film, and its pair is its reference's files under its own name, since
+the apps find a pair by owner. Each owner's `loop` is its film's length in seconds, the samples' durations summed over
+the track's timescale (its frames / 30), never the `mdhd` duration, which the H.264 muxer lengthens by its B-frame
+delay on some of the desktop films. `build.encode` has ffmpeg stamp the images itself at 30 a second: a concat
+listing's `duration` a tick is rounded into the images' 1/25 s time base, where every sixth tick's stamp falls on its
+neighbour's, so a film encoded before 2026-11-18 and not since shows tick 6k + 3's frame at tick 6k + 2 too and may
+hold one frame past its pack entry's ticks: an app counts by `loop`, the film it shows, never by the pack's ticks.
+
+### Every tick its picture (2026-12-21)
+
+Until then a film was made of the frames the game's pack keeps, the few `pack.select` stores for the sheets' budget:
+about 12 different pictures a second while the figure moves, over the library's 625 films in the median, and a hold
+whose breath moves less than 1.5 px at 192 px stood still for most of its loop. Since then `build.py` `film_frames`
+renders the motion's every tick for the film alone:
+
+- Two renders of the cloth a tick, not five: the darkest and the lightest (`pack.ENDS`). A surface's light is linear in
+  its colour, so `pack.split_ends` foretells the three levels between them in linear light and splits the five as the
+  sheets' are. On the push-up it came within 0.41 levels (base) and 0.21 (tint) of the split of five renders in the
+  mean over the cloth.
+- A quiet stretch (every joint within 3 cm over 10 ticks to each side) draws a pose once: ticks within 0.1 cm of each
+  other share a picture (`drawn`). A breath passes its poses four times and more, which saves about a quarter of the
+  library's ticks.
+- The renders go to `build/render/<move>/<track sha8>/film/`, `FILM_JOB` ticks a Blender job, and are deleted once the
+  pictures are made (5 MB a tick; the pictures, about 0.1 MB each, stay in `build/loops/<move>/`). `film.json` beside
+  them records the motion, the crop, the encoding and both films' sha256, so a run passes over a film that stands, goes
+  on where it was stopped, and tries another encoding without a render.
+- `figures.py films` holds each film to the pack: a move whose pack entry has another length, caption or count than its
+  motion, another crop than the film's, or a cell no picture of its ticks shows (`unlike_pack`) is named, never filmed.
+
+A film built either way passes every check, so the library changes over move by move: `figures.py films <moves>`, or no
+names for all of them.
+
+Measured on 16 moves the same day (nine that repeat, seven that hold):
+
+- A new picture on every tick of a moving phase (30 a second, 28 in two holds), where the stored cells gave 2 to 16 (26
+  and 30 in the two fastest drills). The longest stand of a hold that breathes fell from 5-6 s to 0.5-1.0 s, a breath's
+  turn; a hold whose motion file authors no breath (`chest_lift`, `swimmer_lifts`) still stands.
+- **The encoders.** The old settings (x265 medium at crf 28, x264 medium at crf 24) made seven of these films 3 to
+  55 % larger. The slower presets at crf 31 and 25 hold the size: the phones' films of the 16 came to 1.04 times today's
+  bytes, the desktop's to 1.03 (the reps 0.96 and 0.91, the holds 1.12 and 1.17), about 127 MB (from 124) and 166 MB
+  (from 164) for the library. Scored with SSIMULACRA2 on the crimson composite against the exact pictures, the worst
+  frame of a film stays within 5 points of today's (58 to 75 on the phones, higher in 10 of the 16; 70 to 82 on the
+  desktop, 1 to 5 lower) and the mean falls by 1 to 5.
+  One key frame a film since 2026-12-22 (`-g 900`): the encoders' default set a second one after 250 frames, where a
+  still hold's edges flickered once a loop in the desktop's films. On two holds the films came out 2 to 14 % smaller.
+- The game's pack keeps its few cells: a hold's breath spans 1.5 to 2.7 px of its 192-px cell, and its two ends as cells
+  cost about 9 KB a move, some 2.5 MB over the 264 holds that breathe, in the zip and in the watches' pack too, whose
+  budget has 8 MB left.
+- About 100,000 pictures for the whole library, each two renders of the armour and one of the ground (16 samples,
+  `FILM_FLOOR`): about 5 seconds of one Blender process, a day of six.
 
 A loop that shows more than one rep (a dead bug's two sides, a squat to punch's two punches, a monster walk's two
 steps) names the phases whose end finishes one, `rep_ends` in its motion file (2026-10-09). The pack entry then carries
@@ -149,10 +178,13 @@ yourself"; the cache had grown to 361 GB, 223 GB of it renders no tree used); a 
 since another session's build may be writing it.
 
 EEVEE renders on the GPU: with the game open a render job manages about one frame every 7 s (2026-09-28), so a full
-library build takes several hours; with the game closed it is much faster. Blender jobs run under `nice` with a 30-min
-timeout each, so a stalled GPU fails the build instead of hanging it. While a WoW client runs, a job waits until fewer
-than `FIGURE_GAME_JOBS` renders (default 1, 0 for none; any session's) run on the Mac, because a render's GPU time comes
-out of the game's frame rate and `nice` lowers only the CPU (2026-10-05).
+library build takes several hours; with the game closed it is much faster (the films' own renders: "Every tick its
+picture" above). Blender jobs run under `nice` with a 30-min timeout each, so a stalled GPU fails the build instead of
+hanging it. A job waits until fewer than `FIGURE_JOBS` Blender processes (default 6; any session's, any project's) run
+on the Mac; `FIGURE_FLOOR` (default 0) is how many of its own a run keeps going beside a full Mac, that many more in
+all at most. While a WoW client runs, it waits until fewer than `FIGURE_GAME_JOBS` (default 1, 0 for none) do, because
+a render's GPU time comes out of the game's frame rate and `nice` lowers only the CPU (2026-10-05); with under 20 % of
+the memory free a run keeps to one job.
 
 ## The pieces
 
@@ -166,7 +198,7 @@ out of the game's frame rate and `nice` lowers only the CPU (2026-10-05).
 | `figures.py` | the command line: check, preview, pose, clip, helm, fmt, approve, build, films, publish, prune; and `layers`, the one order the render layers are laid in ("Layers" below) |
 | `helm.py`, `helm.json` | the helm's points for the checks, measured on the real armour by `figures.py helm` (its docstring is the reference): the helm's farthest vertex in 80 directions and a 3-cm grid over its middle plane, past the head's own ball, and the distance to its surface (negative inside) every 1 cm round it; `helm.json` carries the SHA-256 of `blender/armor_model.py` it was measured from, and `figures.py check` stops on any other until `figures.py helm` runs again; `helm.py` sits beside `blender/` for `clip.py`'s reason |
 | `clip.py` | the clipping measure Blender runs for `figures.py clip` (its docstring is the reference): each part's solid, the pairs it skips, a point's depth; it sits beside `blender/`, never in it, since `build.render_key` hashes every script there into each render folder's name and a new one would render the whole library again |
-| `build.py` | the build: dense crimson render, frame selection, grey-cloth and ground passes, the fault still, the tint split, the sheets, variants, the manifest, icons, the films (the split at their size, HEVC and H.264) and the phones' fault pairs with their tints, contact sheets, the review page, the fixture; an extra's still (`build_extra`) |
+| `build.py` | the build: dense crimson render, frame selection, grey-cloth and ground passes, the fault still, the tint split, the sheets, variants, the manifest, icons, the films (every tick rendered and split at their size, HEVC and H.264) and the phones' fault pairs with their tints, contact sheets, the review page, the fixture; an extra's still or a reaction's films (`build_extra`) |
 | `pack.py` | the crop (the figure first, its fault still held: a prop fills only room the cell has), compositing, the pose distance, selection and the run table, sheet packing, the base sheet as the smallest palette PNG scoring SSIMULACRA2 >= 82 (the client shows an addon's JPEG as a green box), the tint split, the manifest's Lua |
 | `steps.py` | the Python twin of `Figure.lua`'s core and the writer of `contract/fixtures/figure-steps.json` |
 | `player.js` | the JavaScript twin of `Figure.lua`'s core (its steps equal `figure-steps.json`'s, checked once on 2026-10-08) and of its four-layer draw on a canvas, one ES module for the review page (written into it), the site (`site/src/scripts/player.js`, whose `addTint` its pages composite the films with; on import it also plays any `canvas[data-figure]` of pack sheets, with its pause button and the key pose under reduced motion) and the desktop app (`helper/dist/lib/player.js`, whose `addTint` and `recolour` its `lib/figure.js` draws the films and the stills in a colour with) |
@@ -332,7 +364,7 @@ An extra is a figure that is no library move (slice 45, 2026-10-16): the streak 
 motion file says `"extra": true`, its name is lower_snake and no key of `contract/moves.json`, and it takes no `fault`
 or `rep_ends`; its timeline is a pose held (`[{"pose": "stand"}, {"hold": 1.0, "phase": "stand"}]`). It bakes and
 passes every check a move does but the dose's tempo. `make figures MOVES=<extra>` renders its key pose alone (crimson,
-the five grey levels, its floor and props) at the build's 1280 px, cuts it with a crop of that frame (the figure with
+the cloth's two ends, its floor and props) at the build's 1280 px, cuts it with a crop of that frame (the figure with
 its held items, a few px of floor before the feet) into `publish.EXTRA_SIDE`'s square (960 px, twice the films': the
 share cards are 1080 px wide and draw it larger than a move's still), splits it into base and tint as a film's frame
 is, and writes `build/stills/<extra>.png` (crimson, the card keyed out, a 256-colour palette PNG, as an owner's still)
@@ -341,6 +373,20 @@ with its tint `<extra>.t.png`; `publish` takes both into `contract/figures/still
 read off the still drawn over the card. It never enters the pack, the key-pose icons, the films, the fixture or the
 review page, and a run that names extras alone leaves those as they are. An app draws it as an owner's still:
 recoloured with its tint as `clamp(S - tint x crimson + tint x colour)`.
+
+A reaction (2026-12-21) is an extra that also says `"once": true`: the figure's answer to a win, played once and left
+standing on its last pose. `react_record` (a new record: a fist up, every rune flaring), `react_level` (a new level: the
+standard raised), `react_color` (a new colour: a step forward, the sash and the crest in it) and `react_done` (a pump
+done: the fist to the breastplate, a nod, a breath out as the runes calm). They are no moves and never join the library
+(David took the victory dance out of it on 2026-10-03), and show no weapon, dance or taunt. A reaction lasts 1.5 to
+2.5 s and its last step holds its key pose; its cloth starts at rest, its glow does not run round from its end into its
+start, and `checks.py` `check_once` holds its length, its end and its planted feet (0.5 cm). It builds both films as a
+move does (`make figures MOVES=<reaction>` or `figures.py films <reaction>`), and `publish` cuts its still and tint
+from the film's last frame at 480 px, so the still takes over where the film stops, and lists it under `extras` with
+its film's length as `loop`. The gauntlet does not close, so a raised fist is a wrist turned to show its folded side:
+the hand's direction points away from the camera (`react_record`'s `arm_far`).
+They play on a pump's Result on the phones and the desktop app, one a Result by the rule of
+`contract/fixtures/reaction.json` (`docs/ui.md`, "The pump's Result: the armour reacts").
 
 The standard (`items.py` `banner`) is a wooden pole with a gold finial, standing on the floor at the item's `foot`
 through one hand's grip or held in both hands (its butt `low` cm under the lower grip), and a gold crossbar carrying a

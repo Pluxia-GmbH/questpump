@@ -1,12 +1,11 @@
 // Hero's words that the page puts together from the `hero` topic (docs/plan.md slice 35: the page formats only): the
 // hero's name with its title in the game's grammar (the cores' `titledParts`), a record as a count or a hold's clock,
-// how long ago the game folded its sheet, a muscle's name, and what opens a family not open yet.
+// a muscle's name, and what opens a family not open yet.
 
 import {t} from "../../lib/copy.js";
 import {clock, LOCALE} from "../../lib/format.js";
 
 const NUMBER = new Intl.NumberFormat(LOCALE);
-const AGO = new Intl.RelativeTimeFormat(LOCALE, {numeric: "auto", style: "short"});
 
 /** A form of the game's grammar ("%s, %s") filled in turn. */
 export function fill(form, ...parts) {
@@ -14,34 +13,20 @@ export function fill(form, ...parts) {
 	return form.replace(/%s/g, () => parts[i++] ?? "");
 }
 
-/** The hero's name with its title (`SheetVocab.Words.titled` and `titledParts`): "Mirelle, Hand of Iron", but "Mirelle
- * the Relentless" for a title in lower case; cut at the grammar's seam into `first` and `second`. The sheet's name, else
- * "Your hero". */
+/** The hero's name with its title (`SheetVocab.Words.titled` and `titledParts`): `whole` "Mirelle, Hand of Iron", but
+ * "Mirelle the Relentless" for a title in lower case; `who` the sheet's name, else "Your hero", and `title` the title
+ * as the grammar writes it after the name. */
 export function nameParts(name, title, grammar) {
 	const who = name ?? t("character.name.fallback");
 	const form = title ? (title[0] === title[0].toLowerCase() ? grammar.suffix : grammar.titled) : null;
-	if (!form) return {whole: who, first: who, second: null};
+	if (!form) return {whole: who, who, title: null};
 	const seam = form.indexOf("%s", form.indexOf("%s") + 2);
-	if (seam < 0) {
-		const whole = fill(form, who, title);
-		return {whole, first: whole, second: null};
-	}
-	return {whole: fill(form, who, title), first: fill(form.slice(0, seam), who).trim(),
-		second: fill(form.slice(seam), title).trim()};
+	return {whole: fill(form, who, title), who, title: seam < 0 ? null : fill(form.slice(seam), title).trim()};
 }
 
 /** A record as the tooltip and the ladder lines say it: the count, or a hold's seconds as a clock (m:ss). */
 export function recordText(value, seconds) {
 	return seconds ? clock(value) : NUMBER.format(value);
-}
-
-/** How long ago a unix second was, in the system's words ("5 min. ago"; "now" under a minute). */
-export function ago(at, nowMs) {
-	const s = Math.max(0, Math.round(nowMs / 1000 - at));
-	if (s < 60) return AGO.format(0, "second");
-	if (s < 3600) return AGO.format(-Math.floor(s / 60), "minute");
-	if (s < 86400) return AGO.format(-Math.floor(s / 3600), "hour");
-	return AGO.format(-Math.floor(s / 86400), "day");
 }
 
 /** A muscle's name, or its number where the sheet names none. */

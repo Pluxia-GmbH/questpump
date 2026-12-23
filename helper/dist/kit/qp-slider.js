@@ -1,8 +1,8 @@
 // Slider (desktop): a level from 0 to 100 % as a row: its name (`heading`, which also names the control), the track
-// with the gold fill to the level under a light knob, and the level in words ("80%"). A native range input, so the
-// pointer drags it, the arrows step it by STRIDE, Page Up and Page Down by 10 and Home and End go to its ends, and
-// VoiceOver and NVDA read it as a slider; it moves at once and fires qp-change with the level as the drag ends or a key
-// steps. `value` is the owner's level, which the control takes only while the player is not moving it (dragging or
+// with a light fill to the level under a knob of the same light, and the level in words ("80%"). A native range input,
+// so the pointer drags it, the arrows step it by STRIDE, Page Up and Page Down by 10 and Home and End go to its ends,
+// and VoiceOver and NVDA read it as a slider; it moves at once and fires qp-change with the level as the drag ends or a
+// key steps. `value` is the owner's level, which the control takes only while the player is not moving it (dragging or
 // holding the focus), so an answer that comes back late never pulls the knob from under the pointer or the keys.
 
 import {t} from "../lib/copy.js";

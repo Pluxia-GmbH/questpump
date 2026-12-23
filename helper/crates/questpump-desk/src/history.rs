@@ -616,11 +616,13 @@ pub enum NoMove {
 
 /// A move as the Log shows it: its count (`Move::reps`) with the weight it was done with (tenths of a kg), its seconds,
 /// whether it beat its record, whether it is a hold, and whether it is a counted set and its answer (its count or Not
-/// counted, then "form slipped" or "not all out", as the game's Log words it).
+/// counted, then "form slipped" or "not all out", as the game's Log words it); when it was done tells its game day.
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
 pub struct EntryMove {
+	#[serde(skip)]
+	pub ts: i64,
 	#[serde(rename = "move")]
-	mv: u16,
+	pub mv: u16,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	reps: Option<i64>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -630,6 +632,21 @@ pub struct EntryMove {
 	hold: bool,
 	counted: bool,
 	answer: u8,
+}
+
+impl EntryMove {
+	/// Its measure against another set of the move: the weight, then the count, then the seconds (the phones'
+	/// `DayMoves.better`).
+	#[must_use]
+	pub fn measure(&self) -> (u32, i64, i64) {
+		(self.load.unwrap_or(0), self.reps.unwrap_or(0), self.seconds)
+	}
+
+	/// The set as move `mv`'s (a merged move's reads as the move that took it).
+	#[must_use]
+	pub fn taken(&self, mv: u16) -> Self {
+		Self { mv, ..self.clone() }
+	}
 }
 
 /// A pump as the Log lists it (the phones' `LogPumps.Entry`): its id once in the list, when it was done and the game day
@@ -651,7 +668,7 @@ pub struct Entry {
 	source: Source,
 	watch: bool,
 	computer: bool,
-	moves: Vec<EntryMove>,
+	pub moves: Vec<EntryMove>,
 	seconds: i64,
 	proven: bool,
 	unwell: bool,
@@ -789,6 +806,7 @@ fn entry_moves(p: &Pump, hold: &dyn Fn(u16) -> bool) -> Vec<EntryMove> {
 	p.moves
 		.iter()
 		.map(|m| EntryMove {
+			ts: m.ts,
 			mv: m.mv,
 			reps: m.reps,
 			load: m.load,
@@ -835,9 +853,9 @@ fn row_id(at: i64) -> String {
 
 /// A sheet the game folded, as the charts, the Log and the Saga read it: the character the helper logged it under, when
 /// it was folded, the region's weekly reset it names, its ladders by id (v 4 on: an older sheet laid them out
-/// otherwise, and no player kept one past slice 21), the XP its log names by pump (`lx`), its level with the XP into
-/// it and the level's need, its whole XP and its streak (a day's level from an older addon and its streak:
-/// `desk::log`), and the save's all-time active days and two best days (`ad`, `bd`: the Saga's anchor, rules 3 and 4).
+/// otherwise, and no player kept one past slice 21), the XP its log names by pump (`lx`), its streak
+/// (a day's: `desk::log`), and the save's all-time active days and two best days (`ad`, `bd`: the Saga's anchor, rules
+/// 3 and 4).
 #[derive(Deserialize, Debug, Clone, Default)]
 #[serde(default)]
 pub struct Sheet {
@@ -848,10 +866,6 @@ pub struct Sheet {
 	pub ws: Option<i64>,
 	pub lad: Vec<Vec<i64>>,
 	pub lx: Vec<Vec<i64>>,
-	pub lvl: i64,
-	pub xp: i64,
-	pub into: i64,
-	pub need: i64,
 	pub streak: i64,
 	pub ad: Option<i64>,
 	pub bd: Vec<(String, i64)>,

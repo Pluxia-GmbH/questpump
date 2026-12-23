@@ -522,6 +522,11 @@
      "added": "2026-11-06"
     },
     {
+     "path": "site/src/assets/shots/phone-door.png",
+     "sha256": "a451ed8bb53f832cdfb2ffb81334877f0546e5c3ff1847eb656b1ffed18b5bb9",
+     "added": "2026-12-22"
+    },
+    {
      "path": "site/src/assets/shots/phone-ready.png",
      "sha256": "66426abe11f6507b0f0e9d462e17b9d5768704ea11912f3c03e17d9822472295",
      "added": "2026-11-06"
@@ -530,7 +535,7 @@
   },
   {
    "title": "The site's films of QuestPump's own apps",
-   "what": "four short silent loops cut with HyperFrames from the apps' own captures and recordings in their demo data (no game window, no player's data; tools/site-films/<id>/, built by tools/site-films/build.sh): hero-pump (a pump on the computer from Ready to Quest complete), record-climb (the Book's push-up ladder and its record), match-over (the Games tab's offer and the match-over card opening a pump) and phone-watch (the iPhone app and the Apple Watch counting down together), for questpump.com (David, 2026-11-06: \"Screenshots and videos directly from the app nicely cut\"); each 1280 x 800 at 30 fps as SVT-AV1 and H.264 MP4 with no audio track, and its poster, a key frame as PNG, which astro:assets turns into WebP",
+   "what": "three short silent loops cut with HyperFrames from the apps' own captures and recordings in their demo data (no game window, no player's data; tools/site-films/<id>/, built by tools/site-films/build.sh): hero-pump (a pump on the computer from Ready to Quest complete), match-over (the Games tab's offer and the match-over card opening a pump) and phone-watch (the iPhone app and the Apple Watch counting down together), for questpump.com (David, 2026-11-06: \"Screenshots and videos directly from the app nicely cut\"); each 1280 x 800 at 30 fps as SVT-AV1 and H.264 MP4 with no audio track, and its poster, a key frame as PNG, which astro:assets turns into WebP",
    "madeBy": "Pluxia GmbH",
    "files": [
     {
@@ -564,16 +569,6 @@
      "added": "2026-11-06"
     },
     {
-     "path": "site/public/media/record-climb.av1.mp4",
-     "sha256": "27ef86e76e42e2c438584e400bc42dc3716af9a6fde062d73a1cd0d9bf6afc8d",
-     "added": "2026-11-06"
-    },
-    {
-     "path": "site/public/media/record-climb.h264.mp4",
-     "sha256": "014c8decb61bc21ff9ec3e956d03c91e25b128a31b343edd845c07a0da891d90",
-     "added": "2026-11-06"
-    },
-    {
      "path": "site/src/assets/shots/hero-pump-poster.png",
      "sha256": "e8a3844c6e06ec167fb19088ee5d7900e93081b9838c5853cfab2ed33a2cf548",
      "added": "2026-11-06"
@@ -587,11 +582,103 @@
      "path": "site/src/assets/shots/phone-watch-poster.png",
      "sha256": "16c5f52bcb2b8cf73295f3b1d3bbab1d6b958f8194ab76fe41f49c7b780cd5cf",
      "added": "2026-11-06"
+    }
+   ]
+  },
+  {
+   "title": "The site's large armour",
+   "what": "QuestPump's own armour figure at about twice the moves' size, cut out of its render with its own shadow: fourteen stills (a push-up, a wall, a desk, a knee, an archer and two one-arm push-ups, a push-up from the side, a squat, a handstand, a human flag, jumping jacks, shadow boxing and the record reaction) and the push-up's and the record reaction's films, their colour above their matte, for questpump.com's overhaul of 2026-12-22; rendered with headless Blender from tools/figures/ and contract/art/, cut and encoded by tools/site-films/armour.py",
+   "madeBy": "Pluxia GmbH",
+   "files": [
+    {
+     "path": "site/public/media/armour-pushup.av1.mp4",
+     "sha256": "faef64edba27dc29d3a63acbf04df2e2f377a1ead1b76e858d23a2f3d4c29d10",
+     "added": "2026-12-22"
     },
     {
-     "path": "site/src/assets/shots/record-climb-poster.png",
-     "sha256": "59c133e2d0394e6e7a4aee3932584780a7322c8f05ad008477f5a615e5aa1467",
-     "added": "2026-11-06"
+     "path": "site/public/media/armour-pushup.h264.mp4",
+     "sha256": "ce9759711c2f675183064d4f22a96c667eb857d738940b5e832b1a5137a55bb2",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/public/media/armour-victory.av1.mp4",
+     "sha256": "3cfffe6ca66adf1fc0a3eb95acbdd6532e8a996e1b572ba0c666129f0f02c94b",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/public/media/armour-victory.h264.mp4",
+     "sha256": "16c8cff6e40dcf62797411d1cdb4033e8de0e53516ed4ed761bb076394b30071",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/air_squat.webp",
+     "sha256": "cbaaeefd2f7bece574ddde3933ec894dab2da7c5d0ed166786a1cd437575c9c0",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/archer_pushup.webp",
+     "sha256": "c9b9488ca75fad573124e2874ad0ab4a65ec1b6c1f130dc72a467da8e9c617e6",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/desk_pushup.webp",
+     "sha256": "c9147c18d3f8071b1f5770feb3d00fb4cf4adff5f0b2fefdc73b4652e2501ad0",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/handstand.webp",
+     "sha256": "4949df8aa787e5a30cbeeeaf4755ec56daf61a564a6f5b4db7c05481858b7296",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/human_flag.webp",
+     "sha256": "1a5b33bee0013562962f9c9a237642bc50b2fba3846eb95245e78e0a9de2b6ba",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/jumping_jacks.webp",
+     "sha256": "2a0e6efb5ea82cba2ce5a1929caf974c54fa0ad8cf46e93bfc59790f29381c28",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/knee_pushup.webp",
+     "sha256": "ff5d5542512b753488ae6ea0752e92bb5f49f153c900a5f42f0c2451f92b7dcb",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/one_arm_pushup.webp",
+     "sha256": "7818d5c467e6624f8e3155847c39b490eeadd68cf14421c43946543e1be0f7f0",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/one_arm_pushup_close.webp",
+     "sha256": "36e40d5b9e695d5ba69cf9675d2e3f26fa5b8ab56f4c2e52185ba6415303f11f",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/pushup.webp",
+     "sha256": "e5bef7a0fdf57c078edde400f84e81ab451a4fa48114d31f7e71439cbf4628f0",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/pushup_side.webp",
+     "sha256": "cbd804476586bb0545c12c697460e12a40fe7f08c4d76d0749398a629567c888",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/shadow_boxing.webp",
+     "sha256": "9ad232bf184a4ddd0f5c5f5c8b45fa53bfea1c69d8d6de80f3d406ed447c882b",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/victory.webp",
+     "sha256": "185708d331176e668bba4a12440cf0ee93c029db58d81245032887fa5d6eeddb",
+     "added": "2026-12-22"
+    },
+    {
+     "path": "site/src/assets/armour/wall_pushup.webp",
+     "sha256": "5c7ec4691196b949caed002e4eb5def46578f9c9298fafc12545e11a2d692bb9",
+     "added": "2026-12-22"
     }
    ]
   }
@@ -695,6 +782,11 @@
   {
    "path": "contract/design/art/mark_dash.svg",
    "added": "2026-10-03",
+   "madeBy": "Claude for Pluxia GmbH"
+  },
+  {
+   "path": "contract/design/art/mark_flame.svg",
+   "added": "2026-12-22",
    "madeBy": "Claude for Pluxia GmbH"
   },
   {

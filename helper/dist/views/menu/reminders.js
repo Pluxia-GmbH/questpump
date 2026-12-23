@@ -52,7 +52,7 @@ function quietWindow() {
 	const el = h("qp-window", {heading: t("reminders.quiet"), primary: t("common.done")});
 	const from = h("qp-text-input", {mode: "time", label: t("reminders.quiet.from")});
 	const until = h("qp-text-input", {mode: "time", label: t("reminders.quiet.until")});
-	const caption = (key) => h("p", {class: "qp-type-caps", text: t(key)});
+	const caption = (key) => h("p", {class: "qp-type-small", text: t(key)});
 	el.content.append(caption("reminders.quiet.from"), from, caption("reminders.quiet.until"), until);
 	const draw = (r) => {
 		from.value = field(r.quiet_from);

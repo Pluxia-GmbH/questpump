@@ -1,4 +1,4 @@
-// The share card on the computer (docs/ui.md, "Hero, the Book and the Log": a web view has no share sheet, so the
+// The share card on the computer (docs/ui.md, "Hero, the Book and the Saga": a web view has no share sheet, so the
 // card offers Save image and Copy image; the phones' ShareCard and ShareWindow, Android's drawShareCard the model): a
 // record or a step unlocked as the quest page on the iron page, drawn on a 1080-px canvas from the tokens, in the
 // player's style (Parchment free; Night and Gilded with Pro, the Style row absent without it) with the move's key pose
@@ -18,6 +18,7 @@
 import {ART} from "../art/art.js";
 import {callBytes, get, intent, subscribe} from "./bridge.js";
 import {t} from "./copy.js";
+import {milestoneWords, streakYears} from "./fanfare.js";
 import {extraStill, tileStill} from "./figure.js";
 import {announce, keepFocus} from "./focus.js";
 import {clock, LOCALE} from "./format.js";
@@ -25,7 +26,6 @@ import {ReelGone, ReelMaker, copyVideo, reelPreview, saveVideo} from "./reel.js"
 import {barRuns, blockSize, chapterWords, dayWord, heroSpoken, initial, movesLabel, number, partTotals, partWord,
 	placeBars, setWords, shortDate, stripWords, unit, weekOf} from "./saga.js";
 import {h, qualityName, styled} from "../kit/element.js";
-import {milestoneWords, streakYears} from "../kit/qp-fanfare.js";
 
 /** A card saved or copied: said to the counts (`feature_day`'s share). */
 function shared() {
@@ -37,11 +37,10 @@ const SIDE = 1080;
 const PX = 3;
 const RULE = PX;
 /** The figure's well and the room above and below its row in points, under a title of one line and of two; the pose
- * 6 % in from each side (the tile's), and caps' tracking in em. */
+ * 6 % in from each side (the tile's). */
 const ROOMY = {well: 120, around: 12};
 const SNUG = {well: 104, around: 4};
 const POSE_INSET = 0.06;
-const CAPS_TRACKING = 0.12;
 /** The styles, Parchment first; the others Pro's. */
 const STYLES = ["parchment", "night", "gilded"];
 
@@ -146,7 +145,7 @@ function qualityWords(theme, quality) {
 const FONTS = {
 	title: `700 ${22 * PX}px "Cinzel"`, // copy-lint: not shown (a canvas font)
 	meta: `400 ${13 * PX}px "Barlow"`, // copy-lint: not shown (a canvas font)
-	caps: `600 ${12 * PX}px "Barlow"`, // copy-lint: not shown (a canvas font)
+	small: `600 ${12 * PX}px "Barlow"`, // copy-lint: not shown (a canvas font)
 	number: `700 ${72 * PX}px "Barlow Condensed"`, // copy-lint: not shown (a canvas font)
 	line: `600 ${17 * PX}px "Barlow"`, // copy-lint: not shown (a canvas font)
 };
@@ -209,10 +208,9 @@ async function drawQuest(card, style) {
 	canvas.height = SIDE;
 	const ctx = canvas.getContext("2d");
 	const theme = look(style);
-	// the page and its light
+	// the page
 	ctx.fillStyle = token("--qp-surface-page-fill");
 	ctx.fillRect(0, 0, SIDE, SIDE);
-	radial(ctx, token("--qp-surface-page-glow"), 0, 0, SIDE, SIDE);
 	const margin = 20 * PX;
 	const pad = parseFloat(token("--qp-surface-quest-page-padding")) * PX;
 	const inner = SIDE - 2 * margin - 2 * pad;
@@ -324,11 +322,9 @@ async function drawQuest(card, style) {
 		let cy = y + (row - column) / 2;
 		const cx = x + well + 20 * PX;
 		ctx.fillStyle = theme.words2;
-		ctx.font = FONTS.caps;
-		ctx.letterSpacing = `${CAPS_TRACKING * 12 * PX}px`;
-		ctx.fillText(t("ladders.record.label").toLocaleUpperCase(LOCALE), cx, cy);
+		ctx.font = FONTS.small;
+		ctx.fillText(t("ladders.record.label"), cx, cy);
 		cy += 16 * PX;
-		ctx.letterSpacing = "0px";
 		ctx.fillStyle = theme.words;
 		ctx.font = FONTS.number;
 		const amount = card.seconds ? clock(card.record) : new Intl.NumberFormat(LOCALE).format(card.record);
@@ -336,10 +332,8 @@ async function drawQuest(card, style) {
 		cy += numberLine;
 		if (!card.seconds) {
 			ctx.fillStyle = theme.words2;
-			ctx.font = FONTS.caps;
-			ctx.letterSpacing = `${CAPS_TRACKING * 12 * PX}px`;
-			ctx.fillText(t("ladders.card.reps").toLocaleUpperCase(LOCALE), cx, cy);
-			ctx.letterSpacing = "0px";
+			ctx.font = FONTS.small;
+			ctx.fillText(t("ladders.card.reps"), cx, cy);
 		}
 	}
 	y += row + around;
@@ -356,10 +350,9 @@ async function drawQuest(card, style) {
 	rule(ctx, x, y, inner, theme.rule);
 	// QuestPump under the page
 	ctx.fillStyle = token("--qp-color-gold-hi");
-	ctx.font = FONTS.caps;
-	ctx.letterSpacing = `${CAPS_TRACKING * 12 * PX}px`;
+	ctx.font = FONTS.small;
 	ctx.textAlign = "center";
-	ctx.fillText(t("app.name").toLocaleUpperCase(LOCALE), SIDE / 2, page.y + page.h + 12 * PX);
+	ctx.fillText(t("app.name"), SIDE / 2, page.y + page.h + 12 * PX);
 	return canvas;
 }
 
@@ -380,8 +373,8 @@ const FORMATS = ["story", "post", "square", "sticker", "reel"];
 const SEAL_TURN = -1 / 30;
 
 /** The cards' family for Barlow Condensed 700 with its tabular figures (fonts.css's tabular face, since a canvas
- * reads no font-variant-numeric; the iPhone's numLarge and numSaga): every word of the Quest Bill and of a reel's bill
- * line, so a column's digits line up, and every numSaga word (the cards' number, its unit, the strip's total), as the
+ * reads no font-variant-numeric; the iPhone's numLarge and numGiant): every word of the Quest Bill and of a reel's bill
+ * line, so a column's digits line up, and every numGiant word (the cards' number, its unit, the strip's total), as the
  * tokens' tabular role says. */
 const FIGURES = "barlow-condensed-tabular";
 /** Barlow's and Barlow Condensed's line as a share of the size (hhea ascent 1.0 em over a descent of 0.2 em;
@@ -437,7 +430,7 @@ function art(name, colour) {
 	return image(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
 }
 
-/** Words drawn with caps' tracking (`em` of the size) and in upper case where `caps`, slanted where `italic`; with a
+/** Words drawn with `tracking` (em of the size) and in upper case where `caps`, slanted where `italic`; with a
  * `halo` (the sticker's: {colour, width, glow}) over its outline that wide each side, the glow's shadow under it. */
 function words(ctx, text, x, y, {size, weight = 400, family = "body", colour, align = "left", caps = false,
 	tracking = 0, baseline = "alphabetic", halo = null, italic = false}) {
@@ -607,7 +600,7 @@ function stripes(ctx, w, ht) {
 
 /** A slanted tag's width in points, its slant's lean included. */
 function tagWidth(ctx, label, star) {
-	const text = measure(ctx, label, {size: 12, weight: 700, caps: true, tracking: 0.12}) / PX;
+	const text = measure(ctx, label, {size: 12, weight: 700}) / PX;
 	const inner = (star ? num("--qp-surface-slant-tag-star-size") + 6 : 0) + text;
 	const ht = 16 + 2 * num("--qp-surface-slant-tag-pad-v");
 	return inner + 2 * num("--qp-surface-slant-tag-pad-h") + num("--qp-surface-slant-tag-slant-fraction") * ht;
@@ -621,7 +614,7 @@ async function slantTag(ctx, x, y, label, tone, filled, star, halo = null) {
 	const padH = num("--qp-surface-slant-tag-pad-h");
 	const padV = num("--qp-surface-slant-tag-pad-v");
 	const starSize = num("--qp-surface-slant-tag-star-size");
-	const text = measure(ctx, label, {size, weight: 700, caps: true, tracking: 0.12}) / PX;
+	const text = measure(ctx, label, {size, weight: 700}) / PX;
 	const inner = (star ? starSize + 6 : 0) + text;
 	const w = inner + 2 * padH;
 	const ht = 16 + 2 * padV;
@@ -664,8 +657,7 @@ async function slantTag(ctx, x, y, label, tone, filled, star, halo = null) {
 		}
 		at += starSize + 6;
 	}
-	words(ctx, label, at * PX, (y + ht / 2) * PX, {size, weight: 700, colour, caps: true, tracking: 0.12,
-		baseline: "middle", halo});
+	words(ctx, label, at * PX, (y + ht / 2) * PX, {size, weight: 700, colour, baseline: "middle", halo});
 	return w + slant * ht;
 }
 
@@ -872,7 +864,7 @@ function cardWeek(ctx, look, week, x, y, width, ht) {
 }
 
 /** A card's stats (records, XP, day streak; a week's days, records, XP), each left out at 0 or unknown: its number
- * over its glyph and its caps word, divided by hairlines. */
+ * over its glyph and its word, divided by hairlines. */
 async function cardStats(ctx, look, stats, x, y, width, size) {
 	const shown = stats.filter((s) => s.value);
 	if (!shown.length) return;
@@ -881,12 +873,11 @@ async function cardStats(ctx, look, stats, x, y, width, size) {
 		const cx = x + col * i + col / 2;
 		words(ctx, s.text, cx * PX, (y + size * 0.86) * PX, {size, weight: 700, family: FIGURES, colour: look.words,
 			align: "center"});
-		const label = measure(ctx, s.label, {size: 12, weight: 600, caps: true, tracking: 0.12}) / PX;
+		const label = measure(ctx, s.label, {size: 12, weight: 600}) / PX;
 		const glyph = await art(s.glyph, look.gold);
 		const lineX = cx - (label + 18) / 2;
 		if (glyph) ctx.drawImage(glyph, lineX * PX, (y + size + 2) * PX, 14 * PX, 14 * PX);
-		words(ctx, s.label, (lineX + 18) * PX, (y + size + 13) * PX, {size: 12, weight: 600, colour: look.words2,
-			caps: true, tracking: 0.12});
+		words(ctx, s.label, (lineX + 18) * PX, (y + size + 13) * PX, {size: 12, weight: 600, colour: look.words2});
 		if (i > 0) {
 			ctx.fillStyle = look.rule;
 			ctx.fillRect((x + col * i) * PX, y * PX, PX / 2, (size + 18) * PX);
@@ -936,10 +927,10 @@ function sagaModel(card) {
 		if (!hl) return null;
 		const move = name(hl.move);
 		if (hl.kind === "unlock") {
-			return {caps: t(today ? "saga.unlocked.today" : "saga.unlocked"), name: move.name,
+			return {label: t(today ? "saga.unlocked.today" : "saga.unlocked"), name: move.name,
 				quality: hl.quality, word: card.ctx.qualities[hl.quality - 1] ?? ""};
 		}
-		return {caps: t(today ? "saga.record.today" : "saga.record"), name: move.name,
+		return {label: t(today ? "saga.record.today" : "saga.record"), name: move.name,
 			value: setWords(hl.best, hl.hold, move.load === "each")};
 	};
 	if (card.kind === "week") {
@@ -1025,7 +1016,7 @@ async function sagaLayout(m, format, style, reel = null) {
 	const titleStyle = {size: num("--qp-surface-saga-card-title-size"), weight: 700, family: "wordmark", caps: true,
 		tracking: 0.16};
 	const titleW = measure(scratch, m.title, titleStyle) / PX;
-	const chapterStyle = {size: 11, weight: 600, caps: true, tracking: 0.12};
+	const chapterStyle = {size: 11, weight: 600};
 	const wordsX = margin + markSize + 8;
 	const chapterRoom = w - right - wordsX - titleW - 12;
 	const chapterSize = 11 * Math.min(1, chapterRoom / Math.max(1, measure(scratch, m.chapter, chapterStyle) / PX));
@@ -1161,7 +1152,7 @@ async function sagaLayout(m, format, style, reel = null) {
 	};
 }
 
-/** A card's highlight line under the number (the Saga card's): the gold rule; an unlock's caps in gold, a record's in
+/** A card's highlight line under the number (the Saga card's): the gold rule; an unlock's label in gold, a record's in
  * text2 (ink2 on parchment); the move's name, cut with "…" before `right`, then an unlock's gem and its quality's word,
  * or a record's best. */
 function highlightLine(ctx, look, line, x, top, right) {
@@ -1171,18 +1162,17 @@ function highlightLine(ctx, look, line, x, top, right) {
 	const lead = line.quality ? num("--qp-layout-space8") + gem + num("--qp-layout-space4") : 10;
 	ctx.fillStyle = look.gold;
 	ctx.fillRect(x * PX, (y - 4) * PX, ruleW * PX, num("--qp-surface-saga-hero-rule-height") * PX);
-	words(ctx, line.caps, (x + ruleW + 8) * PX, y * PX, {size: 12, weight: 600,
-		colour: line.quality ? look.gold : look.words2, caps: true, tracking: 0.12});
+	words(ctx, line.label, (x + ruleW + 8) * PX, y * PX, {size: 12, weight: 600,
+		colour: line.quality ? look.gold : look.words2});
 	y += 22;
-	const after = line.quality ? measure(ctx, line.word, {size: 12, weight: 700, caps: true, tracking: 0.1})
+	const after = line.quality ? measure(ctx, line.word, {size: 12, weight: 700})
 		: measure(ctx, line.value, {size: 18, weight: 700, family: FIGURES});
 	const name = fitted(ctx, line.name, right - x - after / PX - lead, {size: 16, weight: 600});
 	const nameW = words(ctx, name, x * PX, y * PX, {size: 16, weight: 600, colour: look.words}) / PX;
 	if (line.quality) {
 		const tone = look.quality(qualityName(line.quality));
 		diamond(ctx, tone, x + nameW + num("--qp-layout-space8") + gem / 2, y - 16 * 0.35, gem);
-		words(ctx, line.word, (x + nameW + lead) * PX, y * PX, {size: 12, weight: 700, colour: tone, caps: true,
-			tracking: 0.1});
+		words(ctx, line.word, (x + nameW + lead) * PX, y * PX, {size: 12, weight: 700, colour: tone});
 	} else {
 		words(ctx, line.value, (x + nameW + 10) * PX, y * PX, {size: 18, weight: 700, family: FIGURES,
 			colour: look.gold});
@@ -1257,7 +1247,7 @@ async function drawSticker(card) {
 	const light = token("--qp-color-text");
 	const unitSize = num("--qp-surface-saga-card-moves-post");
 	const unitWords = {size: unitSize, weight: 700, family: FIGURES, tracking: 0.02};
-	const lineWords = {size: 15, weight: 600, caps: true, tracking: 0.12};
+	const lineWords = {size: 15, weight: 600};
 	const scratch = document.createElement("canvas").getContext("2d");
 	const units = m.unit.toLocaleUpperCase(LOCALE).split(" ");
 	const side = Math.max(...units.map((l) => measure(scratch, l, unitWords) / PX),
@@ -1898,10 +1888,10 @@ async function drawScene(card, format, style) {
 	const type = {
 		title: {size: sizes.title, weight: 700, family: "wordmark", caps: true, tracking: tracks("title")},
 		date: {size: sizes.date, weight: 600, caps: true, tracking: tracks("date")},
-		brag: {size: sizes.brag, weight: 700, family: "num-saga"},
+		brag: {size: sizes.brag, weight: 700, family: "num-giant"},
 		line: {size: sizes.line, weight: 600},
 		rare: {size: sizes.rare, weight: 500, italic: true},
-		stat: {size: sizes.stat, weight: 700, family: "num-saga", align: "center"},
+		stat: {size: sizes.stat, weight: 700, family: "num-giant", align: "center"},
 		label: {size: sizes.label, weight: 600, caps: true, tracking: tracks("label"), align: "center"},
 		site: {size: sizes.site, weight: 600, tracking: tracks("site"), align: "center"},
 	};
@@ -2287,7 +2277,7 @@ export function openShare(card) {
 					rows();
 					draw();
 				}}))));
-		const el = h("div", {class: "qp-share-styles"}, h("span", {class: "qp-type-caps", text: label,
+		const el = h("div", {class: "qp-share-styles"}, h("span", {class: "qp-type-small", text: label,
 			"aria-hidden": "true"}), chips);
 		return {el, paint};
 	};

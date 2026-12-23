@@ -300,7 +300,7 @@ export function pickerWindow(more) {
 
 /** More games: a line on what a switch does (Rapha, 2026-10-27: "you dont expect that these games give you pumps"),
  * then the named games of this system not found on this computer, each with its switch (`games.set`), for an install
- * QuestPump does not find; a switch only says whether QuestPump watches for the game, never moves it to Your games
+ * QuestPump does not find; a switch only says whether QuestPump watches for the game, never makes it a tile
  * (Rust's `Games::listed`). It closes once none is left. The focus moves on from a row whose game leaves the list
  * (found on this computer meanwhile, a tile then) as Hidden's does: to the row after it, to the window's × after the
  * last row, and, when none is left and the window closes, to that game's tile (`tileOf(key)`). */

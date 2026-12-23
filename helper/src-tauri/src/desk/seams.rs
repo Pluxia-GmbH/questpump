@@ -15,8 +15,8 @@ impl Helper {
 
 	/// A device or this computer took the match offer `offer` (`m-<uuid>`: a phone's or a watch's sync carries it as
 	/// `offer_taken` until a response comes, so it may come again; a desktop pump started from the offer): its
-	/// `match_end` withdrawn, the standing offer taken, the card closed, its game's pump waiting for a move on Pump
-	/// home's recent games (`recent_taken`), and the id answered in `offer_withdrawn` until its `match_end` would have
+	/// `match_end` withdrawn, the standing offer taken, the card closed, its game's pump waiting for a move to count
+	/// on the Games tab (`recent_taken`), and the id answered in `offer_withdrawn` until its `match_end` would have
 	/// expired. The test's id (`m-test`) only closes the test's card. Owner: DESK-GAMES. Callers: the sync handler
 	/// (`runtime.rs`, `Ask::Synced`), DESK-PUMP (a pump started from an offer, `Platform::offer_taken`).
 	pub(crate) fn offer_taken(&mut self, offer: &str) {
@@ -29,7 +29,7 @@ impl Helper {
 		}
 		let now = crate::lan::now_ms().div_euclid(1_000);
 		let known = self.desk.p.standing.withdrawn().any(|id| id == offer);
-		// the standing offer's game, once an offer: its pump counts on Pump home's recent games once a move is done
+		// the standing offer's game, once an offer: its pump counts on the game's tile once a move is done
 		if let Some(game) = self.desk.p.standing.current().filter(|o| o.id == offer).map(|o| o.game.clone()) {
 			self.desk.recent_taken(game, now);
 		}

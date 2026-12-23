@@ -1,15 +1,16 @@
-// StepReveal (slice 65; the phones' StepReveal, the game's result view): the step a move's save opened, played over the
-// figure's room once the pour lands. `reveal` is Rust's {at, opens, folds, tiles, from, to, step, quality, word, hero,
-// colour, landed}: the ladder's tiles come in, the held ones muted and the ones ahead dark behind padlocks, the
-// current one (`from`) never highlighted; a light runs along the rail from its edge to the next tile (`to`) and fills
-// it gold; that tile's lock shakes and flies off in the tone and the tile bursts into its colour at `opens` (a flash, a
-// pop that settles, a shockwave, sparks); then the new move's figure (`hero`) rises over the ladder with "Step {n}
-// unlocked" in gold caps, its name in Cinzel and its QualityWord; a new colour (`colour`) adds turning rays and a
-// second burst at the gem. `play()` runs it from Rust's instants (its parts timed as shares of `motion.stepReveal`'s
-// revealFromMs, the moment the next step opens, as the mockup timed them); `fold(rect, then)` flies the hero into the
-// unlock row's tile (`rect`, the window's px, where the tile stands once its row is in place), fading out over the
-// flight's last third as the row's own tile fades in under it (qp-reward-row.js `catches`), and fades the rest. Said
-// once as a status: its caption, name and quality.
+// StepReveal (slice 65; the phones' StepReveal, the game's result view): the step a move's save opened, played alone on
+// the count's stage once the pour lands, the old figure, bar, name and number aside until it folds (views/pump).
+// `reveal` is Rust's {at, opens, folds, tiles, from, to, step, quality, word, hero, colour, landed}: the ladder's tiles
+// come in, the held ones muted and the ones ahead dark behind padlocks, the current one (`from`) never highlighted; a
+// light runs along the rail from its edge to the next tile (`to`) and fills it gold; that tile's lock shakes and flies
+// off in the tone and the tile bursts into its colour at `opens` (a flash, a pop that settles, a shockwave, sparks);
+// then the new move's figure (`hero`) rises in its loop with "Step {n} unlocked" in gold, its name and its QualityWord,
+// a new colour (`colour`) bursting once more at the gem; no light and no rays behind the figure (2026-12-22: its film's
+// ground is the page's). `play()` runs it from Rust's instants (its parts timed as shares of `motion.stepReveal`'s
+// revealFromMs, the moment the next step opens, as the mockup timed them); `leave()` fades its words and its ladder,
+// and `fold(rect, then)` flies the hero into the unlock row's tile (`rect`, the window's px, where the tile stands once
+// its row is in place), fading out over the flight's last third as the row's own tile fades in under it
+// (qp-reward-row.js `catches`). Said once as a status: its caption, name and quality.
 
 import {t} from "../lib/copy.js";
 import {KitElement, define, h, qualityName, styled} from "./element.js";
@@ -22,8 +23,6 @@ const AT = {
 	shake: [0.74, 0.24],
 	fly: [1.05, 0.37],
 	open: [1, 0.56],
-	glow: [1.06, 0.56],
-	rays: [1.11, 0.73],
 	hero: [1.13, 0.45],
 	cap: [1.24, 0.24],
 	name: [1.31, 0.37],
@@ -74,15 +73,14 @@ class QpStepReveal extends KitElement {
 		this.rail = h("i", {class: "qp-reveal-rail"});
 		this.fill = h("i", {class: "qp-reveal-fill"});
 		this.run = h("i", {class: "qp-reveal-run"});
-		this.ladder = h("div", {class: "qp-reveal-ladder"}, this.rail, this.fill, this.run, ...this.tiles);
-		this.glow = h("div", {class: "qp-reveal-glow"});
-		this.rays = r.colour ? h("div", {class: "qp-reveal-rays"}) : null;
-		this.hero = h("div", {class: "qp-reveal-hero"}, h("qp-figure-stage", {move: r.hero.key, still: true}));
-		this.cap = h("p", {class: "qp-reveal-cap qp-type-caps", text: t("pump.saved.unlocked", {n: r.step})});
+		this.ladder = styled(h("div", {class: "qp-reveal-ladder"}, this.rail, this.fill, this.run, ...this.tiles),
+			{"--qp-tiles": this.tiles.length});
+		this.hero = h("div", {class: "qp-reveal-hero"}, h("qp-figure-stage", {move: r.hero.key, stands: true}));
+		this.cap = h("p", {class: "qp-reveal-cap qp-type-small", text: t("pump.saved.unlocked", {n: r.step})});
 		this.nameEl = h("h2", {class: "qp-reveal-name qp-type-title", text: r.hero.name});
 		this.word = h("qp-quality-word", {class: "qp-reveal-word", quality: r.quality, word: r.word});
 		this.words = h("div", {class: "qp-reveal-words"}, this.cap, this.nameEl, this.word);
-		this.replaceChildren(...[this.glow, this.rays, this.hero, this.words, this.ladder].filter(Boolean));
+		this.replaceChildren(this.hero, this.words, this.ladder);
 		this.setAttribute("aria-label", [this.cap.textContent, r.hero.name, r.word].join(", "));
 	}
 
@@ -144,9 +142,6 @@ class QpStepReveal extends KitElement {
 			sparks(this.ladder, to.offsetLeft + to.offsetWidth / 2, to.offsetTop + to.offsetHeight / 2,
 				r.colour ? 24 : 14, r.colour ? 95 : 65, true);
 		});
-		run(this.glow, [{opacity: 0, transform: "translate(-50%, -50%) scale(0.6)"},
-			{opacity: 1, transform: "translate(-50%, -50%) scale(1)"}], AT.glow);
-		run(this.rays, [{opacity: 0}, {opacity: 1}], AT.rays);
 		run(this.hero, [{opacity: 0, transform: "translateY(26px) scale(0.84)"}, {opacity: 1, transform: "none"}],
 			AT.hero, POP);
 		run(this.cap, [{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], AT.cap);
@@ -172,26 +167,36 @@ class QpStepReveal extends KitElement {
 		}, Math.max(0, at - Date.now())));
 	}
 
-	/** The fold: the hero flies into `rect` (the unlock row's tile, the window's px), giving way to it over the
-	 * flight's last third, while the rest fades; `then` once it has landed. */
+	/** The words and the ladder fade as the name, the bar and the number come back under them. */
+	leave() {
+		for (const el of [this.ladder, this.words]) {
+			el.animate([{opacity: 1}, {opacity: 0}], {duration: flyMs() / 2, fill: "forwards"});
+		}
+	}
+
+	/** The fold: the hero flies into `rect` (the unlock row's tile, the window's px), its film's square onto the
+	 * tile's, giving way to it over the flight's last third; `then` once it has landed. */
 	fold(rect, then) {
 		const fly = flyMs();
-		const from = this.hero.getBoundingClientRect();
+		const box = this.hero.getBoundingClientRect();
+		const film = this.hero.querySelector(".qp-figure-square").getBoundingClientRect();
 		const done = () => {
 			this.remove();
 			then?.();
 		};
-		for (const el of [this.ladder, this.words, this.glow, this.rays]) {
-			el?.animate([{opacity: 1}, {opacity: 0}], {duration: fly, fill: "forwards"});
-		}
-		if (!rect || !fly || from.width === 0) {
+		if (!rect || !fly || film.width === 0) {
 			this.hero.animate([{opacity: 1}, {opacity: 0}], {duration: fly, fill: "forwards"});
 			setTimeout(done, fly);
 			return;
 		}
-		const k = Math.min(rect.width / from.width, rect.height / from.height);
-		const dx = rect.left + rect.width / 2 - (from.left + from.width / 2);
-		const dy = rect.top + rect.height / 2 - (from.top + from.height / 2);
+		const k = rect.width / film.width;
+		// the hero scales about its box's middle, so the film's own place in it moves with the scale
+		const to = (start, size, filmStart, filmSize, boxStart, boxSize) => {
+			const middle = boxStart + boxSize / 2;
+			return start + size / 2 - middle - k * (filmStart + filmSize / 2 - middle);
+		};
+		const dx = to(rect.left, rect.width, film.left, film.width, box.left, box.width);
+		const dy = to(rect.top, rect.height, film.top, film.height, box.top, box.height);
 		this.hero.animate([{transform: "none", opacity: 1}, {opacity: 1, offset: FOLD_GIVES},
 			{transform: shifted(dx, dy, `scale(${k})`), opacity: 0}],
 		{duration: fly, easing: "cubic-bezier(0.5, 0, 0.2, 1)", fill: "forwards"}).onfinish = done;

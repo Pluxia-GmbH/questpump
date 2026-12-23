@@ -3,21 +3,21 @@
 //! `expedition`), the next one only once the round before ended, from the rows its counts wrote and the regions its
 //! record moves took (`Pump:regions`), at the stage the engine decides from the real clock (`A.expeditionNext`: the
 //! warm-up, the inner rounds, the last round, the cool-down; none once it is done). Between two rounds the breather
-//! (`expedition_rest_s`, the ring): the next round is composed as it begins and waits under it; Start now or the
-//! ring's end opens its first move's Ready view (never a countdown), and End the timed pump ends it. Each round's rows
+//! (`expedition_rest_s`): the next round is composed as it begins and its first move stands on it; Skip rest or the
+//! clock's end opens that move's Ready view (never a countdown), and End the timed pump ends it. Each round's rows
 //! are an app pump's rows, its offered row naming its stage and number (`PumpKind::Expedition`, the Saga's title); its
 //! Result is held back, and the expedition's Result is every round's together (`view::join`): the Fanfare's
 //! "Timed pump complete" on a whole one, a calm "N rounds done" on one ended part way (End the timed pump, End the
 //! pump here, the game's own pump), the felt-unwell card alone on a felt-unwell stop. Every start of the Quick pump
 //! starts it at the length the Menu's Quick pump length sets (Rapha, 2026-11-03: Pump home's gold Quick pump, the tray,
 //! a reminder; the length row of 2026-10-21 and its three lengths gone), and its plan, the engine's dry run of that
-//! length (`A.expeditionPreview`), the `ExpeditionBar`'s segments, decided again before each round.
+//! length (`A.expeditionPreview`), whose rounds the page's head counts, decided again before each round.
 //!
 //! **The `expedition` topic**: `{lengths, length}`: the lengths the Menu's Quick pump length offers
 //! (`expedition_lengths_min`, minutes) and the one set (kept in settings.json; the first while none is).
 //!
 //! **Intents**: `expedition.length {minutes}` (the Menu's Quick pump length, one of `lengths`), `expedition.next` (the
-//! breather's Start now) and `expedition.stop` (End the expedition, on the breather or a round's More).
+//! breather's Skip rest) and `expedition.stop` (End the timed pump, on the breather or a round's More).
 
 use questpump_core::protocol::ExpeditionStage;
 use questpump_engine::{Engine, EngineError, ExpeditionStage as Leg};
@@ -50,7 +50,7 @@ pub(super) struct Trip {
 	began: i64,
 	/// Where it trains, as it began.
 	place: TrainsAt,
-	/// The stages planned, the `ExpeditionBar`'s segments: the dry run's at the start, decided again before each round.
+	/// The stages planned, whose rounds the page's head counts: the dry run's at the start, decided again before each round.
 	legs: Vec<Leg>,
 	/// The stages begun so far.
 	at: usize,
@@ -78,7 +78,7 @@ pub(super) struct Trip {
 	/// Once it ended, whether it ran longer than every timed pump before it on this computer (settings'
 	/// `expedition.longest`): the share card's minutes headline.
 	longest: bool,
-	/// The round the bar names (its stage and number): the one in play, under the breather the one that ran.
+	/// The round the page's head names (its stage and number): the one in play, under the breather the one that ran.
 	label: (&'static str, Option<u8>),
 }
 
@@ -134,7 +134,7 @@ impl Trip {
 		what_of(stage, self.round)
 	}
 
-	/// The round shown is the one `what` is: the bar names it.
+	/// The round shown is the one `what` is: the page's head names it.
 	fn show(&mut self, what: &What) {
 		if let What::Expedition { stage, round } = *what {
 			self.label = match stage {
@@ -199,12 +199,11 @@ struct Topic<'a> {
 	length: Option<u16>,
 }
 
-/// The `ExpeditionBar` and the breather and the Result's facts, for the pump on screen.
+/// The head's round and time left, the breather and the Result's facts, for the pump on screen.
 #[derive(Serialize, PartialEq)]
 pub(super) struct TripView {
-	/// When the length chosen runs out (ms): the bar's minutes left.
+	/// When the length chosen runs out (ms): the head's time left.
 	ends: i64,
-	legs: Vec<LegView>,
 	/// The stage in play, or the last that ran (`warmup`, `round`, `cooldown`), its round's number and the rounds
 	/// planned.
 	stage: &'static str,
@@ -215,13 +214,6 @@ pub(super) struct TripView {
 	moved: bool,
 	rest: Option<RestView>,
 	done: Option<DoneView>,
-}
-
-/// A segment of the bar: short for the warm-up and the cool-down; `done`, `now` or `next`.
-#[derive(Serialize, PartialEq)]
-struct LegView {
-	short: bool,
-	state: &'static str,
 }
 
 /// The breather: its end (ms), its length (s), and once the next round waits under it, its stage and number.
@@ -243,8 +235,6 @@ struct DoneView {
 	rounds: u8,
 	early: bool,
 	place: TrainsAt,
-	most: Vec<u8>,
-	some: Vec<u8>,
 	moves: usize,
 	records: usize,
 	xp: i64,
@@ -293,7 +283,7 @@ impl<P: Platform> Desk<P> {
 		self.publisher.publish(TOPIC, &topic);
 	}
 
-	/// An expedition of `minutes` begins (`pump_begin`, past the gates and the place): the dry run's plan for its bar,
+	/// An expedition of `minutes` begins (`pump_begin`, past the gates and the place): the dry run's plan for its head,
 	/// then its first round.
 	pub(super) fn expedition_begin(&mut self, minutes: u16, outside: bool) {
 		let (now, id) = (self.p.now_ms(), new_id::<P>());
@@ -397,6 +387,9 @@ impl<P: Platform> Desk<P> {
 			trip.rounds += 1;
 			trip.done.extend(done);
 		}
+		// a round ended from its breather never began: the breather goes with it
+		trip.rest = None;
+		trip.next = false;
 		if run.unwell {
 			trip.end = Some(End::Unwell);
 			trip.ended = Some(now);
@@ -405,7 +398,6 @@ impl<P: Platform> Desk<P> {
 		} else if trip.last != Some(Leg::Cooldown) {
 			trip.rest = Some(now + rest);
 			trip.waiting = true;
-			trip.next = false;
 		}
 	}
 
@@ -472,7 +464,7 @@ impl<P: Platform> Desk<P> {
 								work: false,
 							},
 						);
-						// a Start now pressed before it came, or a ring that ran out meanwhile
+						// a Skip rest pressed before it came, or a clock that ran out meanwhile
 						if h.pumps.trip.as_ref().and_then(Trip::rest_until).is_some_and(|until| until <= h.p.now_ms()) {
 							let _ = h.expedition_rest_end();
 						}
@@ -500,7 +492,7 @@ impl<P: Platform> Desk<P> {
 		);
 	}
 
-	/// The breather ends (Start now, or the ring at its end): the next round's first move on its Ready view, read aloud;
+	/// The breather ends (Skip rest, or its clock at its end): the next round's first move on its Ready view, read aloud;
 	/// pressed before the round came, it opens as soon as it comes.
 	fn expedition_rest_end(&mut self) -> Result<(), String> {
 		// felt unwell or the game asking pumps since the breather began: no round opens
@@ -591,27 +583,9 @@ impl<P: Platform> Desk<P> {
 		self.pump_publish();
 	}
 
-	/// The `ExpeditionBar`, the breather and the Result's facts for the pump on screen `run`.
+	/// The head's round and time left, the breather and the Result's facts for the pump on screen `run`.
 	pub(super) fn trip_view(&self, run: &Run) -> Option<TripView> {
 		let trip = self.pumps.trip.as_ref()?;
-		let playing = trip.rest.is_none() && trip.end.is_none() && run.running();
-		// the stages shown so far: under the breather, the round waiting under it is begun and not shown
-		let shown = trip.at - usize::from(trip.next);
-		let legs = trip
-			.legs
-			.iter()
-			.enumerate()
-			.map(|(i, &leg)| {
-				let state = if i + 1 == shown && playing {
-					"now"
-				} else if i < shown {
-					"done"
-				} else {
-					"next"
-				};
-				LegView { short: matches!(leg, Leg::Warmup | Leg::Cooldown), state }
-			})
-			.collect();
 		let (stage, round) = trip.label;
 		let rest = trip.rest.map(|until| {
 			let next = match run.what {
@@ -626,15 +600,12 @@ impl<P: Platform> Desk<P> {
 			RestView { until, seconds: facts().constants().expedition_rest_s, next, round }
 		});
 		let done = trip.ended.filter(|_| trip.end != Some(End::Unwell)).map(|ended| {
-			let (most, some) = facts().muscles(trip.done.iter().copied());
 			let result = run.result.as_ref();
 			DoneView {
 				minutes: trip.minutes_shown(ended),
 				rounds: trip.rounds,
 				early: trip.end != Some(End::Whole),
 				place: trip.place.clone(),
-				most,
-				some,
 				moves: trip.done.len(),
 				records: result.map_or(0, view::Earned::records),
 				xp: result.and_then(view::Earned::xp).unwrap_or(0),
@@ -644,7 +615,6 @@ impl<P: Platform> Desk<P> {
 		});
 		Some(TripView {
 			ends: trip.began + i64::from(trip.minutes) * 60_000,
-			legs,
 			stage,
 			round,
 			count: trip.count(),

@@ -4,7 +4,7 @@
 // {muscle id: quality} a move's secondary muscle at half of it; the `selected` muscle at full tone with the selected
 // edge. `mode="hero"`: each named muscle (`names` {id: name}) is a control: hover or focus fires qp-muscle-hover
 // ({id, el}) for the Tooltip, a click or Enter fires qp-muscle ({id}). `mode="day"` (the Saga's Muscles): `most` and
-// `some` (muscle ids) light the day's muscles, Most in gold and Some in gold at the token's share; `light()` lights them
+// `some` (muscle ids) light the day's muscles, Most in gold and Some at the token's share; `light()` lights them
 // one after another once (muscleLight, staggered; at once under Reduce Motion). `fade(ids)` (slice 72, a reward carried
 // home) fades Hero's muscles `ids` up from the untrained dark into their tones, once.
 

@@ -240,34 +240,7 @@ export function find() {
 	stacks.book[0].view.findMove?.();
 }
 
-/** Pump home's embers row (slice 55): the Book on its own page with step `step` of ladder `ladder` (the cardio step)
- * selected and its card open (its view's `openStep`); none while a pump covers the window or a window stands over the
- * page. */
-export function openStep(ladder, step) {
-	if (!tabsFree()) return;
-	goTop("book");
-	stacks.book[0].view.openStep?.(ladder, step);
-}
-
-/** Pump home's closest step-up (2026-11-02): the Book on its own page with ladder `ladder`'s page pushed, step `step`
- * in view (its view's `openLadder`); none while a pump covers the window or a window
- * stands over the page. */
-export function openLadder(ladder, step) {
-	if (!tabsFree()) return;
-	goTop("book");
-	stacks.book[0].view.openLadder?.(ladder, step);
-}
-
-/** Pump home's recent games (2026-10-27): the Games tab on its own page with the window of the game `key` open (its
- * view's `openGame`); none while a pump covers the window or a window stands over the page. */
-export function openGame(key) {
-	if (!tabsFree()) return;
-	goTop("games");
-	stacks.games[0].view.openGame?.(key);
-}
-
-/** Opens a root on its own page at its top whatever its stack held (Pump home's chapter card opens the Saga on today),
- * said to the counts as a tab is. */
+/** Opens a root on its own page at its top whatever its stack held, said to the counts as a tab is. */
 export function goTop(to) {
 	closeMenu(false);
 	while (stacks[to].length > 1) drop(stacks[to].pop());

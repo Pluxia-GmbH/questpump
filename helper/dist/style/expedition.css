@@ -1,6 +1,6 @@
 /* Away Mode on the computer (docs/ui.md, "Away Mode"; slice 51): the places' windows (desk.expedition.places,
  * desk.places.edit, desk.places.place, and since 2026-11-03 desk.places.schedule and desk.places.time). The breather
- * and the Result's own parts are the pump's (views/pump/pump.css), the ExpeditionBar the kit's. */
+ * and the Result's own parts are the pump's (views/pump/pump.css). */
 
 /* The places' windows: Add a place or the list's most at the foot; Edit places' rows with their drag handle and
    Delete; a place's icons */
@@ -110,8 +110,8 @@
 	height: var(--qp-layout-glyph-small);
 }
 
-/* a time's days (2026-11-03): seven round chips in a row, Monday first, each its weekday's letter, chosen filled gold
-   with the letter in goldInk (gold for what is chosen; the phones' letter ChoiceChip) */
+/* a time's days (2026-11-03): seven round chips in a row, Monday first, each its weekday's letter, a chosen one raised
+   with its letter in text, as the ChoiceChip's (never gold, which is the press alone) */
 .qp-day-chips {
 	display: flex;
 	flex-wrap: wrap;
@@ -136,13 +136,9 @@
 }
 
 .qp-day-chip[aria-pressed="true"] {
-	background: var(--qp-color-gold);
-	box-shadow: inset 0 0 0 var(--qp-layout-hairline) var(--qp-color-gold);
-	color: var(--qp-color-gold-ink);
-}
-
-.qp-day-chip[aria-pressed="true"]:hover {
-	background: var(--qp-color-gold-hi);
+	background: var(--qp-color-raised);
+	box-shadow: inset 0 0 0 var(--qp-layout-space2) var(--qp-color-text);
+	color: var(--qp-color-text);
 }
 
 /* a forced palette paints over the grip's lines and drops the icons' and chips' edges: each an outline, the chosen one

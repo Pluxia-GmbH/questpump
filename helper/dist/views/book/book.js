@@ -1,31 +1,32 @@
-// Book (docs/ui.md, "Hero, the Book and the Log" and "The Book's ladders and paths"; the phones' BookTab, design v3
-// §4): the root's TopBar with the search button beside the gear, over the ladders. Ladders: the talent trees' Segmented
-// (Strength, Endurance, Flexibility: the first until the player picks another), then the tree's ladders in its order, a
-// card a branch, on the higher rung of the game's sheet and the app's own: the move standing for the player's step named
-// over its tile with that step's QualityWord under it, the next step's move named over its tile in its ahead face, and
-// between them the ladder's name in caps over the ring's share as a round bar (the one progress mark) with what the
-// climb still takes under it; a row opens the ladder's page with its path, a family not open yet's its card with what
-// opens it. Moves, behind the search button
-// (which closes it again, as Escape does): the search (Cmd/Ctrl+F, from any other root too; each move's terms: its name,
-// muscles, block, group and equipment), the filters (All, Favourites, Not trained yet, the regions, the blocks, "Off: 3"
-// while a move is switched off), then every move the search and the filter leave by family, the grid as wide as the
-// window (three to six tiles a row); the pointer resting on a tile shows its tooltip, a click opens its window with its
-// Start, grown out of the tile and shrinking back into it as the player closes it (slice 46). After the words or the
-// filter rest, a screen reader hears how many moves are left. A redraw keeps the focus on the row, the chip or the tile
-// it was on (its window, once closed, gives it back to the tile). A move started from a card or a window returns there
-// once its pump has gone (`resume`, the router's at the cover's end). From `book` and `book.words` (questpump-desk/src/book.rs) and the
-// `pump` topic.
+// Book (docs/ui.md, "The Book's ladders and paths"; the phones' BookTab): the root's TopBar holds the three tracks as
+// words (Strength, Endurance, Flexibility: the first until the player picks another), the search button and the gear,
+// over the track's ladders, on the higher rung of the game's sheet and the app's own: those the player can climb in the
+// track's order, then those that wait whole in the same order. A ladder's row: the move standing for the player's step
+// named over its tile with that step's QualityWord under it, the next step's move named over its tile in its ahead
+// face, and between them the ladder's name over the ring's share as a round bar (the one progress mark, none before
+// anything is measured) with what the climb still takes under it; a row opens the ladder's page with its path, a family
+// not open yet's its card with what opens it. The search button shows Moves in their place and closes them again, as
+// Escape does: the search field stands in the tracks' place in the head (Cmd/Ctrl+F, from any other root too; each
+// move's terms: its name, muscles, block, group and equipment), then the filters (All, Favourites, Not trained yet, the
+// regions, the blocks, "Off: 3" while a move is switched off) and every move the search and the filter leave by family,
+// the grid as wide as the window (three to six tiles a row); the pointer resting on a tile shows its tooltip, a click
+// opens its window with its Start, grown out of the tile and shrinking back into it as the player closes it (slice 46).
+// After the words or the filter rest, a screen reader hears how many moves are left. A redraw keeps the focus on the
+// row, the chip or the tile it was on (its window, once closed, gives it back to the tile). A move started from a card
+// or a window returns there once its pump has gone (`resume`, the router's at the cover's end). From `book` and
+// `book.words` (questpump-desk/src/book.rs) and the `pump` topic.
+
 import {t} from "../../lib/copy.js";
 import {announce, keepFocus} from "../../lib/focus.js";
 import {covered, push, register} from "../../lib/router.js";
-import {h, styled, wordsWhole} from "../../kit/element.js";
+import {h, wordsWhole} from "../../kit/element.js";
 import {page, watch} from "../page.js";
 import {goLink, openCardWindow, openMoveWindow, startMove} from "./card.js";
 import {
-	LADDER, climbOf, factsOf, fold, knownWords, lookup, moveName, opensWords, qualityWord, recordWords, returnOf, tile,
-	tileQuality,
+	LADDER, climbOf, factsOf, fold, knownWords, lookup, moveName, opensWords, playReturn, progressBar, qualityWord,
+	recordWords, returnOf, tile, tileQuality,
 } from "./common.js";
-import {kindOf, ladderOf, stepAt, stepTip, waitingNote} from "./steps.js";
+import {keyLine, kindOf, ladderOf, stepAt, unplaced} from "./steps.js";
 
 /** How long the words and the filter rest before a screen reader hears the count. */
 const SETTLE_MS = 800;
@@ -36,105 +37,58 @@ export function loading() {
 		h("span", {class: "qp-busy"}, h("i"), h("i"), h("i")));
 }
 
-/** A step's quality as its word with the step's pips beside it. */
-export function qualityLine(w, quality, step) {
-	return h("div", {class: "qp-quality-line"}, h("qp-quality-word", {quality, word: qualityWord(w, quality)}),
-		h("qp-step-pips", {step, quality}));
-}
-
-/** A ladder's steps that hold a move, from its first up (the Book's steps stand from the top down). */
-export function stepsUp(row) {
-	return row.steps.filter((s) => s.rung && s.move).reverse();
-}
-
-/** The one progress mark of a climb, the ring's share (Progress.lua `ns.StepRing`: the record toward the top and the
- * days there in one share; `fill` per mille) as a round bar whose fill ends in a glowing tip, breathing on the tiles'
- * one clock (motion.trackTip, held under reduced motion): the Book's ladder rows and Pump home's closest step-up.
- * Decoration: the rows read their words. */
-export function progressBar(fill) {
-	const share = Math.max(0, Math.min(1000, fill ?? 0)) / 1000;
-	return styled(h("span", {class: "qp-fill-bar", "aria-hidden": "true"}, h("span", {class: "qp-fill-bar-fill"}),
-		h("i", {class: "qp-fill-bar-tip"})), {"--qp-fill": share, "--qp-tip-now": `${Math.round(performance.now())}ms`});
-}
-
 /** A move's name over its tile in a ladder's row: a hyphenated word (push-up, One-arm) never breaks at its hyphen. */
 function overName(text, at) {
 	return h("span", {class: "qp-type-body-strong qp-duo-name", "data-at": at}, wordsWhole(text));
 }
 
-/** A ladder's row (Rapha, 2026-11-04, the exploration Ladder Row; surface.LadderRow): a column at each end, the
- * player's step's move named over its tile in its quality and a soft light, its QualityWord under it, and the next
- * step's move named over its tile in the ahead face; between them the ladder's name in caps over the one progress
- * mark (`progressBar`), what the climb still takes under it (the player's step's key line, steps.js `stepTip`); at the
- * top step no bar and no next, the key line under the ladder's name. The whole row opens its page. A ladder that waits
- * whole (a family not open yet, or one the setup or the player's own list leaves no move, whatever its rung) shows its
- * first move in the ahead face and what opens it, and opens its card, which says why and what to change. */
+/** A ladder's row as one button: the ladder's name, `parts` round it and what the climb still takes (`key`); read as
+ * `spoken`. */
+function rowButton(lad, spoken, key, act, ...parts) {
+	return h("button", {type: "button", class: "qp-reach qp-ladder-duo", "data-focus-key": `ladder:${lad.id}`,
+		"aria-label": [lad.words.name, ...spoken].filter(Boolean).join(", "), "on:click": act},
+	h("span", {class: "qp-type-label qp-duo-ladder", text: lad.words.name}), ...parts,
+	key ? h("span", {class: "qp-type-meta qp-duo-key", text: key}) : "");
+}
+
+/** A ladder that waits whole: a family not open yet, or one the setup or the player's own list leaves no move. */
+function waitsWhole(row) {
+	return Boolean(row.waits || row.opens) || row.rung === 0;
+}
+
+/** A ladder's row (surface.LadderRow): a column at each end, the player's step's move named over its tile in its
+ * quality, its QualityWord under it, and the next step's move named over its tile in the ahead face; between them the
+ * ladder's name over the one progress mark (`progressBar`) with what the climb still takes under it (the player's
+ * step's key line, steps.js `keyLine`; "Max set" on a ladder not placed yet, the whole sentence to a screen reader). No
+ * bar where nothing is measured yet, nor at the top step, which has no next: the words stand in its place. A ladder
+ * that waits whole (`waitsWhole`) shows its first move in the ahead face and what opens it, and opens its card, which
+ * says what to change. */
 function ladderRow(w, book, row, openCard) {
 	const lad = ladderOf(w, book, row.ladder);
 	if (!lad) return null;
 	const name = moveName(w, row.move);
-	const ladder = h("span", {class: "qp-type-ladder-name qp-duo-ladder", text: lad.words.name});
-	if (row.waits || row.opens || row.rung === 0) {
-		const line = row.opens ? opensWords(w, row.opens) : waitingNote(lad);
-		return h("qp-card-row", {class: "qp-ladder-row"},
-			h("button", {type: "button", class: "qp-ladder-body qp-ladder-duo", "data-focus-key": `ladder:${row.ladder}`,
-				"aria-label": [lad.words.name, line].filter(Boolean).join(", "), "on:click": () => openCard(row.ladder)},
-			overName(name, "now"), ladder,
-			h("span", {class: "qp-duo-tile", "data-at": "now"}, tile(w, row.move, {size: 64, face: "ahead"})),
-			line ? h("span", {class: "qp-type-meta qp-duo-key", "data-at": "top", text: line}) : ""));
+	if (waitsWhole(row)) {
+		const line = row.opens ? opensWords(w, row.opens) : keyLine(w, lad, null, "waiting").text;
+		return rowButton(lad, [line], line, () => openCard(row.ladder), overName(name, "waits"),
+			h("span", {class: "qp-duo-tile"}, tile(w, row.move, {size: 64, face: "ahead"})));
 	}
-	const quality = qualityWord(w, row.quality);
 	const st = lad.now;
 	const kind = st ? kindOf(lad, st) : null;
-	const key = st ? stepTip(w, lad, st, kind).key : "";
+	const said = st ? keyLine(w, lad, st, kind).text : "";
 	const next = kind === "now" ? stepAt(lad, lad.cur + 1) : null;
 	const nextName = next?.move ? moveName(w, next.move) : "";
+	const quality = qualityWord(w, row.quality);
 	const owned = kind === "top" || (kind === "now" && !st.state.earn);
-	return h("qp-card-row", {class: "qp-ladder-row"},
-		h("button", {type: "button", class: "qp-ladder-body qp-ladder-duo", "data-focus-key": `ladder:${row.ladder}`,
-			"aria-label": [lad.words.name, name, quality, nextName, key].filter(Boolean).join(", "),
-			"on:click": () => push(LADDER, {ladder: row.ladder})},
-		overName(name, "now"), ladder, nextName ? overName(nextName, "next") : "",
-		h("span", {class: "qp-duo-tile qp-duo-spot", "data-at": "now"},
-			tile(w, st?.move ?? row.move, {size: 64, face: "pose", quality: owned ? st.quality : null, moving: true,
-				...(st?.mastered ? {mastered: ""} : {})})),
-		nextName ? h("span", {class: "qp-duo-bar"}, progressBar(lad.row.ring?.fill),
-			key ? h("span", {class: "qp-type-meta qp-duo-key", text: key}) : "") : "",
-		nextName ? h("span", {class: "qp-duo-tile", "data-at": "next"}, tile(w, next.move, {size: 42, face: "ahead"})) : "",
-		!nextName && key ? h("span", {class: "qp-type-meta qp-duo-key", "data-at": "top", text: key}) : "",
-		h("qp-quality-word", {class: "qp-duo-word", quality: row.quality, word: quality})));
-}
-
-/** Pump home's closest step-up (the router's `openLadder` opens it): its next step's tile (its pose greyed, a step
- * ahead), its move over its ladder, what the climb still takes (the player's step's key line, steps.js `stepTip`) over
- * the one progress mark the Book's rows fill (`progressBar`); read as one, it opens the ladder's page at that step
- * (`open`). */
-export function nextRow(w, book, id, open) {
-	const lad = ladderOf(w, book, id);
-	const next = lad && stepAt(lad, lad.cur + 1);
-	if (!lad?.now || !next?.move) return null;
-	const tip = stepTip(w, lad, lad.now, "now");
-	const name = moveName(w, next.move);
-	return h("qp-card-row", {class: "qp-ladder-row"},
-		h("button", {type: "button", class: "qp-ladder-body", "data-focus-key": `next:${id}`,
-			"aria-label": [name, lad.words.name, tip.key].filter(Boolean).join(", "),
-			"on:click": () => open(id, next.step)},
-		tile(w, next.move, {size: 44, face: "ahead"}),
-		h("div", {class: "qp-ladder-words"},
-			h("span", {class: "qp-type-body-strong", text: name}),
-			h("span", {class: "qp-type-meta", text: lad.words.name}),
-			tip.key ? h("span", {class: "qp-type-meta", text: tip.key}) : "",
-			progressBar(lad.row.ring?.fill)),
-		h("span", {class: "qp-ladder-chevron", "aria-hidden": "true"})));
-}
-
-/** A card of rows drawn on their own, each its place in it. */
-export function rowsCard(rows) {
-	const card = h("div", {class: "qp-book-rows"}, ...rows);
-	card.querySelectorAll("qp-card-row").forEach((row, i, all) => {
-		row.place = all.length === 1 ? "alone" : i === 0 ? "first" : i === all.length - 1 ? "last" : "middle";
-	});
-	return card;
+	const fill = nextName ? row.ring?.fill : null;
+	return rowButton(lad, [name, quality, nextName, nextName && t("ladders.standing.next"), said],
+		st && unplaced(lad) ? t("ladders.start.place") : said, () => push(LADDER, {ladder: row.ladder}),
+		overName(name, "now"),
+		h("span", {class: "qp-duo-tile"}, tile(w, st?.move ?? row.move, {size: 64, face: "pose",
+			quality: owned ? st.quality : null, moving: true, ...(st?.mastered ? {mastered: ""} : {})})),
+		h("qp-quality-word", {class: "qp-duo-word", quality: row.quality, word: quality}),
+		...(nextName ? [overName(nextName, "next"),
+			h("span", {class: "qp-duo-tile", "data-at": "next"}, tile(w, next.move, {size: 42, face: "ahead"}))] : []),
+		fill == null ? "" : progressBar(fill));
 }
 
 /** The Moves side's filters in their order, Off with its count while a move is off. */
@@ -157,18 +111,17 @@ register("book", () => {
 	// Moves behind the TopBar's search button, which closes it again while it shows
 	const find = h("qp-round-button", {icon: "search"});
 	view.bar.action = find;
+	// the three tracks, the search field in their place while Moves show
+	const tracks = h("qp-segmented", {words: true, label: t("bar.book"), hidden: true});
 	const ladders = h("div", {class: "qp-book-side qp-ladders"});
 	const moves = h("div", {class: "qp-book-side qp-book-moves", hidden: true});
-	const search = h("qp-text-input", {mode: "search", label: t("ladders.search"), prompt: t("ladders.search"),
+	const search = h("qp-text-input", {mode: "search", hidden: true, label: t("ladders.search"), prompt: t("ladders.search"),
 		"clear-label": t("ladders.search.clear")});
 	const chips = h("div", {class: "qp-filter-row", role: "group", "aria-label": t("ladders.segment.moves")});
 	const grid = h("div", {class: "qp-book-families"});
 	const tooltip = h("qp-tooltip");
-	// the Ladders side: the trees' Segmented, then the tree's ladders, a card a branch
-	const trees = h("qp-segmented");
-	const list = h("div", {class: "qp-book-branches"});
-	ladders.append(trees, list);
-	moves.append(search, chips, grid);
+	view.bar.lead = h("div", {class: "qp-book-head"}, tracks, search);
+	moves.append(chips, grid);
 	view.body.append(ladders, moves);
 	document.body.append(tooltip);
 	view.stops.push(() => tooltip.remove());
@@ -214,36 +167,43 @@ register("book", () => {
 		}});
 	};
 
+	/** One side in the other's place, from its top. */
 	const choose = (side) => {
-		ladders.hidden = side !== "ladders";
-		moves.hidden = side !== "moves";
-		find.icon = side === "moves" ? "close" : "search";
+		const shown = side === "moves";
+		if (moves.hidden === !shown) return;
+		ladders.hidden = shown;
+		tracks.hidden = shown || tracks.options.length < 2;
+		moves.hidden = !shown;
+		search.hidden = !shown;
+		find.icon = shown ? "close" : "search";
 		tooltip.hide();
+		view.el.scrollTop = 0;
 	};
 	find.addEventListener("click", () => {
 		if (moves.hidden) view.findMove();
 		else choose("ladders");
 	});
-	trees.addEventListener("qp-change", (e) => {
+	tracks.addEventListener("qp-change", (e) => {
 		tree = e.detail;
 		drawLadders();
+		view.el.scrollTop = 0;
 	});
 
-	const drawLadders = () => keepFocus(ladders, () => {
+	const drawLadders = () => keepFocus(view.el, () => {
 		if (!book.ready) {
-			trees.hidden = true;
-			list.replaceChildren(loading());
+			tracks.hidden = true;
+			ladders.replaceChildren(loading());
 			return;
 		}
 		const sheet = w.words.trees;
 		const shown = sheet.find((tr) => tr.key === tree) ?? sheet[0] ?? null;
-		trees.hidden = sheet.length < 2;
-		trees.options = sheet.map((tr) => ({value: tr.key, label: tr.name}));
-		trees.value = shown?.key ?? null;
-		const branches = shown ? shown.branches.map((b) => b.ladders) : [book.ladders.map((l) => l.ladder)];
-		list.replaceChildren(...branches.map((ids) => ids.map((id) => book.ladders.find((l) => l.ladder === id))
-			.filter(Boolean).map((row) => ladderRow(w, book, row, (ladder) => listCard(ladder))).filter(Boolean))
-			.filter((rows) => rows.length).map(rowsCard));
+		tracks.options = sheet.map((tr) => ({value: tr.key, label: tr.name}));
+		tracks.value = shown?.key ?? null;
+		tracks.hidden = !moves.hidden || sheet.length < 2;
+		const ids = shown ? shown.branches.flatMap((b) => b.ladders) : book.ladders.map((l) => l.ladder);
+		const rows = ids.map((id) => book.ladders.find((l) => l.ladder === id)).filter(Boolean);
+		ladders.replaceChildren(...[...rows.filter((row) => !waitsWhole(row)), ...rows.filter(waitsWhole)]
+			.map((row) => ladderRow(w, book, row, (ladder) => listCard(ladder))).filter(Boolean));
 	});
 
 	/** Whether the search and the filter leave a move. */
@@ -294,7 +254,7 @@ register("book", () => {
 		};
 		el.addEventListener("pointerenter", show);
 		el.addEventListener("pointerleave", () => tooltip.leave());
-		const lines = [h("span", {class: `qp-type-meta${quality ? "" : " qp-dim"}`, text: m.name})];
+		const lines = [h("span", {class: `qp-type-meta${quality ? "" : " qp-dim"}`}, wordsWhole(m.name))];
 		if (quality) lines.push(h("qp-quality-word", {quality, word: qualityWord(w, quality)}));
 		// what the tooltip says, for a screen reader after the tile's own words
 		const more = record ? t("kit.record.yours", {record}) : known;
@@ -368,22 +328,12 @@ register("book", () => {
 	moves.addEventListener("scroll", () => tooltip.hide(), true);
 	view.el.addEventListener("scroll", () => tooltip.hide(), true);
 
-	let wanted = null; // the step Pump home's embers row asked for, until the Book is built to show it
-	/** The step `wanted` names (the router's `openStep`): its card over the Ladders. */
-	const openWanted = () => {
-		if (!wanted || !w || !book?.ready) return;
-		const {ladder, step} = wanted;
-		wanted = null;
-		choose("ladders");
-		listCard(ladder, step);
-	};
 	const draw = () => {
 		if (!w || !book) return;
 		stale = returning !== null && covered();
 		if (stale) return;
 		drawLadders();
 		drawMoves();
-		openWanted();
 	};
 	watch(view, "book.words", (words) => {
 		w = lookup(words);
@@ -407,16 +357,7 @@ register("book", () => {
 	const caughtUp = () => stale && draw();
 	document.addEventListener("qp-uncovered", caughtUp);
 	view.stops.push(() => document.removeEventListener("qp-uncovered", caughtUp));
-	view.primary = () => (moves.hidden && !trees.hidden ? trees : find);
-	view.openStep = (ladder, step) => {
-		wanted = {ladder, step};
-		openWanted();
-	};
-	// a ladder's page at a step (Pump home's closest step-up, the router's `openLadder`), on the Ladders side
-	view.openLadder = (ladder, step) => {
-		choose("ladders");
-		push(LADDER, {ladder, step});
-	};
+	view.primary = () => (moves.hidden && !tracks.hidden ? tracks : find);
 	// Moves with its search's keyboard: Cmd/Ctrl+F here, from another root, a page on one or the Menu (the router's
 	// `find`)
 	view.findMove = () => {
@@ -445,28 +386,9 @@ register("book", () => {
 			return null;
 		}
 		if (from?.place !== "list") return null;
-		if (was) requestAnimationFrame(() => playReturn(from.ladder, returnOf(was, climbOf(book, from.ladder))));
-		return list.querySelector(`[data-focus-key="ladder:${from.ladder}"]`);
-	};
-	/** The return after a set started from a ladder's card in the list (slice 72, `returnOf`): the row's progress mark
-	 * fills from its old share after ringFill's hold; a step the set opened flashes once in its tone on the row's
-	 * tile (book.css). A redraw of the list lands it. */
-	const playReturn = (ladder, play) => {
-		const row = list.querySelector(`[data-focus-key="ladder:${ladder}"]`);
-		if (!play || !row) return;
-		if (play.opened) {
-			const spot = row.querySelector(".qp-duo-spot");
-			if (spot) once(spot, "qp-opened");
-			return;
-		}
-		const bar = row.querySelector(".qp-fill-bar");
-		if (!bar) return;
-		const to = bar.style.getPropertyValue("--qp-fill");
-		styled(bar, {"--qp-fill": play.fill / 1000});
-		// the old share stands before the fill's motion comes on
-		void bar.getBoundingClientRect();
-		bar.classList.add("qp-filling");
-		styled(bar, {"--qp-fill": to});
+		const row = ladders.querySelector(`[data-focus-key="ladder:${from.ladder}"]`);
+		if (was && row) requestAnimationFrame(() => playReturn(row, returnOf(was, climbOf(book, from.ladder))));
+		return row;
 	};
 	// another root or the Menu takes the tooltip with the Book
 	const hide = () => tooltip.hide();

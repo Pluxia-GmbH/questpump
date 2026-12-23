@@ -1,14 +1,14 @@
 // CountBar (slice 66, every move's; the hold bar of slice 65; the phones' CountBar, the game's result view): a move's
-// count against its step, filled in the step's quality tone. `bar` is {ladder, step, quality, goal, best, top, range,
-// seconds}: the label `{ladder} · step {n}` (`step {n}` without a ladder), the range from 0 to the step's top (`range`)
-// over 86 % of the track and a spill past it for the count beyond, and posts with their words at the goal, at the
-// record before this set (none once it stands at the top or past it) and at the top, each lit once the count passes
-// it, in the move's unit (`seconds`: m:ss, else the number of reps), a post past the range at the top's place and two
-// words that would meet parted (`part`), the full range ending square on the top's post; `held` the count in it.
-// `slot(n)` is where the nth unit lands (the window's px, for its grain), `flash()` the track's flash with its sparks at
-// the top, and `roll(next)` turns it over to the next step's bar after a step-up (`turn(next)` at once). The fill
-// follows the count over motion.pourFill, so a short set's few grains fill it in one run, never in steps. Decoration:
-// the pour's words and the rows say it.
+// count against its step, filled in the step's quality tone. `bar` is {step, quality, goal, best, top, range, seconds}:
+// the track, on which the figure stands, the range from 0 to the step's top (`range`) over 86 % of it and a spill past
+// it for the count beyond, and posts at the goal, at the record before this set (none once it stands at the top or past
+// it) and at the top, a post past the range at the top's place. Under the track one line of words: `step {n}` at its
+// start, each post's under it, light once the count passes it, the top's gold, in the move's unit (`seconds`: m:ss,
+// else the number of reps), two that would meet parted and the best's over the track where the line is too narrow for
+// all (`part`); the full range ending square on the top's post; `held` the count in it, which it keeps after a step-up
+// too. `slot(n)` is where the nth unit lands (the window's px, for its grain) and `flash()` the track's flash with its
+// sparks at the top. The fill follows the count over motion.pourFill, so a short set's few grains fill it in one run,
+// never in steps. Decoration: the pour's words and the rows say it.
 
 import {t} from "../lib/copy.js";
 import {clock, LOCALE} from "../lib/format.js";
@@ -31,7 +31,7 @@ export function turned(deg) {
 	return `rotate(${deg}deg)`;
 }
 
-/** A grain's flight (`motion.pourFly`), by which the bar's own moments (its flash, its sparks, its roll) are timed. */
+/** A grain's flight (`motion.pourFly`), by which the bar's own moments (its flash, its sparks) are timed. */
 export function flyMs() {
 	return token(document.documentElement, "--qp-motion-pour-fly-duration") || 0;
 }
@@ -56,19 +56,19 @@ export function sparks(layer, x, y, n, reach, all = false) {
 
 class QpCountBar extends KitElement {
 	build() {
-		this.label = h("span", {class: "qp-count-label qp-type-caps"});
+		this.label = h("span", {class: "qp-count-label qp-type-small"});
 		this.fill = h("i", {class: "qp-count-fill"});
 		this.spill = h("i", {class: "qp-count-spill"});
 		this.track = h("div", {class: "qp-count-track"}, this.fill, this.spill);
 		this.posts = h("div", {class: "qp-count-posts"});
-		this.body = h("div", {class: "qp-count-body"}, h("div", {class: "qp-count-head"}, h("span", {class: "qp-gem"}),
-			this.label), this.track, this.posts);
+		this.body = h("div", {class: "qp-count-body"}, this.track, this.posts, this.label);
 		this.setAttribute("aria-hidden", "true");
 		this.append(this.body);
 		this.heldValue ??= 0;
 		// a new width, or a word's font arriving, parts the words again
 		this.sized = new ResizeObserver(() => this.part());
 		this.sized.observe(this);
+		this.sized.observe(this.label);
 	}
 
 	set bar(value) {
@@ -103,17 +103,16 @@ class QpCountBar extends KitElement {
 			const name = qualityName(b.quality);
 			if (name) this.style.setProperty("--qp-tone", `var(--qp-quality-${name})`);
 			else this.style.removeProperty("--qp-tone");
-			this.label.textContent = b.ladder ? t("kit.reward.step", {ladder: b.ladder, step: b.step ?? 0})
-				: t("pump.saved.bar.step", {n: b.step ?? 0});
+			this.label.textContent = t("pump.saved.bar.step", {n: b.step ?? 0});
 			this.label.hidden = b.step == null;
 			const value = (n) => (b.seconds ? clock(n) : NUMBER.format(n));
 			// a post past the range (a goal past the step's top) stands at the top's place, as the phones' do
-			const post = (n, key, side) => n == null ? null : styled(h("i", {class: "qp-count-post", "data-value": n,
-				"data-side": side}, h("span", {class: "qp-type-meta", text: t(key, {value: value(n)})})),
-			{"--qp-at": this.at(Math.min(n, Math.max(1, b.range)))});
+			const post = (n, key, kind = null) => n == null ? null : styled(h("i", {class: "qp-count-post",
+				"data-value": n, ...(kind ? {[`data-${kind}`]: ""} : {})}, h("span", {class: "qp-type-small",
+				text: t(key, {value: value(n)})})), {"--qp-at": this.at(Math.min(n, Math.max(1, b.range)))});
 			for (const p of this.posts.children) this.sized.unobserve(p.firstChild);
-			this.posts.replaceChildren(...[post(b.goal, "pump.saved.bar.goal", "down"),
-				post(b.best, "pump.saved.bar.best", "up"), post(b.top, "pump.saved.bar.top", "down")].filter(Boolean));
+			this.posts.replaceChildren(...[post(b.goal, "pump.saved.bar.goal"),
+				post(b.best, "pump.saved.bar.best", "best"), post(b.top, "pump.saved.bar.top", "top")].filter(Boolean));
 			for (const p of this.posts.children) this.sized.observe(p.firstChild);
 			this.part();
 		}
@@ -123,32 +122,38 @@ class QpCountBar extends KitElement {
 		styled(this.spill, {"--qp-at": Math.min(1 - SPAN, this.at(Math.max(0, held - range)))});
 		for (const p of this.posts.children) {
 			const n = Number(p.dataset.value);
-			p.toggleAttribute("data-hit", p.dataset.side === "up" ? held > n : held >= n);
+			p.toggleAttribute("data-hit", p.hasAttribute("data-best") ? held > n : held >= n);
 		}
 		this.toggleAttribute("data-full", b.top != null && held >= b.top);
 	}
 
-	/** Parts the posts' words on each side of the track (the phones' `PostWords`): each centred on its post, two whose
-	 * posts stand too close for both (a goal at or past the step's top, whose post stands at the top's) side by side
-	 * about their middle, the lower count's first, a space8 apart, and all kept inside the bar. */
+	/** Parts the words under the track (the phones' `PostWords`): the step's at its start and each post's centred on its
+	 * post, two whose posts stand too close for both (a goal at or past the step's top, whose post stands at the top's)
+	 * side by side about their middle, the lower count's first, a space8 apart, and all kept inside the bar; the best's
+	 * over the track (`data-over`) where they are wider than the bar together. */
 	part() {
 		const wide = this.posts.clientWidth;
 		if (!wide) return;
 		const gap = token(this, "--qp-layout-space8") || 0;
 		const range = Math.max(1, this.barData?.range ?? 1);
-		for (const side of ["up", "down"]) {
-			const words = [...this.posts.children].filter((p) => p.dataset.side === side).map((p) => {
-				const n = Number(p.dataset.value);
-				const word = p.firstChild;
-				const centre = this.at(Math.min(n, range)) * wide;
-				return {word, n, centre, width: word.offsetWidth, x: centre - word.offsetWidth / 2};
-			}).sort((a, b) => Math.min(a.n, range) - Math.min(b.n, range) || a.n - b.n);
+		const step = this.label.hidden ? [] : [{word: this.label, n: -1, centre: 0, width: this.label.offsetWidth, x: 0}];
+		const posts = [...this.posts.children].map((p) => {
+			const n = Number(p.dataset.value);
+			const word = p.firstChild;
+			const centre = this.at(Math.min(n, range)) * wide;
+			return {word, n, centre, width: word.offsetWidth, x: centre - word.offsetWidth / 2,
+				best: p.hasAttribute("data-best")};
+		}).sort((a, b) => Math.min(a.n, range) - Math.min(b.n, range) || a.n - b.n);
+		const all = [...step, ...posts];
+		const over = all.reduce((sum, w) => sum + w.width + gap, -gap) > wide && posts.some((w) => w.best);
+		this.toggleAttribute("data-over", over);
+		for (const words of over ? [all.filter((w) => !w.best), all.filter((w) => w.best)] : [all]) {
 			for (let k = 1; k < words.length; k += 1) {
 				const [a, b] = [words[k - 1], words[k]];
-				const over = a.x + a.width + gap - b.x;
-				if (over > 0) {
-					a.x -= over / 2;
-					b.x += over / 2;
+				const meet = a.x + a.width + gap - b.x;
+				if (meet > 0) {
+					a.x -= meet / 2;
+					b.x += meet / 2;
 				}
 			}
 			let most = wide;
@@ -160,7 +165,8 @@ class QpCountBar extends KitElement {
 			for (const w of words) {
 				w.x = Math.max(w.x, least);
 				least = w.x + w.width + gap;
-				styled(w.word, {"--qp-shift": w.x - (w.centre - w.width / 2)});
+				// the step's word from the track's start, a post's from its middle on its post
+				styled(w.word, {"--qp-shift": w.word === this.label ? w.x : w.x - (w.centre - w.width / 2)});
 			}
 		}
 	}
@@ -177,30 +183,6 @@ class QpCountBar extends KitElement {
 			{duration: flyMs() * 1.55, easing: "ease-out"});
 		sparks(this.body, this.at(this.barData?.top ?? 0) * this.body.clientWidth, this.track.offsetTop
 			+ this.track.offsetHeight / 2, 14, 46);
-	}
-
-	/** Stands on bar `next`, empty, at once: its fill never runs back from the count the old bar held. */
-	turn(next) {
-		this.toggleAttribute("data-turning", true);
-		this.held = 0;
-		this.bar = next;
-		// the empty fill is drawn before its transition is back
-		void this.fill.offsetWidth;
-		this.removeAttribute("data-turning");
-	}
-
-	/** Turns over to bar `next` (the next step's, after a step-up): the old one out upward, the new one in from below. */
-	roll(next) {
-		if (motion.matches) {
-			this.turn(next);
-			return;
-		}
-		this.body.animate([{transform: "none", opacity: 1}, {transform: "translateY(-26%)", opacity: 0}],
-			{duration: flyMs(), easing: "ease-in", fill: "forwards"}).onfinish = () => {
-			this.turn(next);
-			this.body.animate([{transform: "translateY(26%)", opacity: 0}, {transform: "none", opacity: 1}],
-				{duration: flyMs(), easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards"});
-		};
 	}
 }
 

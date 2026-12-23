@@ -1,8 +1,8 @@
 // The pump's windows on the computer (the phones' PumpWindows and StartWindow drawn once more): those a stage opens
-// (the "···" past the Ready view, the swap row's more ways to swap, How to do it, the Ready bar's Pause menu, leaving
-// the pump) and those Rust asks for through the `pump` and `shell` topics, whichever view is in front (Start a pump with
-// its preset, "Leave the pump?" when the window closes or QuestPump quits mid-pump, and "Speakers or headset?" before
-// the first pump). Every window closes with Escape or its ×, which never ends, banks or skips a pump.
+// (the "···" past the Ready view, How to do it with a move's reasons and swaps, Ready's Pause menu) and those Rust asks
+// for through the `pump` and `shell` topics, whichever view is in front (Start a pump with its preset, "Leave the
+// pump?" when the window closes or QuestPump quits mid-pump, and "Speakers or headset?" before the first pump). Every
+// window closes with Escape or its ×, which never ends, banks or skips a pump.
 
 import {get, intent, subscribe} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
@@ -14,7 +14,8 @@ import {h} from "../../kit/element.js";
 import {gameName} from "../games/windows.js";
 import {openPlaces} from "../places/places.js";
 import {gearLine, placeName, placeShown} from "../places/words.js";
-import {kindName, recordWords, sizes} from "./words.js";
+import {guideButton} from "./axis.js";
+import {amount, kindName, line, recordWords, sizes} from "./words.js";
 
 /** An intent's failure goes to the console (Rust's handler logged why). */
 function heard(promise) {
@@ -67,7 +68,7 @@ function anyDone(pump, now) {
 /** The "···" (from the bottom) on every stage past the Ready view, whose own bar holds its ways (since 2026-11-05): How
  * to do it, Done without a count on the count but a counted set's form step (its three answers save it Not counted,
  * as the game's and the phones' do; Rust refuses it there), End the pump here (and an expedition's End the timed
- * pump), which reads Bank the rest on a rider, a catch-up's move or a match pump's (slices 58 and 61; End's action: a
+ * pump; neither on the breather, whose page holds that one), which reads Bank the rest on a rider, a catch-up's move or a match pump's (slices 58 and 61; End's action: a
  * running timed move's seconds paid, the rest left unfinished), and last "I feel unwell", in the stop colour, what it
  * does read after its name. */
 export function more(pump, open) {
@@ -77,10 +78,13 @@ export function more(pump, open) {
 			rows.push(row(win, {heading: pump.count.empty, glyph: "mark_check", trailing: "action"},
 				() => heard(intent("pump.count.none"))));
 		}
-		rows.push(row(win, {heading: t(pump.rest ? "pump.ready.bank.rest" : "pump.ready.end"), glyph: "mark_close",
-			trailing: "action"}, () => heard(intent("pump.end"))));
-		// an expedition's round: its end too, which ends on the Result of the rounds done (slice 51)
-		if (pump.what === "expedition") {
+		// the breather's own End the timed pump stands on its page
+		if (pump.stage !== "rest") {
+			rows.push(row(win, {heading: t(pump.rest ? "pump.ready.bank.rest" : "pump.ready.end"), glyph: "mark_close",
+				trailing: "action"}, () => heard(intent("pump.end"))));
+		}
+		// a timed pump's round: its end too, which ends on the Result of the rounds done (slice 51)
+		if (pump.what === "expedition" && pump.stage !== "rest") {
 			rows.push(row(win, {heading: t("expedition.stop"), glyph: "mark_close", trailing: "action"},
 				() => heard(intent("expedition.stop"))));
 		}
@@ -90,39 +94,61 @@ export function more(pump, open) {
 	});
 }
 
-/** The swap row's more ways to swap (Panel.lua's Swap menu, under the game's "Swap this move", Rust's `title`): every
- * offer but the row's own, in the game's order, each its tile, its name and the kind of swap in the game's words (Back
- * to, Same level or Closest your setup allows, Easier version, Another move); one click swaps it in. */
-export function swap(pump) {
-	return openWindow({heading: pump.swap.title, placement: "bottom"}, (content, win) => {
-		content.append(h("qp-card", {rows: true}, ...pump.swap.options.slice(1).map((o) => row(win,
-			{heading: o.name, meta: o.kind, move: o.key, quality: o.quality, trailing: "action"},
-			() => heard(intent("pump.swap", {take: o.take}))))));
-	});
+/** What the move up next pays, as its reward pills. */
+function pills(rewards) {
+	if (!rewards.length) return null;
+	return h("div", {class: "qp-pump-chips"}, ...rewards.map((p) => h("qp-reward-pill", p.kind === "stat"
+		? {kind: "stat", amount: p.amount, stat: p.stat, record: amount(p.beat, p.hold), glyph: `stat_${p.key}`} : p)));
 }
 
-/** How to do it for the move on: its figure (the other way round on a side move's other side), its quality and record
- * (a loaded move's weighted record, as its Ready view names it), How and Tips as its Ready view shows them (Rust's
- * `setup`, `how` and `tips`) and its stop line. */
-export function move(pump) {
+/** The swaps Ready's own key does not hold (Panel.lua's Swap menu, under the game's "Swap this move", Rust's `title`):
+ * every offer but the first, in the game's order, each its tile, its name and the kind of swap in the game's words
+ * (Back to, Same level or Closest your setup allows, Easier version, Another move); one click swaps it in. */
+function swaps(swap, close) {
+	const more = swap?.options.slice(1) ?? [];
+	if (!more.length) return [];
+	return [h("qp-section-label", {label: swap.title}), h("qp-card", {rows: true}, ...more.map((o) => h("qp-row",
+		{heading: o.name, meta: o.kind, move: o.key, quality: o.quality, trailing: "action", "on:click": () => {
+			close();
+			heard(intent("pump.swap", {take: o.take}));
+		}})))];
+}
+
+/** How to do it for the move on: its figure (the other way round on a side move's other side) with the right pose and
+ * the fault to avoid under it, its quality and record (a loaded move's weighted record), How with the read-aloud button
+ * at its heading's end and Tips (Rust's `setup`, `how` and `tips`) and its stop line; and while it stands on its Ready
+ * view why its goal is what it is and what the next step needs (`reasons`), what it pays and the swaps past Ready's
+ * own. */
+export function move(topic) {
+	const {pump} = topic;
 	const m = pump.moves[pump.current];
 	const shown = h("qp-move-window", {heading: m.name, quality: m.quality, "quality-word": m.word,
 		record: recordWords(m), setup: pump.setup, stop: m.stop});
+	const guide = guideButton(pump, {idle: true});
+	shown.action = guide.el;
 	shown.how = pump.how;
 	shown.tips = pump.tips;
 	shown.ensure();
-	shown.stage.setAttribute("move", figureName(m));
-	if (pump.side === "other") shown.stage.setAttribute("side", "other");
-	shown.addEventListener("qp-closed", () => shown.remove(), {once: true});
+	const side = pump.side === "other" ? "other" : null;
+	shown.stage.move = figureName(m);
+	shown.stage.side = side;
+	shown.stage.after(h("qp-move-figure-pair", {move: figureName(m), name: m.name, side}));
+	shown.extra.append(...[...pump.reasons.map((l) => h("p", {class: "qp-type-body qp-text2", text: line(l)})),
+		pills(pump.rewards), ...(topic.locked_until ? [] : swaps(pump.swap, () => shown.close()))].filter(Boolean));
+	const stop = subscribe("pump", (next) => guide.show(next.pump?.guide ?? null));
+	shown.addEventListener("qp-closed", () => {
+		stop();
+		shown.remove();
+	}, {once: true});
 	document.body.append(shown);
 	shown.open();
 	return shown;
 }
 
-/** The Ready bar's Pause (2026-11-05; the game's Panel.PauseMenu, opened above its button `from`): how long, the
+/** Ready's Pause (2026-11-05; the game's Panel.PauseMenu, opened above its button `from`): how long, the
  * Games tab's Pause offers' choices under its name (an hour, four hours, until the next game day, while the watched
  * game running now runs, while one runs, until resumed; none where this computer holds no offers or on a work pump,
- * `topic.work`), each pausing them and ending the pump as its bar's Close does (`pump.pause`); then Your body:
+ * `topic.work`), each pausing them and ending the pump as its Close does (`pump.pause`); then Your body:
  * Something hurts while a joint is left unflagged, its joints in a menu beside it under the game's question, one click
  * flagging one (`pump.pain`), and I feel unwell last, in the stop colour, what it does read after its name
  * (`pump.unwell`). */
@@ -151,12 +177,12 @@ export function pauseMenu(topic, from) {
 	return menu;
 }
 
-/** Leaving the pump before its end (its ×, the window's close, Quit QuestPump): what stays of it, in a catch-up's
+/** Leaving the pump before its end (the window's close, Quit QuestPump): what stays of it, in a catch-up's
  * words where only riders are left (`rest`, slice 61), said of the pump as it stands while the window does (a move
  * saved under it, a kept move running past its plan), a sentence that turns under the open window said to a screen
- * reader too (the window's live region); Leave ends it (`then`: the window closes or QuestPump quits after), its ×
+ * reader too (the window's live region); Leave ends it, and the window closes or QuestPump quits after (`then`), its ×
  * stays. */
-export function leave(then) {
+function leave(then) {
 	const words = h("p", {class: "qp-type-body qp-text2"});
 	let timer = 0;
 	const say = (pump) => {
@@ -179,14 +205,13 @@ export function leave(then) {
 	return openWindow({heading: t("pump.leave.title")}, (content, win) => {
 		content.append(words, h("qp-secondary-button", {label: t("pump.leave.confirm"), "on:click": () => {
 			left = true;
-			if (then) heard(intent("pump.leave", {then}));
-			else heard(intent("pump.end"));
+			heard(intent("pump.leave", {then}));
 			win.close();
 		}}));
 	}, () => {
 		stop();
 		clearTimeout(timer);
-		if (then && !left) heard(intent("pump.stay"));
+		if (!left) heard(intent("pump.stay"));
 	});
 }
 
@@ -224,7 +249,7 @@ function choose(c) {
 	const matched = () => Boolean(c.offer) || kind === "match";
 	shownWin = openWindow({heading: t("pump.questdone.title"), placement: "bottom", primary: t("pump.questdone.start"),
 		"primary-state": kind ? "normal" : "disabled"}, (content, win) => {
-		const sizeHead = h("p", {class: "qp-type-caps", text: t("pump.questdone.size")});
+		const sizeHead = h("p", {class: "qp-type-small", text: t("pump.questdone.size")});
 		const segmented = h("qp-segmented", {value: size});
 		segmented.options = sizes();
 		segmented.addEventListener("qp-change", (e) => {
@@ -249,9 +274,9 @@ function choose(c) {
 			return chip;
 		});
 		draw();
-		content.append(...[h("p", {class: "qp-type-caps", text: t("pump.questdone.kind")}),
+		content.append(...[h("p", {class: "qp-type-small", text: t("pump.questdone.kind")}),
 			h("div", {class: "qp-pump-chips"}, ...chips), sizeHead, segmented, rest,
-			h("p", {class: "qp-type-caps", text: t("places.row")}), h("qp-card", {rows: true}, placeRow),
+			h("p", {class: "qp-type-small", text: t("places.row")}), h("qp-card", {rows: true}, placeRow),
 		].filter(Boolean));
 		win.addEventListener("qp-primary", () => {
 			if (kind) heard(intent("pump.start", {kind, size: Number(size), offer: c.offer}));

@@ -1,8 +1,8 @@
 // Pro's charts on Hero's pages (docs/ui.md, "Pro on the computer"; iOS Charts.swift's StepChart, QualityChart, WeekBars
 // and StepWeeks, Android's Charts.kt), drawn from the `hero.charts` topic with the parts the Book's charts draw with
-// (lib/charts.js): a value the sheets folded as a gold step line with a dot at each change, holding until it changed
+// (lib/charts.js): a value the sheets folded as a step line with a dot at each change, holding until it changed
 // and the last one reaching today; a muscle's best rung as the Book's stair in the qualities' tones; a value per game
-// week as gold bars at each week's middle, every week the rows count with its bar, a loss below zero (never in the stop
+// week as bars at each week's middle, every week the rows count with its bar, a loss below zero (never in the stop
 // red); each with its record days or weeks starred above it and the pointer's value; and a muscle's moves per game week
 // as a strip of the body map's steps with the count in each. A screen reader reads each chart's values as a list (the
 // phones' audio graph's values list). Only while Pro holds: without it Hero's pages draw no chart and no teaser.
@@ -38,12 +38,12 @@ function values(points, words, stars, weekly) {
 		...stars.map((at) => t("charts.row", {date: when(at), series: t("charts.legend.star")}))];
 }
 
-/** A value the sheets folded ([at, value]) as a gold step line to `now`, a dot at each change, its record days starred
+/** A value the sheets folded ([at, value]) as a step line to `now`, a dot at each change, its record days starred
  * (`records`: each game day's turn). */
 export function stepChart({title, label, points, records, now, format}) {
 	const stars = onAxis(records, points[0]?.[0], now);
 	const line = points.map(([at, value]) => ({at, value}));
-	const plot = stepPlot({line, dots: line, dotClass: "qp-chart-dot qp-gold", stars, now, label,
+	const plot = stepPlot({line, dots: line, dotClass: "qp-chart-dot qp-mark", stars, now, label,
 		format: (v) => NUMBER.format(v), words: (p) => format(p.value)});
 	return chartCard(title, plot, stars.length ? [{star: true}] : [], values(points, format, stars, false));
 }
@@ -118,7 +118,7 @@ export function stepWeeks({title, name, points, mapSteps}) {
 	const legend = [t("charts.steps.none"), t("charts.steps.range", {low: 1, high: low - 1}),
 		t("charts.steps.range", {low, high: high - 1}), t("charts.steps.from", {low: high})];
 	return h("section", {class: "qp-chart"}, h("h3", {class: "qp-type-body-strong", text: title}), strip,
-		h("div", {class: "qp-chart-dates qp-type-caps", "aria-hidden": "true"}, h("span", {text: date(shown[0][0])}),
+		h("div", {class: "qp-chart-dates qp-type-small", "aria-hidden": "true"}, h("span", {text: date(shown[0][0])}),
 			h("span", {text: date(shown.at(-1)[0])})),
 		h("p", {class: "qp-chart-steps qp-type-meta"}, ...legend.map((word, i) =>
 			h("span", {class: `qp-week-step qp-step-${i}`, text: word}))));

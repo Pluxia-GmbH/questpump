@@ -16,13 +16,14 @@ use questpump_engine::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use super::reaction::{self, Reaction, Won};
 use super::run::{self, Beats, MoveRun, Side, Typed};
 use super::{
 	Bank, Cut, EASY_CADENCE, Gate, HAUL_CADENCE, Payment, Recorded, Run, Stage, StartedFrom, What, cadence_rung,
 	rep_beat, rep_count, words,
 };
 use crate::facts::facts;
-use crate::home::{Board, Mark};
+use crate::home::Board;
 use crate::{Desk, Platform};
 
 pub(super) mod pour;
@@ -106,8 +107,12 @@ struct PumpView {
 	/// Space presses no Done for the rest of the move, as in the game.
 	kept: bool,
 	moves: Vec<MoveView>,
+	/// What the move up next pays and why its goal is what it is (`reasons`), which its Ready view's How window shows
+	/// beside its steps, and what the move on's goal needs said before Start (`asks`), under the number until the pump's
+	/// end, since those words keep their room past Ready (docs/design/principles.md, "The axis is one").
 	rewards: Vec<Pill>,
-	lines: Vec<Line>,
+	asks: Vec<Line>,
+	reasons: Vec<Line>,
 	/// The move on's words until the pump's end, as the game's Ready view shows them (2026-10-24): its setup line with
 	/// the implement that carries its load, How's steps (the implement's own where it has them, `Facts::how`) and Tips
 	/// with its own advice last (`Facts::tips`), which its Ready view and its "How to do it" window show.
@@ -142,10 +147,14 @@ struct PumpView {
 	goal: Option<u16>,
 	picks: u32,
 	/// The Result floats over the page under the pump and leaves by itself (Rapha, 2026-11-11: "The into hero is best go
-	/// with that"): a pump that ended with its result, no Legendary moment among its rows, no streak milestone's day
-	/// and no expedition's end (`Earned::floats`); a calm end, a Legendary step, a milestone's day and an expedition's
-	/// end stay a full screen (the browser's Save offer too, the page's).
+	/// with that"): a pump that ended with its result and won nothing to look at (`Earned::floats`); a level, a record,
+	/// a step, a title, a streak milestone, a calm end and an expedition's end stay a full screen until the player
+	/// leaves it (docs/design/principles.md, "Result"; the browser's Save offer too, the page's).
 	floats: bool,
+	/// The armour's reaction to what the pump won, by its film's name (`Reaction::figure`), on a Result that
+	/// celebrates: none on a calm end, beside a Legendary moment to come or on an expedition's Result, where the
+	/// standard-bearer stands.
+	reaction: Option<&'static str>,
 	calm: Option<CalmView>,
 	/// A move's pour, its rewards and its step's reveal (slices 65 and 66), on its `saved` stage.
 	saved: Option<pour::SavedView>,
@@ -200,36 +209,33 @@ struct MoveView {
 	word: Option<&'static str>,
 	kind: u8,
 	hold: bool,
-	/// Its target as its Ready view and Big view show it: `goal` (its count), `time` (seconds), `max` (a max set),
-	/// `set` (one set), and since slice 42 `allout` (a counted set: All out over its seconds, no number to reach).
+	/// Its target as the pump's number shows it: `goal` (its count), `time` (seconds), `max` (a max set), `set` (one
+	/// set), and since slice 42 `allout` (a counted set, all out over its seconds, no number to reach).
 	target: TargetView,
-	/// The record its goal beats, which its window names and its Ready view beside its goal, a side move's each side
-	/// (its line until 2026-10-24); a counted set's best clean count, which its Ready view says as a line instead
-	/// (`Line::Best`, slice 42), as the phones'.
+	/// A max set's count that is enough for the next step, where its step has one ("up to 25 clean reps"); none on a
+	/// placement, whose record stays.
+	top: Option<i64>,
+	/// The record its goal beats, which its window names and the line under the pump's number, a side move's each side;
+	/// a counted set's best clean count.
 	record: Option<i64>,
-	/// A loaded move's weight: its plan, its weighted record (which its Ready view names in the record's place, a side
-	/// move's too).
+	/// A loaded move's weight: its plan, its weighted record (named in the record's place, a side move's too).
 	load: Option<LoadView>,
 	mark: Option<&'static str>,
-	/// The line under its goal on Ready: a first max set's how far to go (the game's words).
-	note: Option<String>,
 	sides: bool,
 	allout: bool,
 	counted: bool,
 	seconds: Option<i64>,
 	build: Option<i64>,
 	state: &'static str,
-	/// Its stop line, the form break that ends its set; none on a timed move that has none (David, 2026-10-24: only
-	/// what is legally necessary).
+	/// Its stop line, the form break that ends its set, a max set's without one the game's general stop; none on a
+	/// timed move that has none (David, 2026-10-24: only what is legally necessary).
 	stop: Option<&'static str>,
-	/// Its first appearance on its Ready view (never done, or a placement): the view shows the right-versus-wrong pair.
-	first: bool,
 	/// A set of reps' beat (ms), its figure's loop at real tempo (`rep_beat`): Big view keeps the figure in the ring
 	/// through the running move, phased to the go, the pace the voice counts on; none for every other kind and without
 	/// a loop.
 	beat: Option<i64>,
 	/// A steady cardio move's cadence rung (slice 42's fix round, 2026-10-17: `cadence_rung`), whose pace in words
-	/// (`pump.pace.rung<n>`) Big view shows under the running move, 0 a match pump's warm move's easy cadence
+	/// (`pump.pace.rung<n>`) stands under the pump's number, 0 a match pump's warm move's easy cadence
 	/// (`EASY_CADENCE`, `pump.pace.easy`; slice 48's double-check), a Long Haul's rung 1 (slice 55); none on any other
 	/// move or an all-out window.
 	pace: Option<u8>,
@@ -244,9 +250,6 @@ struct MoveView {
 struct TargetView {
 	kind: &'static str,
 	value: Option<i64>,
-	/// A count or a hold's time to reach on a ladder that had sets this game day: the set of it this one is that day,
-	/// its sets so far plus one (`PlannedMove::today`), which the goal's word names ("Goal · set 2 today", 2026-10-28).
-	set: Option<u32>,
 }
 
 /// A loaded move's weight on its Ready view: the weight planned (none before a set with a weight), whether it steps up,
@@ -290,8 +293,8 @@ enum Pill {
 	Record,
 }
 
-/// A line on the Ready view about the move on (Panel.lua `goalOf`), its values alone: since 2026-10-22 no
-/// line that only explained (a first clean count's, a stretch check's, a lighter goal's reason).
+/// A line about the goal of the move up next (Panel.lua `goalOf`), its values alone: since 2026-10-22 no line that only
+/// explained (a first clean count's, a stretch check's, a lighter goal's reason).
 #[derive(Serialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 enum Line {
@@ -305,15 +308,6 @@ enum Line {
 	CarrySide {
 		seconds: i64,
 	},
-	FlowSide {
-		seconds: i64,
-	},
-	/// A counted set's goal (slice 42): all out, clean reps, no number to reach.
-	AlloutClean,
-	/// A counted set's best clean count under its goal (slice 42), a record, never a goal.
-	Best {
-		count: i64,
-	},
 	/// Under a pose's goal pose where its answer counts its family's day (slice 47, Panel.lua `poseDaysLine`): any goal
 	/// pose of the step counts one, Perfect alone below a harder step (`perfect`, the move's ask), `days` of the `total`
 	/// the step takes so far, and what they still lack (`short`).
@@ -323,24 +317,12 @@ enum Line {
 		total: i64,
 		short: Short,
 	},
-	/// A steady move's pace in words, the talk test of its cadence (`pump.pace.rung<n>`, slice 42's fix round,
-	/// 2026-10-17: the pace ask's "that pace" stated without the voice; a match pump's warm move's easy cadence, rung
-	/// 0, `pump.pace.easy`).
-	Pace {
-		rung: u8,
-	},
 	/// A goal from the player's form, which reaches the record at most: their best fresh set lately, a count (a hold's
 	/// seconds) or with a weight (tenths of a kg).
 	Form {
 		form: i64,
 		hold: bool,
 		load: Option<u32>,
-		each: bool,
-	},
-	/// A loaded move with no weight logged yet: the library's start range, whole kg.
-	LoadStart {
-		lo: u32,
-		hi: u32,
 		each: bool,
 	},
 	/// A loaded move whose plan steps up: the reps its fresh sets reached twice (`load_top`) at the working weight it
@@ -626,6 +608,8 @@ enum Reward {
 		word: &'static str,
 		rekindled: bool,
 		way: &'static str,
+		/// It brings a colour new to its ladder (`reaction::new_colour`), which the Result shows before a record.
+		colour: bool,
 	},
 	Day {
 		line: &'static str,
@@ -969,11 +953,26 @@ impl Earned {
 			|| self.rows.iter().any(|r| matches!(r.reward, Reward::Milestone { .. }))
 	}
 
-	/// This Result may float (`PumpView::floats`): none with a Legendary moment to open after it, and none on a streak
-	/// milestone's day, whose Share stands under the full screen's banner or on its row (slice 45) and which the
-	/// floating card's title would take.
+	/// The armour's reaction to what this Result, one that celebrates, says the pump won.
+	fn reaction(&self) -> Option<Reaction> {
+		Reaction::of(&Won {
+			turned: self.turn.is_some_and(|t| t.kind != "streak"),
+			colour: self.rows.iter().any(|r| matches!(r.reward, Reward::Unlock { colour: true, .. })),
+			record: self.rows.iter().any(|r| r.reward.event() == "record"),
+			legendary: self.legend_after(None).is_some(),
+		})
+	}
+
+	/// This Result may float (`PumpView::floats`): the pump won nothing the page's one number shows gold
+	/// (`views/pump/result.js` `headOf`).
 	fn floats(&self) -> bool {
-		self.legend_after(None).is_none() && !self.milestone()
+		self.turn.is_none()
+			&& !self.rows.iter().any(|r| match &r.reward {
+				Reward::Unlock { .. } => !r.reward.quiet(),
+				Reward::Moved { tag, .. } => tag.is_some(),
+				Reward::Title { .. } | Reward::Milestone { .. } => true,
+				_ => false,
+			})
 	}
 
 	/// A catch-up's Result ("3 moves done"), whose moves were judged one by one as they were saved.
@@ -1160,8 +1159,8 @@ pub(super) struct Reached {
 
 /// The streak's day (slice 72, the Result's moment before its rows): the first move saved on a game day made the
 /// streak a day longer, from the count the board showed as the pump began (`from`, never past the day before: a streak
-/// that starts again rolls from 0 and says nothing of the old one) to the count now (`days`), this game week's marks
-/// with today's done, the number the day shows against (`goal`: "Day 3 of 7"; `Board::against`, the player's own goal
+/// that starts again rolls from 0 and says nothing of the old one) to the count now (`days`), the number the day shows
+/// against (`goal`: "Day 3 of 7"; `Board::against`, the player's own goal
 /// while it is on or ahead of the day, else the next milestone, none past the last) and, since slice 74, the goals to
 /// offer on this day (`steps`, `Board::goal_steps`: none while a goal stands ahead of it or the player said None),
 /// which the moment shows as choices in the line's place, under the line on the day that reaches a goal ("Day 14 of
@@ -1170,8 +1169,6 @@ pub(super) struct Reached {
 pub(super) struct StreakDay {
 	from: i64,
 	days: i64,
-	week: [Mark; 7],
-	today_index: i64,
 	goal: Option<i64>,
 	steps: Vec<i64>,
 }
@@ -1183,14 +1180,7 @@ impl StreakDay {
 		if before.today || !after.today || after.days < 1 {
 			return None;
 		}
-		let day = Self {
-			from: before.days.clamp(0, after.days - 1),
-			days: after.days,
-			week: after.week,
-			today_index: after.today_index,
-			goal: None,
-			steps: Vec::new(),
-		};
+		let day = Self { from: before.days.clamp(0, after.days - 1), days: after.days, goal: None, steps: Vec::new() };
 		Some(day.against(goal))
 	}
 
@@ -1696,8 +1686,9 @@ fn cardio_day(day: CardioDay) -> Option<(Reward, bool)> {
 
 /// What the Result reads of a pump's sets, an app pump's and a catch-up's alike: its moves, what each recorded and ran,
 /// whether a set with a weight was a record (the engine's judgement) and a first record's next step, by slot, each move
-/// done with a weight's next fresh set, the cardio days its moves brought, by slot, and the app's own sheet after it
-/// (each ladder's days at the top; none for a catch-up, whose rows the game folds).
+/// done with a weight's next fresh set, the cardio days its moves brought, by slot, and the app's own sheet `after` it
+/// (each ladder's days at the top; none for a catch-up, whose rows the game folds) and `before` it, where the sheet
+/// already holds the pump's earlier sets (a move's save, `Pour::earn`).
 struct Sets<'a> {
 	moves: &'a [PlannedMove],
 	recorded: &'a BTreeMap<usize, Recorded>,
@@ -1706,7 +1697,17 @@ struct Sets<'a> {
 	goals: &'a [(usize, i64)],
 	nexts: &'a [(u16, NextLoad)],
 	days: &'a [(usize, CardioDay)],
+	before: Option<&'a Sum>,
 	after: Option<&'a Sum>,
+}
+
+impl Sets<'_> {
+	/// Whether these sets opened a step of `m`'s ladder, whose own row says so.
+	fn climbed(&self, m: &PlannedMove) -> bool {
+		let ladder = facts().library.moves.get(&m.r#move).and_then(|tags| tags.ladder).map(i64::from);
+		let opened = |after| unlocks(after, self.before).any(|(u, _)| u.first().copied() == ladder);
+		ladder.is_some() && self.after.is_some_and(opened)
+	}
 }
 
 /// The moves a pump did, in its order.
@@ -1729,8 +1730,8 @@ fn was(m: &PlannedMove, weighed: bool) -> Option<Was> {
 }
 
 /// On the move that stands for its strength ladder's step on the app's own sheet (its `lad` move), the game days at the
-/// top of its range toward the next step (`nx`, what the Book's ladder counts), while the climb is open and its days
-/// are not all in.
+/// top of its range toward the next step (`nx`, what the Book's ladder counts), while the climb is open, its first day
+/// is in and not all are.
 fn top_day(m: &PlannedMove, after: &Sum) -> Option<Reward> {
 	let ladder = facts().library.moves.get(&m.r#move)?.ladder?;
 	if !facts().library.strength_order.contains(&ladder) {
@@ -1742,7 +1743,7 @@ fn top_day(m: &PlannedMove, after: &Sum) -> Option<Reward> {
 		return None;
 	}
 	let (have, need) = match after.nx.get(i)?.as_slice() {
-		&[have, need, ..] if need > 0 && have < need => (have, need),
+		&[have, need, ..] if have > 0 && have < need => (have, need),
 		_ => return None,
 	};
 	let rung = u8::try_from(lad.first()?.checked_add(1)?).ok()?;
@@ -1750,11 +1751,12 @@ fn top_day(m: &PlannedMove, after: &Sum) -> Option<Reward> {
 }
 
 /// Each move the pump did as one row on its tile, in the pump's order (2026-10-29, Rapha: "something indicating
-/// progress or if we hit new record"): what it did (its count, a hold's as a clock, with the weight it was done with, a
-/// timed move's seconds, or a check); its record (`records`: a record's tag with the record it passed, a first record's
-/// with its next goal or enough for the next step, a placement's words), a counted set's (a new best a record's tag,
-/// the best that stands, Form slipped or Not all out), the cardio day it brought (a step with its days, or a measure's
-/// note), its next weight and the days at the top of its ladder's step (`top_day`).
+/// progress or if we hit new record"): what it did (its count, a hold's as a clock, with the weight it was done with,
+/// a timed move's seconds, or a check); its record (`records`: a record's tag with the record it passed, a first
+/// record's with its next goal, or enough for the next step where it did not open it, a placement's words), a counted
+/// set's (a new best a record's tag, the best that stands, Form slipped or Not all out), the cardio day it brought (a
+/// step with its days, or a measure's note), its next weight and the days at the top of its ladder's step
+/// (`top_day`).
 fn moved(p: &Sets<'_>, max_set: &impl Fn(&PlannedMove) -> bool) -> Vec<Row> {
 	let records = records(p, max_set);
 	did(p.moves, p.recorded, p.ran)
@@ -1771,7 +1773,9 @@ fn moved(p: &Sets<'_>, max_set: &impl Fn(&PlannedMove) -> bool) -> Vec<Row> {
 				Some(Reward::Record { .. }) => (tag, was_then) = (Some("record"), was(m, load.is_some())),
 				Some(first @ (Reward::FirstRecord { .. } | Reward::Enough { .. })) => {
 					tag = Some("first");
-					notes.push(first.clone());
+					if !(matches!(first, Reward::Enough { .. }) && p.climbed(m)) {
+						notes.push(first.clone());
+					}
 				}
 				Some(other) => notes.push(other.clone()),
 				None => {}
@@ -1842,6 +1846,7 @@ pub(super) fn earned(p: &Paid<'_>, max_set: impl Fn(&PlannedMove) -> bool) -> Ea
 		goals: p.goals,
 		nexts: p.nexts,
 		days: p.days,
+		before: None,
 		after: p.after,
 	};
 	let mut extra = moved(&sets, &max_set);
@@ -2048,13 +2053,15 @@ fn unlock(u: &[i64]) -> Option<Row> {
 		Some(2) => "earned",
 		_ => "climb",
 	};
+	let rekindled = rekindled == 1;
 	let reward = Reward::Unlock {
 		ladder: facts().ladder_name(ladder),
 		step: i64::from(facts().step(ladder, rung)?),
 		quality,
 		word: facts().quality_word(quality)?,
-		rekindled: rekindled == 1,
+		rekindled,
 		way,
+		colour: reaction::new_colour(facts(), ladder, rung, rekindled || way == "opened"),
 	};
 	let tile = u16::try_from(move_id).ok().filter(|&m| m > 0).map(|m| Tile { quality: Some(quality), ..tile(m) });
 	Some(Row { reward, tile })
@@ -2132,7 +2139,17 @@ fn riders_moved(
 	max_set: &impl Fn(&PlannedMove) -> bool,
 ) -> Vec<Row> {
 	let beat: BTreeMap<usize, bool> = sets.iter().map(|(&slot, set)| (slot, set.outcome == outcome::BEAT)).collect();
-	let sets = Sets { moves: riders, recorded, ran, beat: &beat, goals: &[], nexts: &[], days: &[], after: None };
+	let sets = Sets {
+		moves: riders,
+		recorded,
+		ran,
+		beat: &beat,
+		goals: &[],
+		nexts: &[],
+		days: &[],
+		before: None,
+		after: None,
+	};
 	moved(&sets, max_set)
 }
 
@@ -2141,41 +2158,34 @@ fn riders_moved(
 /// move that asks no count).
 fn target(run: &Run, m: &PlannedMove) -> TargetView {
 	if m.counted {
-		return TargetView { kind: "allout", value: m.seconds, set: None };
+		return TargetView { kind: "allout", value: m.seconds };
 	}
 	if let Some(limit) = MoveRun::new(m.kind, m.seconds, m.side).limit() {
-		return TargetView { kind: "time", value: Some(run::whole(limit)), set: None };
+		return TargetView { kind: "time", value: Some(run::whole(limit)) };
 	}
 	if let Some(target) = m.target {
 		let shown = if m.kind == kind::HOLD { "time" } else { "goal" };
-		return TargetView { kind: shown, value: Some(target), set: m.today.map(|n| n + 1) };
+		return TargetView { kind: shown, value: Some(target) };
 	}
-	TargetView { kind: if run.dosed(m) { "max" } else { "set" }, value: None, set: None }
+	TargetView { kind: if run.dosed(m) { "max" } else { "set" }, value: None }
 }
 
-/// A first max set's line (Panel.lua `goalOf`, the game's words): stop one rep before the form breaks, with the count
-/// that is enough for the next rung where its rung has a top; a placement's that the record stays.
-fn first_line(m: &PlannedMove) -> String {
+/// A move's stop line, and on a max set without one the game's general stop: one rep before the form breaks.
+fn stop_line(max_set: bool, m: &PlannedMove) -> Option<&'static str> {
 	let w = &facts().sheet.words.target;
-	let hold = m.kind == kind::HOLD;
-	if let Some(record) = m.placing {
-		return words::fill(&w.placing, &[&amount(record, hold)]);
-	}
-	match m.top {
-		Some(top) => words::fill(if hold { &w.first_hi_hold } else { &w.first_hi }, &[&amount(top, hold)]),
-		None => (if hold { &w.first_hold } else { &w.first }).clone(),
-	}
+	let own = facts().text(m.r#move).and_then(|t| t.stop.as_deref());
+	own.or_else(|| max_set.then_some(if m.kind == kind::HOLD { w.first_hold.as_str() } else { w.first.as_str() }))
 }
 
-/// A move's first appearance (never done, `seen` false, or a placement): its Ready view shows the right-versus-wrong
-/// pair and its swap row offers the easier version before the backup.
+/// A move's first appearance (never done, `seen` false, or a placement): Swap offers the easier version before the
+/// backup.
 fn new_move(m: &PlannedMove, seen: bool) -> bool {
 	m.placing.is_some() || !seen
 }
 
 /// Move `i` as its stages show it; `counts`: the player's switches let the voice count a set of reps
 /// (`Desk::counts_chosen`).
-fn move_view(run: &Run, i: usize, m: &PlannedMove, seen: bool, counts: bool) -> MoveView {
+fn move_view(run: &Run, i: usize, m: &PlannedMove, counts: bool) -> MoveView {
 	let text = facts().text(m.r#move);
 	let hold = m.kind == kind::HOLD;
 	let state = match run.recorded.get(&m.slot) {
@@ -2184,7 +2194,7 @@ fn move_view(run: &Run, i: usize, m: &PlannedMove, seen: bool, counts: bool) -> 
 		None if run.stage == Stage::Done && (i >= run.current || !run.ran.contains_key(&m.slot)) => "missed",
 		None => "pending",
 	};
-	let note = (i == run.current && run.stage == Stage::Ready && run.max_set(m)).then(|| first_line(m));
+	let max_set = run.max_set(m);
 	let quality = facts().move_quality(m.r#move);
 	MoveView {
 		slot: m.slot,
@@ -2198,6 +2208,7 @@ fn move_view(run: &Run, i: usize, m: &PlannedMove, seen: bool, counts: bool) -> 
 		kind: m.kind,
 		hold,
 		target: target(run, m),
+		top: m.top.filter(|_| max_set && m.placing.is_none()),
 		record: m.record,
 		load: loaded(m).then(|| LoadView {
 			plan: m.load,
@@ -2206,15 +2217,13 @@ fn move_view(run: &Run, i: usize, m: &PlannedMove, seen: bool, counts: bool) -> 
 			top: Lifted::of(m.top_load, m.top_reps),
 		}),
 		mark: if !run.rider(m.slot) && m.mark { facts().mark(m.r#move) } else { None },
-		note,
 		sides: m.side,
 		allout: m.allout,
 		counted: m.counted,
 		seconds: m.seconds,
 		build: m.build,
 		state,
-		stop: text.and_then(|t| t.stop.as_deref()),
-		first: run.stage == Stage::Ready && new_move(m, seen),
+		stop: stop_line(max_set, m),
 		beat: rep_beat(m),
 		pace: pace_rung(run, i, m),
 		rep_count: rep_count(m).filter(|_| counts),
@@ -2239,15 +2248,13 @@ fn pace_rung(run: &Run, i: usize, m: &PlannedMove) -> Option<u8> {
 	})
 }
 
-/// The lines on the Ready view about the move on (Panel.lua `goalOf`, in its order), a steady move's pace in
-/// words (`pace`, slice 42's fix round), a pose's family's days (`days`, slice 47) and the next-step line where the
-/// climb waits on the move's stage of its path alone (slice 42, `next_line`).
-fn lines(m: &PlannedMove, pace: Option<u8>, days: Option<Line>) -> Vec<Line> {
-	let mut lines = goal_lines(m);
-	lines.extend(pace.map(|rung| Line::Pace { rung }));
-	lines.extend(days);
-	lines.extend(next_line(m));
-	lines
+/// Why the goal of the move up next is what it is and what its climb still needs, for its How window: the form it
+/// reaches at most or the weight it steps up from, a pose's family's days (`days`, slice 47) and the next-step line
+/// where the climb waits on the move's stage of its path alone (slice 42, `next_line`).
+fn reasons(m: &PlannedMove, days: Option<Line>) -> Vec<Line> {
+	let counts = !m.counted && matches!(m.kind, kind::HOLD | kind::REP);
+	let goal = form_line(m).into_iter().chain(heavier_line(m)).filter(|_| counts);
+	goal.chain(days).chain(next_line(m)).collect()
 }
 
 /// The day note under a pose's goal pose on its Ready view (slice 47, Panel.lua `poseDaysLine`): where its answer
@@ -2316,42 +2323,31 @@ fn next_line(m: &PlannedMove) -> Option<Line> {
 	Some(Line::Words { text })
 }
 
-/// The lines about a move's goal on Ready (Panel.lua `goalOf`, in its order): a counted set's goal, all out with clean
-/// reps and no number to reach, its best clean count once it has one, and the game's line of its window (slice 42); a
-/// timed move's, a carry's and a side flow move's lines, the player's form a goal reaches at most and a loaded move's
-/// weight line (a side move's record and goal each side stand in its goal and record, `MoveView`, as the phones').
-fn goal_lines(m: &PlannedMove) -> Vec<Line> {
+/// What the goal of the move up next needs said before Start (Panel.lua `goalOf`, the phones' `PumpGoal.asks`): a
+/// placement whose record stays, an all-out window's build and pace, a carry's seconds with its load. A loaded move's
+/// start range stands in its setup line, the rest in the line under the number (`words.js` `facts`).
+fn asks(run: &Run, m: &PlannedMove) -> Vec<Line> {
 	let w = &facts().sheet.words.target;
-	let c = facts().constants();
-	if m.counted {
-		let how = words::fill(&w.count, &[&c.count_s.to_string()]);
-		let best = m.record.map(|count| Line::Best { count });
-		return [Line::AlloutClean].into_iter().chain(best).chain([Line::Words { text: how }]).collect();
-	}
-	match m.kind {
-		kind::CARDIO => {
-			let (Some(seconds), Some(build), true) = (m.seconds, m.build, m.allout) else { return Vec::new() };
-			vec![Line::Words { text: words::fill(&w.allout, &[&build.to_string(), &(seconds - build).to_string()]) }]
-		}
-		kind::FLOW => {
-			let Some(each) = MoveRun::new(m.kind, m.seconds, m.side).limit().map(run::whole) else {
-				return Vec::new();
-			};
-			match (m.side, words::carry(m.r#move)) {
-				(true, true) => vec![Line::CarrySide { seconds: each }],
-				(false, true) => vec![Line::Carry { seconds: each }],
-				(true, false) => vec![Line::FlowSide { seconds: each }],
-				(false, false) => Vec::new(),
-			}
-		}
-		kind::HOLD | kind::REP => form_line(m).into_iter().chain(load_line(m)).collect(),
-		_ => Vec::new(),
-	}
+	let placing = m
+		.placing
+		.filter(|_| run.max_set(m))
+		.map(|record| Line::Words { text: words::fill(&w.placing, &[&amount(record, m.kind == kind::HOLD)]) });
+	let goal = match m.kind {
+		kind::CARDIO if m.allout && !m.counted => m.seconds.zip(m.build).map(|(seconds, build)| Line::Words {
+			text: words::fill(&w.allout, &[&build.to_string(), &(seconds - build).to_string()]),
+		}),
+		kind::FLOW if words::carry(m.r#move) => MoveRun::new(m.kind, m.seconds, m.side)
+			.limit()
+			.map(run::whole)
+			.map(|seconds| if m.side { Line::CarrySide { seconds } } else { Line::Carry { seconds } }),
+		_ => None,
+	};
+	placing.into_iter().chain(goal).collect()
 }
 
 /// The player's form a goal from it reaches at most (Panel.lua `recordLine`): their best lately (`ns.Form`; a loaded
 /// move's with a weight planned at its weight, `ns.LoadForm`); none for any other goal (since 2026-10-22 a repeat's
-/// lighter goal says no why) or a step up (whose own line names the weight, `load_line`).
+/// lighter goal says no why) or a step up (whose own line names the weight, `heavier_line`).
 fn form_line(m: &PlannedMove) -> Option<Line> {
 	if m.load_up || m.goal? != Goal::Form {
 		return None;
@@ -2359,15 +2355,11 @@ fn form_line(m: &PlannedMove) -> Option<Line> {
 	Some(Line::Form { form: m.form?, hold: m.kind == kind::HOLD, load: m.form_load, each: m.load_each })
 }
 
-/// A loaded move's line on its Ready view: the start range while no weight was logged, or when the plan steps up
-/// the top reached twice at the working weight it steps up from ("Heavier: 20 reps twice with 10 kg").
-fn load_line(m: &PlannedMove) -> Option<Line> {
-	let [lo, hi] = m.start?;
-	match (m.load, m.load_top, m.load_from) {
-		(None, ..) => Some(Line::LoadStart { lo, hi, each: m.load_each }),
-		(Some(_), Some(reps), Some(load)) if m.load_up => Some(Line::LoadHeavier { reps, load }),
-		_ => None,
-	}
+/// A loaded move whose plan steps up: the top reached twice at the working weight it steps up from ("Heavier: 20 reps
+/// twice with 10 kg").
+fn heavier_line(m: &PlannedMove) -> Option<Line> {
+	let (true, Some(reps), Some(load)) = (m.load_up, m.load_top, m.load_from) else { return None };
+	Some(Line::LoadHeavier { reps, load })
 }
 
 /// What the move up next pays on its Ready view, as the game's rewards line names it (Panel.lua `rewardsLine`, Stats.lua
@@ -2612,7 +2604,10 @@ fn result_of(run: &Run, goal: Option<i64>) -> Option<Earned> {
 	let mut result = if run.what.app() {
 		run.result.clone()
 	} else {
-		(run.stage == Stage::Done && !run.unwell && run.cut.is_none()).then(|| caught_up(run))
+		// its payment merges rows, which publishes the pump, before its reveal is planned (`pump_finish`): no Result
+		// goes out until then, as an app pump's comes right behind its end, so no page draws one without its reveal
+		let planned = run.reveal.is_some() || !run.resulted();
+		(run.stage == Stage::Done && !run.unwell && run.cut.is_none() && planned).then(|| caught_up(run))
 	}?;
 	result.streak = result.streak.map(|day| day.against(goal));
 	Some(result)
@@ -2689,9 +2684,10 @@ fn pump_view<P: Platform>(h: &Desk<P>, run: &Run) -> PumpView {
 		marking,
 		keep_going,
 		kept,
-		moves: run.moves.iter().enumerate().map(|(i, m)| move_view(run, i, m, seen(i), counts)).collect(),
+		moves: run.moves.iter().enumerate().map(|(i, m)| move_view(run, i, m, counts)).collect(),
 		rewards: rewards(run),
-		lines: shown.filter(|_| ready).map_or_default(|m| lines(m, pace_rung(run, run.current, m), pose_days(run, m))),
+		asks: words.map_or_default(|m| asks(run, m)),
+		reasons: shown.filter(|_| ready).map_or_default(|m| reasons(m, pose_days(run, m))),
 		setup: words.and_then(|m| facts().setup(m.r#move, m.implement.as_deref())),
 		how: words.map_or(&[], |m| facts().how(m.r#move, m.implement.as_deref())),
 		tips: words.map_or_default(|m| facts().tips(m.r#move)),
@@ -2705,6 +2701,11 @@ fn pump_view<P: Platform>(h: &Desk<P>, run: &Run) -> PumpView {
 			.filter(|_| matches!(run.stage, Stage::Counting | Stage::Longer { .. }))
 			.map(|m| count_view(run, m)),
 		floats: run.resulted() && trip.is_none() && result.as_ref().is_some_and(Earned::floats),
+		reaction: result
+			.as_ref()
+			.filter(|_| run.resulted() && trip.is_none())
+			.and_then(Earned::reaction)
+			.map(Reaction::figure),
 		result,
 		back: run.back,
 		work: run.work,

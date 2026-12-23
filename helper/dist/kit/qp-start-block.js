@@ -7,9 +7,9 @@
 // move than the card or the window shows: a step ahead, a kept step, a family not open yet, a move above the reach, the
 // player's own step's path or the easier move stepped down to, a stretch check or what opens a waiting move, slice 42)
 // stands it in the "To get here" row, the tile of the move it trains (`tile-move`, `tile-quality`) beside the button,
-// the caps label over it ("To get here"; `own`, the player's own step whose Start trains a stage of its path, an easier
+// the label over it ("To get here"; `own`, the player's own step whose Start trains a stage of its path, an easier
 // move or a place start: "Train with") and the reason under
-// it when greyed, in the caps label's place, so the clicked step's figure never stands over another move's button.
+// it when greyed, in the label's place, so the clicked step's figure never stands over another move's button.
 // `aside` (the player's own cardio step's Long Haul, slice 55: a SecondaryButton as high as the Start) stands in the
 // Start's row after it where both fit with their words, else under it. Fires qp-start when the Start is pressed.
 
@@ -18,7 +18,7 @@ import {KitElement, define, emit, h} from "./element.js";
 
 class QpStartBlock extends KitElement {
 	build() {
-		this.caps = h("span", {class: "qp-type-caps qp-start-caps"});
+		this.over = h("span", {class: "qp-type-small qp-start-label"});
 		this.tile = h("qp-move-tile", {size: "44", "aria-hidden": "true"});
 		this.button = h("qp-primary-button", {"on:click": () => {
 			if ((this.state ?? "normal") === "normal") emit(this, "qp-start");
@@ -29,7 +29,7 @@ class QpStartBlock extends KitElement {
 		this.noteEl = h("p", {class: "qp-type-meta qp-start-note"});
 		this.linesEl = h("div", {class: "qp-start-lines"});
 		this.linksEl = h("div", {class: "qp-start-links"});
-		this.append(this.caps, this.row, this.noteEl, this.linesEl, this.linksEl);
+		this.append(this.over, this.row, this.noteEl, this.linesEl, this.linksEl);
 		this.lineList = this.lineList ?? [];
 		this.linkList = this.linkList ?? [];
 	}
@@ -82,11 +82,12 @@ class QpStartBlock extends KitElement {
 		}
 		this.tile.hidden = !block;
 		if (block) Object.assign(this.tile, {move: this.tileMove ?? null, quality: this.tileQuality ?? null});
-		this.caps.textContent = t(this.own ? "ladders.card.foot.own" : "ladders.card.foot");
-		this.caps.hidden = !block || (greyed && Boolean(this.note));
+		this.over.textContent = t(this.own ? "ladders.card.foot.own" : "ladders.card.foot");
+		this.over.hidden = !block || (greyed && Boolean(this.note));
 		this.noteEl.textContent = this.note ?? "";
 		this.noteEl.hidden = !this.note;
 		this.linesEl.replaceChildren(...this.lineList.map((line) => h("p", {class: "qp-type-meta", text: line})));
+		this.linesEl.hidden = !this.lineList.length;
 		this.linksEl.replaceChildren(...this.linkList.map((link) => h("qp-row", {heading: link.heading,
 			glyph: link.glyph, trailing: "nav", "on:click": link.act})));
 		this.linksEl.hidden = !this.linkList.length;

@@ -1,31 +1,26 @@
-// Hero on the computer (docs/ui.md, "Hero, the Book and the Log"; slice 30's Hero, iOS SheetTab, Android's twin), from
-// the `hero` topic (helper/crates/questpump-desk/src/hero.rs): the header beside the Portrait (the name with its title in the
-// game's grammar, on the app's own sheet with a title earned a button that opens the title window; the level line that
-// opens the level's page; the beast), the chips row (whose sheet it is, the game's with its age or the app's own pumps,
-// which opens This computer; the focus, which opens the focus window; the streak while one runs, which opens the
-// streak page since slice 51), the body map taking
-// the room the blocks leave, each trained muscle in its quality's tone (hover or focus shows its Tooltip, a click or
-// Enter opens its page), the stat strip, each stat opening its page, and the weekly vault's card (2026-10-09: the
-// summary's va, the game's or the app's own). Before the first pump: QP 1, "Your hero", the dark map, whose muscles
-// still open their pages, and Start a pump in the strip's place, which follows the pump's gate as Pump home's foot does
-// (the `pump` topic's `gate` and the `shell` topic's engine): busy while the engine folds, else disabled with the
-// gate's words (the lock's rest line, the game asking the pumps, or pumps that could not start beside the Menu's report
-// for help).
+// Hero on the computer (docs/design/principles.md: see what the training has made of you; the phones' SheetTab), from
+// the `hero` topic (helper/crates/questpump-desk/src/hero.rs): the hero's name in the page's head with its title and
+// its beast under it (on the app's own sheet with a title earned a button that opens the title window), the level's
+// line, which opens the level's page, the suit standing beside its five stats, each opening its page, then the muscles,
+// each in its best step's tone (hover or focus shows its Tooltip, a click or Enter opens its page), and the week's
+// goals (the weekly vault, 2026-10-09). A wide window stands the muscles and the goals beside the suit (hero.css).
+// Before the first pump: QP 1, "Your hero", the suit as large as the page allows and the Quick pump at its foot, where
+// Pump home's press stands (`startPump`): no muscles and no week, which have nothing to show yet. The streak is Pump
+// home's, the focus Your setup's, whose sheet it is This computer's.
 
 import {intent} from "../../lib/bridge.js";
 import {still} from "../../lib/carry.js";
 import {t} from "../../lib/copy.js";
 import {LOCALE, time} from "../../lib/format.js";
-import {isFront, openMenu, push, register, registered} from "../../lib/router.js";
+import {isFront, push, register} from "../../lib/router.js";
 import {h} from "../../kit/element.js";
 import {reportButton} from "../menu/menu.js";
 import {page, watch, words} from "../page.js";
-import {focusGlyph, focusWindow} from "./focus.js";
-import {ago, muscleName, nameParts, recordText} from "./words.js";
+import {muscleName, nameParts, recordText} from "./words.js";
 
-/** The body map's least height: the figure still large enough to point at a muscle (iOS HeroMap.least); above it the
- * map takes the room the blocks leave, its figure drawn to its own proportions. */
-const MAP_LEAST = 280;
+/** The suit at rest beside its stats (a reaction's last pose, as the phones' Hero). */
+const SUIT = "react_done";
+const NUMBER = new Intl.NumberFormat(LOCALE);
 
 /** A level's point on the XP bar. */
 function pointOf(level) {
@@ -40,17 +35,17 @@ function grew(was, now) {
 	return now.into > was.into;
 }
 
-/** The level line: the gold badge, the Paragon rank past the cap, the hero's XP bar and the XP into the level. */
+/** The level line: the level, the Paragon rank past the cap, the hero's XP bar and the XP into the level. */
 function levelLine() {
-	const badge = h("span", {class: "qp-level-badge", "aria-hidden": "true"});
+	const word = h("span", {class: "qp-type-body-strong", "aria-hidden": "true"});
 	const paragon = h("span", {class: "qp-type-label", "aria-hidden": "true"});
 	const bar = h("qp-xp-bar", {bare: true, hero: true});
 	const numbers = h("span", {class: "qp-type-meta", "aria-hidden": "true"});
-	const control = h("button", {type: "button", class: "qp-level-line"}, badge, paragon, bar, numbers);
+	const control = h("button", {type: "button", class: "qp-level-line qp-reach"}, word, paragon, bar, numbers);
 	control.addEventListener("click", () => push("desk.hero.stat", {level: true}));
-	/** The level beside the bar, as the point `at` names it: the badge, the Paragon rank, the XP into it. */
+	/** The level beside the bar, as the point `at` names it: the level, the Paragon rank, the XP into it. */
 	const name = (at) => {
-		badge.textContent = new Intl.NumberFormat(LOCALE).format(at.level);
+		word.textContent = t("kit.level", {level: at.level});
 		paragon.hidden = !at.paragon;
 		paragon.textContent = at.paragon ? t("kit.fanfare.paragon", {rank: at.paragon}) : "";
 		numbers.textContent = t("kit.xp.progress", {into: at.into, need: at.need});
@@ -69,7 +64,7 @@ function levelLine() {
 			control.disabled = !open;
 		},
 		/** The bar fills once from `from`, the point Hero last showed, to the level drawn (a reward carried home),
-		 * through a level or a rank by its flash and its start from empty; until that start the badge, the rank and
+		 * through a level or a rank by its flash and its start from empty; until that start the level, the rank and
 		 * the numbers stay the old level's, as the phones hold them. */
 		carry(from, level) {
 			const to = pointOf(level);
@@ -79,12 +74,12 @@ function levelLine() {
 	};
 }
 
-/** Quick pump as the pump's gate stands, as Pump home's foot follows it (Hero's before the first pump, and the empty
- * Log's primary; slice 51, Rapha, 2026-10-21: Start a pump left them): none, busy while the engine folds, else disabled with the gate's words under it (the lock's rest line,
- * the game asking the pumps, or pumps that could not start beside the Menu's report for help). Its `el`, and `start`,
- * the button a view's keys press. */
+/** The Quick pump at the foot of a page before the first pump (Hero's and the Saga's), as the pump's gate stands: busy
+ * while the engine folds, else disabled with the gate's words over it (the lock's rest line, the game asking the pumps,
+ * or pumps that could not start with the Menu's report for help). Its `el`, the page's foot, and `start`, the button a
+ * view's keys press. */
 export function startPump(view) {
-	const start = h("qp-primary-button", {label: t("pump.quick"), glyph: "action_pump",
+	const start = h("qp-primary-button", {label: t("pump.quick"),
 		"on:click": () => intent("pump.quick").catch(console.error)});
 	const held = words("", "meta");
 	const report = reportButton();
@@ -110,7 +105,7 @@ export function startPump(view) {
 		draw();
 	});
 	view.stops.push(report.stop);
-	return {el: h("div", {class: "qp-stack-small"}, start, held, report.el), start};
+	return {el: h("div", {class: "qp-page-foot"}, held, report.el, start), start};
 }
 
 /** The title window (iOS TitleWindow), on the app's own sheet alone: "Your title", then No title and every
@@ -138,50 +133,56 @@ function titleWindow() {
 	};
 }
 
+/** The five stats beside the suit, each its number over its glyph and its name, a button to its page. The buttons stay
+ * while the values change, so a focused one keeps the focus. */
+function statColumn() {
+	const el = h("div", {class: "qp-hero-stats"});
+	let cells = [];
+	return {
+		el,
+		draw(stats) {
+			if (cells.length !== stats.length) {
+				cells = stats.map((stat, i) => {
+					const value = h("span", {class: "qp-hero-stat-number"});
+					const name = h("span", {class: "qp-type-label"});
+					const glyph = h("qp-art", {name: `stat_${stat.key}`, "aria-hidden": "true"});
+					return {value, name, el: h("button", {type: "button", class: "qp-hero-stat",
+						"on:click": () => push("desk.hero.stat", {stat: i})}, value,
+					h("span", {class: "qp-hero-stat-name"}, glyph, name))};
+				});
+				el.replaceChildren(...cells.map((cell) => cell.el));
+			}
+			stats.forEach((stat, i) => {
+				cells[i].value.textContent = NUMBER.format(stat.value);
+				cells[i].name.textContent = stat.name;
+				cells[i].el.setAttribute("aria-label", `${stat.name}, ${NUMBER.format(stat.value)}`);
+			});
+		},
+	};
+}
+
 register("hero", () => {
 	const view = page({heading: t("bar.hero"), root: true});
 	view.el.classList.add("qp-hero");
-	const name = h("h2", {class: "qp-hero-name qp-type-display-small"});
-	// the name line as a button, its chevron at its end: the title window on the app's own sheet with a title earned
-	const nameButton = h("button", {type: "button", class: "qp-name-line", "on:click": () => hero && titles.open(hero)});
+	const name = h("h2", {class: "qp-hero-name"});
+	const nameButton = h("button", {type: "button", class: "qp-hero-lines qp-reach",
+		"on:click": () => hero && titles.open(hero)});
+	view.bar.lead = name;
 	const level = levelLine();
-	const beast = words("", "meta");
-	const header = h("div", {class: "qp-hero-head"}, h("qp-portrait"),
-		h("div", {class: "qp-hero-lines"}, name, level.el, beast));
-	// where the sheet comes from, opening This computer where it stands (a plain chip in the browser, which has none)
-	const opens = registered("desk.menu.computer");
-	const source = h("qp-chip", {button: opens, state: "source",
-		"on:click": () => opens && openMenu("desk.menu.computer")});
-	const focus = h("qp-chip", {button: true, state: "focus"});
-	const streak = h("qp-chip", {button: true, state: "plain", glyph: "mark_check", hint: t("pump.streak.open"),
-		"on:click": () => push("desk.streak")});
-	const map = h("qp-muscle-map", {mode: "hero", label: t("character.map.label"), "data-hero": ""});
+	const suit = h("qp-figure-stage", {move: SUIT, still: true, stands: true, "aria-hidden": "true"});
+	const stats = statColumn();
+	const map = h("qp-muscle-map", {mode: "hero", label: t("character.map.label")});
 	const tooltip = h("qp-tooltip");
-	const strip = h("qp-stat-strip");
 	const vault = h("qp-vault-card");
-	// Start a pump before the first pump, with why it waits in Pump home's words
+	const rest = h("div", {class: "qp-hero-rest"}, h("section", {class: "qp-hero-map"},
+		h("h2", {class: "qp-type-body-strong", text: t("character.map.title")}), map), vault);
 	const begin = startPump(view);
-	// what the map's shades say: each muscle in its best step's quality (2026-10-29)
-	const column = h("qp-hero-column", {least: MAP_LEAST}, header,
-		h("div", {class: "qp-chips"}, source, focus, streak), h("qp-section-label", {label: t("character.map.title")}), map,
-		strip, vault, begin.el);
-	view.body.append(column, tooltip);
-	const choose = focusWindow((id) => intent("hero.focus", {focus: id}).catch(console.error));
+	view.body.append(h("div", {class: "qp-hero-stage"}, level.el,
+		h("div", {class: "qp-hero-stands"}, suit, stats.el)), rest, tooltip);
+	view.el.append(begin.el);
 	const titles = titleWindow();
 	let hero = null;
 
-	const drawSource = () => {
-		if (!hero) return;
-		source.glyph = hero.source.kind === "game" ? "link_game" : "action_pump";
-		source.label = hero.source.kind === "game" ? t("desk.hero.source.game", {ago: ago(hero.source.at, Date.now())})
-			: t("character.source.app");
-	};
-	// the sheet's age reads the clock at the minute, as the phones' header does
-	const minute = setInterval(drawSource, 60_000);
-	view.stops.push(() => clearInterval(minute));
-
-	focus.addEventListener("click", () => hero && choose.open(hero.focuses,
-		hero.focuses.find((f) => f.key === hero.focus)?.id));
 	map.addEventListener("qp-muscle", (e) => push("desk.hero.muscle", {id: e.detail.id}));
 	map.addEventListener("qp-muscle-hover", (e) => {
 		const muscle = hero?.muscles.find((m) => m.id === e.detail.id);
@@ -198,14 +199,13 @@ register("hero", () => {
 	map.addEventListener("focusout", () => tooltip.hide());
 	// Escape hides it too while it shows, the focus kept on its muscle
 	view.onKey = (e) => tooltip.escape(e);
-	strip.addEventListener("qp-open", (e) => push("desk.hero.stat", {stat: e.detail}));
 
 	// what Hero showed while it was last in front (slice 72, a reward carried home): the next time it shows, its XP bar
 	// fills once from there and the muscles whose tone changed since fade up; the page's own memory, never replayed
 	let seen = null;
 	// the `hero` it last drew in front: while Hero is not in front (a pump's cover over it, whose floating Result leaves
-	// it showing) the level, the muscles' tones and the streak's chip stay as it last showed, so each moves once as
-	// Hero is in front again and never before
+	// it showing) the level and the muscles' tones stay as it last showed, so each moves once as Hero is in front again
+	// and never before
 	let fronted = null;
 	const tonesOf = (from) => Object.fromEntries(from.muscles.filter((m) => m.quality > 0)
 		.map((m) => [m.id, m.quality]));
@@ -213,12 +213,6 @@ register("hero", () => {
 		if (!fronted || isFront(view)) fronted = hero;
 		level.draw(fronted.level, hero.summary);
 		map.tones = tonesOf(fronted);
-		const kept = fronted.streak;
-		streak.hidden = !kept;
-		if (kept) {
-			streak.label = kept.tokens > 0 ? t("character.streak.tokens", {count: kept.tokens,
-				days: new Intl.NumberFormat(LOCALE).format(kept.days)}) : t("character.streak", {days: kept.days});
-		}
 	};
 	const carry = () => {
 		if (!hero) return;
@@ -240,36 +234,39 @@ register("hero", () => {
 	watch(view, "hero", (value) => {
 		hero = value;
 		const parts = nameParts(hero.name, hero.title, hero.grammar);
-		const lines = [h("span", {text: parts.first}), parts.second ? h("span", {text: parts.second}) : ""];
-		if (hero.own && hero.summary && hero.titles.length) {
-			nameButton.replaceChildren(...lines, h("span", {class: "qp-end-nav", "aria-hidden": "true"}));
-			nameButton.setAttribute("aria-label", parts.whole);
+		const choosable = hero.own && hero.summary && hero.titles.length > 0;
+		const under = [parts.title, hero.beast].filter(Boolean).join(", ");
+		const lines = [h("span", {class: "qp-type-title", text: parts.who})];
+		if (under || choosable) {
+			lines.push(h("span", {class: "qp-hero-under qp-type-subtitle"},
+				h("span", {text: under || t("character.title.none")}),
+				choosable ? h("span", {class: "qp-end-nav", "aria-hidden": "true"}) : ""));
+		}
+		const whole = [parts.whole, hero.beast].filter(Boolean).join(", ");
+		if (choosable) {
+			nameButton.replaceChildren(...lines);
+			nameButton.setAttribute("aria-label", whole);
 			if (nameButton.parentNode !== name) name.replaceChildren(nameButton);
 			name.removeAttribute("aria-label");
 		} else {
-			name.replaceChildren(...lines);
-			name.setAttribute("aria-label", parts.whole);
+			name.replaceChildren(h("span", {class: "qp-hero-lines"}, ...lines));
+			name.setAttribute("aria-label", whole);
 		}
 		drawCarried();
-		beast.hidden = !hero.beast;
-		beast.textContent = hero.beast ?? "";
-		drawSource();
-		const named = hero.focuses.find((f) => f.key === hero.focus);
-		focus.glyph = focusGlyph(hero.focus);
-		focus.label = t("character.meta.focus", {focus: named?.name ?? hero.focus});
 		map.figure = hero.figure;
 		map.names = Object.fromEntries(hero.muscles.map((m) => [m.id, muscleName(m)]));
 		// a tooltip of colours that changed (a sync, a pump) never waits there
 		tooltip.hide();
-		strip.hidden = !hero.summary;
-		strip.cells = hero.stats.map((s) => ({glyph: `stat_${s.key}`, value: new Intl.NumberFormat(LOCALE).format(s.value),
-			name: s.name}));
+		stats.el.hidden = !hero.summary;
+		stats.draw(hero.stats);
 		vault.vault = hero.summary ? hero.vault ?? null : null;
+		// nothing trained yet, nothing to show
+		rest.hidden = !hero.summary;
 		begin.el.hidden = hero.summary;
+		view.el.classList.toggle("qp-footed", !hero.summary);
 		// the first values are what the page starts from; later ones move only while it is in front
 		if (!seen || isFront(view)) carry();
 	});
 	view.primary = () => (hero?.summary ? null : begin.start);
-	view.stops.push(() => choose.remove());
 	return view;
 });

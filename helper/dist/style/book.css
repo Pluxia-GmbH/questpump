@@ -6,6 +6,30 @@
 	max-width: var(--qp-wide-book-most);
 }
 
+/* the head's line: the three tracks, or the search in their place; a small window sets the words smaller, a window at
+ * its least on the largest size gives them a line of their own under the buttons */
+@media (max-width: 420px) {
+	qp-segmented[words] .qp-segment {
+		font: var(--qp-type-label-font);
+	}
+}
+
+@media (max-width: 340px) {
+	qp-page.qp-wide > qp-top-bar {
+		flex-wrap: wrap-reverse;
+		justify-content: flex-end;
+	}
+
+	qp-page.qp-wide > qp-top-bar .qp-bar-room {
+		flex-basis: 100%;
+	}
+}
+
+.qp-book-head:has(> qp-text-input:not([hidden])) {
+	width: 0;
+	min-width: 100%;
+}
+
 .qp-book-side {
 	display: flex;
 	flex-direction: column;
@@ -21,56 +45,6 @@
 
 .qp-dim {
 	color: var(--qp-color-text2);
-}
-
-/* A ladder's row and a step's row: a tile, its words, its end ------------------------------------------------------- */
-
-.qp-book-rows, .qp-log-day {
-	display: flex;
-	flex-direction: column;
-}
-
-.qp-ladder-body {
-	display: flex;
-	align-items: center;
-	gap: var(--qp-layout-space14);
-	width: 100%;
-	min-height: var(--qp-layout-row-height-ladder);
-	padding: var(--qp-layout-row-padding-v) var(--qp-layout-row-padding-h);
-	text-align: start;
-	transition: background-color var(--qp-motion-press);
-}
-
-button.qp-ladder-body:hover {
-	background: var(--qp-wide-hover);
-}
-
-button.qp-ladder-body:active {
-	background: rgb(0 0 0 / var(--qp-surface-press-shade-opacity));
-}
-
-button.qp-ladder-body:focus-visible, button.qp-step-row:focus-visible {
-	outline-offset: calc(var(--qp-wide-focus-ring-width) * -1);
-}
-
-.qp-ladder-words, .qp-step-words {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: var(--qp-layout-space4);
-	min-width: 0;
-	overflow-wrap: break-word;
-}
-
-.qp-ladder-words > .qp-type-body-strong, .qp-step-words > .qp-type-body-strong {
-	color: var(--qp-color-text);
-}
-
-.qp-ladder-lock {
-	flex: none;
-	width: var(--qp-layout-space20);
-	height: var(--qp-layout-space20);
-	color: var(--qp-color-text3);
 }
 
 .qp-ladder-chevron::after {
@@ -95,16 +69,11 @@ button.qp-ladder-body:focus-visible, button.qp-step-row:focus-visible {
 	display: flex;
 	flex: none;
 	flex-direction: column;
-	align-items: flex-end;
-	text-align: end;
-}
-
-.qp-book-value.qp-leading {
 	align-items: center;
 	text-align: center;
 }
 
-.qp-book-value .qp-type-caps {
+.qp-book-value .qp-type-small {
 	color: var(--qp-color-text2);
 }
 
@@ -162,126 +131,16 @@ button.qp-ladder-body:focus-visible, button.qp-step-row:focus-visible {
 	color: var(--qp-color-text2);
 }
 
-/* A ladder's page and a move's page --------------------------------------------------------------------------------- */
+/* A move's page ----------------------------------------------------------------------------------------------------- */
 
-qp-card.qp-book-hero, qp-card.qp-trains, qp-card.qp-pump-card, qp-card.qp-pro-weeks {
+qp-card.qp-trains, qp-card.qp-pro-weeks {
 	display: flex;
 	flex-direction: column;
 	gap: var(--qp-layout-space12);
-}
-
-qp-card.qp-book-hero {
-	align-items: center;
-}
-
-.qp-book-hero qp-figure-stage {
-	width: min(200px, 100%);
-}
-
-.qp-centred {
-	text-align: center;
-	color: var(--qp-color-text);
-}
-
-.qp-hero-numbers {
-	display: flex;
-	justify-content: center;
-	gap: var(--qp-layout-space32);
-	padding-top: var(--qp-layout-space4);
-}
-
-.qp-mark {
-	display: flex;
-	flex-direction: column;
-	align-self: stretch;
-	gap: var(--qp-layout-space4);
-}
-
-.qp-standing {
-	display: flex;
-	flex-wrap: wrap;
-	align-self: stretch;
-	align-items: flex-end;
-	justify-content: space-between;
-	gap: var(--qp-layout-space12);
-}
-
-.qp-book-foot {
-	position: sticky;
-	bottom: 0;
-	max-width: var(--qp-wide-column);
-	margin-inline: auto;
-	padding: var(--qp-layout-space8) var(--qp-layout-margin);
-	background: var(--qp-color-page);
-}
-
-.qp-book-foot:empty {
-	display: none;
-}
-
-.qp-steps .qp-step-head {
-	padding: var(--qp-layout-space12) var(--qp-layout-row-padding-h) var(--qp-layout-space8);
-}
-
-.qp-step-row, .qp-pump-move {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--qp-layout-space12);
-	width: 100%;
-	min-height: var(--qp-layout-row-height);
-	padding: var(--qp-layout-row-padding-v) var(--qp-layout-row-padding-h);
-	text-align: start;
-	border-top: var(--qp-layout-hairline) solid var(--qp-color-line);
-}
-
-.qp-pump-move {
-	align-items: center;
-}
-
-.qp-step-head + .qp-step-row, .qp-step-head + .qp-step-shared .qp-step-row, qp-card > .qp-pump-move:first-child {
-	border-top: none;
-}
-
-.qp-step-row.qp-dim {
-	opacity: 0.55;
-}
-
-button.qp-step-row:hover {
-	background: var(--qp-wide-hover);
-}
-
-.qp-step-shared {
-	position: relative;
-}
-
-.qp-step-shared .qp-step-row {
-	padding-inline-end: calc(var(--qp-layout-row-padding-h) + 44px);
-}
-
-.qp-step-share {
-	position: absolute;
-	top: 50%;
-	right: var(--qp-layout-row-padding-h);
-	transform: translateY(-50%);
-}
-
-.qp-step-now {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--qp-layout-space4) var(--qp-layout-space10);
 }
 
 .qp-sentence .qp-row-title {
 	font: var(--qp-type-body-font);
-}
-
-.qp-pair-row {
-	padding: var(--qp-layout-space16) var(--qp-layout-row-padding-h);
-}
-
-.qp-pair-row:has(> qp-move-figure-pair[hidden]) {
-	display: none;
 }
 
 qp-card.qp-trains qp-muscle-map {
@@ -299,12 +158,6 @@ qp-card.qp-trains qp-muscle-map {
 	width: var(--qp-layout-glyph-small);
 	height: var(--qp-layout-glyph-small);
 	color: var(--qp-color-text2);
-}
-
-.qp-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--qp-layout-space8);
 }
 
 /* The Saga's Pro weeks ---------------------------------------------------------------------------------------------- */
@@ -498,20 +351,17 @@ qp-card.qp-trains qp-muscle-map {
 	min-width: 2px;
 }
 
-/* The Book's ladders and paths (views/book/book.js and ladder.js; docs/ui.md, "The Book's ladders and paths"), their
- * marks in surface.LadderTree's and StepsBar's tokens --------------------------------------------------------------- */
+/* The Book's ladders and paths (views/book/book.js and ladder.js; docs/ui.md, "The Book's ladders and paths") -------- */
 
-/* a tree's ladders, a card a branch */
-.qp-book-branches {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space12);
+/* a track's ladders, more room between two rows than inside one */
+.qp-ladders {
+	gap: 0;
 	container-type: inline-size;
 }
 
 /* a ladder's row (surface.LadderRow): a column at each end, a move's name over its tile centred, the player's step's
- * QualityWord under its tile; between them the ladder's name over the bar, which runs from tile to tile, and what the
- * climb still takes under the bar (rows 2 and 3 of the middle, so a long line grows the row and never runs over it) */
+ * QualityWord under its tile; between them the ladder's name over the bar, which runs from tile to tile on their
+ * middle, and what the climb still takes under it (its own cell, so a long line grows the row and never runs over it) */
 .qp-ladder-duo {
 	--qp-duo-column: var(--qp-surface-ladder-row-column);
 	--qp-duo-now: var(--qp-surface-ladder-row-tile-now);
@@ -522,6 +372,8 @@ qp-card.qp-trains qp-muscle-map {
 	grid-template-areas: "cn lad xn" "ct bar xt" "cu bar .";
 	align-items: center;
 	gap: var(--qp-surface-ladder-row-row-gap) 0;
+	width: 100%;
+	padding-block: var(--qp-layout-space16);
 }
 
 /* a move's name: centred over its tile, wrapping upward into the room over the row, never at a hyphen */
@@ -532,7 +384,7 @@ qp-card.qp-trains qp-muscle-map {
 	display: -webkit-box;
 	max-width: 100%;
 	overflow: hidden;
-	color: var(--qp-color-text);
+	color: var(--qp-color-text2);
 	text-align: center;
 	text-wrap: balance;
 	overflow-wrap: break-word;
@@ -540,9 +392,12 @@ qp-card.qp-trains qp-muscle-map {
 	-webkit-line-clamp: var(--qp-duo-lines);
 }
 
+.qp-duo-name[data-at="now"] {
+	color: var(--qp-color-text);
+}
+
 .qp-duo-name[data-at="next"] {
 	grid-area: xn;
-	color: var(--qp-color-text2);
 }
 
 .qp-duo-ladder {
@@ -550,7 +405,10 @@ qp-card.qp-trains qp-muscle-map {
 	align-self: end;
 	justify-self: center;
 	min-width: 0;
+	/* on the bar's middle, which the two tiles' sizes move off the column's */
+	margin-inline-start: calc((var(--qp-duo-now) - var(--qp-duo-next)) / 2);
 	padding-inline: var(--qp-layout-space8);
+	color: var(--qp-color-text2);
 	text-align: center;
 	overflow-wrap: anywhere;
 }
@@ -575,46 +433,32 @@ qp-card.qp-trains qp-muscle-map {
 	--qp-tile: var(--qp-duo-next);
 }
 
-/* the player's step in a soft light */
-.qp-duo-spot::before {
-	content: "";
-	position: absolute;
-	inset: calc(var(--qp-surface-ladder-row-spotlight-reach) * -1);
-	z-index: -1;
-	background: var(--qp-surface-ladder-row-spotlight);
-	pointer-events: none;
-}
-
-/* the bar from tile to tile, over the columns' room beside them, its middle on the tiles'; the line at the top step
- * as wide */
-.qp-duo-bar, .qp-duo-key[data-at="top"] {
+/* the bar from tile to tile, over the columns' room beside them, its middle on the tiles'; the words under it, or in
+ * its place where nothing is measured */
+.qp-ladder-duo > .qp-fill-bar, .qp-duo-key {
 	grid-area: bar;
 	min-width: 0;
+	width: auto;
 	margin-inline: calc((var(--qp-duo-now) - var(--qp-duo-column)) / 2 + var(--qp-surface-ladder-row-bar-inset))
 		calc((var(--qp-duo-next) - var(--qp-duo-column)) / 2 + var(--qp-surface-ladder-row-bar-inset));
 }
 
-.qp-duo-bar {
+.qp-ladder-duo > .qp-fill-bar {
 	align-self: start;
-	display: flex;
-	flex-direction: column;
-	padding-top: calc((var(--qp-duo-now) - var(--qp-surface-ladder-row-bar-height)) / 2);
+	margin-top: calc((var(--qp-duo-now) - var(--qp-surface-ladder-row-bar-height)) / 2);
 }
 
 .qp-duo-key {
+	align-self: start;
 	color: var(--qp-color-text2);
 	text-align: center;
 	text-wrap: balance;
 	overflow-wrap: break-word;
+	margin-top: calc(var(--qp-duo-now) / 2 - 0.5lh);
 }
 
-.qp-duo-bar > .qp-duo-key {
-	margin-top: calc(var(--qp-surface-ladder-row-key-gap) - var(--qp-surface-ladder-row-bar-height) / 2);
-}
-
-/* at the top step, or a ladder that waits whole: the line alone under the ladder's name */
-.qp-duo-key[data-at="top"] {
-	align-self: center;
+.qp-ladder-duo:has(> .qp-fill-bar) > .qp-duo-key {
+	margin-top: calc(var(--qp-duo-now) / 2 + var(--qp-surface-ladder-row-key-gap));
 }
 
 .qp-duo-word {
@@ -631,10 +475,14 @@ qp-card.qp-trains qp-muscle-map {
 		--qp-duo-next: var(--qp-surface-ladder-row-tile-next-narrow);
 		--qp-duo-lines: var(--qp-surface-ladder-row-narrow-line-count);
 	}
+
+	.qp-duo-name {
+		font: var(--qp-type-label-font);
+	}
 }
 
-/* stackUnder (345px): the ladder's name on a line of its own over the row */
-@container (width < 345px) {
+/* the ladder's name on a line of its own over the row, under the width of the smallest window at its usual size */
+@container (width < 340px) {
 	.qp-ladder-duo {
 		--qp-duo-column: var(--qp-surface-ladder-row-column-stacked);
 		grid-template-areas: "lad lad lad" "cn . xn" "ct bar xt" "cu bar .";
@@ -645,16 +493,14 @@ qp-card.qp-trains qp-muscle-map {
 	}
 }
 
-/* the one progress mark (book.js progressBar): a round bar, its fill gold to its end, a glowing tip there breathing on
- * the tiles' one clock (--qp-tip-now) */
+/* the one progress mark (common.js progressBar): a round bar, its fill plain light */
 .qp-fill-bar {
 	position: relative;
 	display: block;
 	width: 100%;
 	height: var(--qp-surface-ladder-row-bar-height);
 	border-radius: calc(var(--qp-surface-ladder-row-bar-height) / 2);
-	background: var(--qp-surface-ladder-row-track);
-	box-shadow: inset var(--qp-surface-ladder-row-bar-shade);
+	background: var(--qp-color-line-strong);
 }
 
 .qp-fill-bar-fill {
@@ -663,57 +509,210 @@ qp-card.qp-trains qp-muscle-map {
 	inset-inline-start: 0;
 	width: max(var(--qp-surface-ladder-row-bar-height), calc(var(--qp-fill) * 100%));
 	border-radius: inherit;
-	background: var(--qp-surface-ladder-row-fill);
-	box-shadow: inset 0 1px 0 var(--qp-surface-ladder-row-fill-shine), var(--qp-surface-ladder-row-fill-glow);
+	background: var(--qp-color-text);
 }
 
-.qp-fill-bar-tip {
+/* a page about one move (common.js moveFrame: a ladder's, a move's): the move large with its press, and the rest. A
+ * narrow window stands the rest under the move, the press staying at the foot */
+.qp-book-own, .qp-book-move {
+	display: contents;
+}
+
+.qp-book-hero, .qp-book-notes {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--qp-layout-space12);
+	text-align: center;
+}
+
+.qp-book-hero > p {
+	text-wrap: balance;
+}
+
+/* the page's figure (common.js pageHero): its stage over the page's one line, the line over the shadow's room at the
+   stage's foot */
+.qp-page-figure {
+	width: 100%;
+}
+
+.qp-page-figure > qp-figure-stage {
+	height: clamp(150px, 100dvh - 320px, 240px);
+	margin-bottom: calc(var(--qp-surface-pump-stage-floor-spill) * -1);
+}
+
+.qp-page-figure > .qp-fill-bar {
+	z-index: 1;
+}
+
+.qp-mark {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+	gap: var(--qp-layout-space4);
+}
+
+.qp-book-hero > .qp-move-window-quality {
+	align-self: stretch;
+	text-align: start;
+}
+
+.qp-book-notes {
+	gap: var(--qp-layout-space8);
+}
+
+.qp-book-notes > qp-start-block {
+	align-self: stretch;
+}
+
+.qp-book-notes:empty, .qp-book-foot:empty {
+	display: none;
+}
+
+.qp-book-foot {
+	order: 1;
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	margin: 0 calc(var(--qp-layout-margin) * -1) calc(var(--qp-layout-space32) * -1);
+	padding: var(--qp-layout-space8) var(--qp-layout-margin) var(--qp-layout-space12);
+	background: var(--qp-color-page);
+}
+
+.qp-book-way {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.qp-book-way > qp-row:first-child {
+	margin-top: var(--qp-layout-space12);
+}
+
+/* a tier's name over its steps */
+.qp-path-tier {
+	margin-block: var(--qp-layout-section-above) var(--qp-layout-section-below);
+}
+
+.qp-path-tier:first-child {
+	margin-top: var(--qp-layout-space16);
+}
+
+.qp-book-way > qp-card ~ qp-row {
+	margin-top: var(--qp-layout-space16);
+}
+
+/* a step: its tile, its move over its key line, its end */
+.qp-step-row {
+	display: flex;
+	align-items: center;
+	gap: var(--qp-layout-space12);
+	width: 100%;
+	min-height: var(--qp-layout-row-height);
+	padding-block: var(--qp-layout-row-padding-v);
+	text-align: start;
+}
+
+.qp-step-row.qp-dim > * {
+	opacity: 0.55;
+}
+
+.qp-step-words > .qp-type-body {
+	color: var(--qp-color-text);
+}
+
+.qp-step-words {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--qp-layout-space2);
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+.qp-step-words > .qp-type-body-strong {
+	color: var(--qp-color-text);
+}
+
+.qp-step-words > .qp-type-meta {
+	color: var(--qp-color-text2);
+}
+
+.qp-step-shared {
+	position: relative;
+}
+
+.qp-step-shared > .qp-step-row {
+	padding-inline-end: calc(var(--qp-layout-target) + var(--qp-layout-space8));
+}
+
+.qp-step-share {
 	position: absolute;
 	top: 50%;
-	inset-inline-start: max(calc(var(--qp-surface-ladder-row-bar-height) / 2),
-		calc(var(--qp-fill) * 100% - var(--qp-surface-ladder-row-bar-height) / 2));
-	width: var(--qp-surface-ladder-row-tip);
-	height: var(--qp-surface-ladder-row-tip);
-	margin: calc(var(--qp-surface-ladder-row-tip) / -2) 0 0 calc(var(--qp-surface-ladder-row-tip) / -2);
-	border-radius: 50%;
-	background: var(--qp-surface-ladder-row-tip-light);
-	pointer-events: none;
-	animation: qp-fill-tip var(--qp-motion-track-tip-duration) infinite;
-	animation-delay: calc(var(--qp-tip-now, 0ms) * -1);
+	inset-inline-end: 0;
+	transform: translateY(-50%);
 }
 
-@keyframes qp-fill-tip {
-	0%, 100% {
-		opacity: var(--qp-surface-ladder-row-tip-low-opacity);
-		transform: scale(var(--qp-surface-ladder-row-tip-low-fraction));
-		animation-timing-function: ease-in-out;
+/* a step the player has below theirs */
+.qp-path-check {
+	flex: none;
+	width: var(--qp-layout-space20);
+	height: var(--qp-layout-space20);
+	color: var(--qp-color-text2);
+}
+
+/* A wide window (760 px as the pump's and Hero's): the move at the left, still, over its press at the
+   page's foot, the path at the right. */
+@media (min-width: 760px) and (min-height: 500px) {
+	.qp-column.qp-book-page, qp-page:has(> .qp-book-page) > qp-detail-bar {
+		max-width: 920px;
 	}
 
-	50% {
-		opacity: 1;
-		transform: scale(1);
-		animation-timing-function: ease-in-out;
+	.qp-book-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0 calc(var(--qp-layout-space32) * 1.5);
+		min-height: calc(100dvh - var(--qp-layout-top-bar));
+		padding-bottom: 0;
+	}
+
+	.qp-book-own {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+
+	.qp-book-move {
+		position: sticky;
+		top: calc(var(--qp-layout-top-bar) + var(--qp-layout-space8));
+		display: flex;
+		flex-direction: column;
+		gap: var(--qp-layout-space12);
+	}
+
+	.qp-book-way {
+		padding-bottom: var(--qp-layout-space32);
+	}
+
+	.qp-page-figure > qp-figure-stage {
+		height: clamp(180px, 100dvh - 360px, 360px);
+	}
+
+	.qp-book-foot {
+		margin: 0;
+		padding-inline: 0;
 	}
 }
 
-/* the return after a set started from a step's card (slice 72; the phones' and the game's): the climb's mark fills
-   from its old share after ringFill's hold (the path's ring, the list's bar with its tip); a step the set opened
-   flashes once in its quality's tone over its tile (nodeFlash: a third of it up to 60 % at most, the rest down) while
-   the ring, the path's one glow, comes onto it (glowMove). Under reduced motion every part stands at its end at once,
-   the tokens giving them no time */
-.qp-path-ring-fill.qp-filling {
-	transition: stroke-dasharray var(--qp-motion-ring-fill) var(--qp-motion-ring-fill-hold);
-}
-
+/* the return after a set started here (slice 72; the phones' and the game's): the climb's bar fills from its old share
+   after ringFill's hold; a step the set opened flashes once in its quality's tone over its tile (nodeFlash: a third of
+   it up to 60 % at most, the rest down). Under reduced motion both stand at their end at once, the tokens giving them no
+   time */
 .qp-fill-bar.qp-filling .qp-fill-bar-fill {
 	transition: width var(--qp-motion-ring-fill) var(--qp-motion-ring-fill-hold);
 }
 
-.qp-fill-bar.qp-filling .qp-fill-bar-tip {
-	transition: inset-inline-start var(--qp-motion-ring-fill) var(--qp-motion-ring-fill-hold);
-}
-
-.qp-opened qp-move-tile::after {
+.qp-opened :is(.qp-duo-tile:not([data-at="next"]) qp-move-tile, qp-move-tile[data-size="44"])::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -728,140 +727,34 @@ qp-card.qp-trains qp-muscle-map {
 	border-radius: var(--qp-layout-tile-radius-small);
 }
 
-.qp-opened .qp-path-ring {
-	animation: qp-fade-in var(--qp-motion-glow-move);
-}
-
 @keyframes qp-node-flash {
 	33% {
 		opacity: 0.6;
 	}
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.qp-fill-bar-tip {
-		animation: none;
-	}
+/* a step's card: its heading in the step's quality */
+.qp-card-window .qp-window-head h2 {
+	color: var(--qp-tone);
 }
 
-/* a step's tile on its path, with room round it for the ring's gap and stroke, and under it for the beads; its quality
- * aura off (kit.css), so the ring's gap stays dark (the phones' MoveTile `path`) */
-.qp-path-tile {
-	position: relative;
+.qp-card-window .qp-window-body > qp-figure-stage {
 	flex: none;
-	display: grid;
-	place-items: center;
-	padding: calc(var(--qp-layout-ring-gap) + var(--qp-layout-ring-width));
+	height: min(var(--qp-surface-move-window-figure), 100dvh - 320px);
 }
 
-.qp-path-tile:has(.qp-path-beads) {
-	margin-bottom: var(--qp-layout-tree-bead-row);
+.qp-card-window .qp-window-body > qp-section-label, .qp-card-how > qp-section-label {
+	margin: var(--qp-layout-space12) 0 calc(var(--qp-layout-space4) * -1);
 }
 
-/* a step the setup shuts: a dashed edge */
-.qp-path-tile[data-shut] .qp-tile-well {
-	outline: var(--qp-layout-tree-halo) dashed var(--qp-surface-ladder-tree-quiet);
-	outline-offset: calc(var(--qp-layout-tree-halo) * -1);
-}
-
-/* the ring: a gold stroke round the tile's rounded square, a dark gap inside it, its star ticks cut across it */
-.qp-path-ring {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	overflow: visible;
-	pointer-events: none;
-}
-
-.qp-path-ring path {
-	fill: none;
-	stroke-width: var(--qp-layout-ring-width);
-}
-
-.qp-path-ring-track {
-	stroke: var(--qp-surface-ladder-tree-ring-track);
-}
-
-.qp-path-ring-fill {
-	stroke: var(--qp-surface-ladder-tree-ring-fill);
-}
-
-/* a hairline wider each side than the ring: named under the ring, so it outranks `.qp-path-ring path`'s width */
-.qp-path-ring .qp-path-ring-ticks {
-	stroke: var(--qp-surface-ladder-tree-cut);
-	stroke-width: calc(var(--qp-layout-ring-width) + var(--qp-layout-hairline) * 2);
-}
-
-/* the beads of the player's step's path under its tile: a stage done filled in gold, open a hollow ring, waiting a
- * small dim dot, so fill and size tell them apart, never colour alone */
-.qp-path-beads {
-	position: absolute;
-	top: 100%;
-	inset-inline: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--qp-layout-tree-bead-gap);
-	height: var(--qp-layout-tree-bead-row);
-}
-
-.qp-path-beads i {
-	flex: none;
-	width: var(--qp-layout-tree-bead);
-	height: var(--qp-layout-tree-bead);
-	border-radius: 50%;
-	background: var(--qp-surface-ladder-tree-bead-done);
-}
-
-.qp-path-beads i[data-state="open"] {
-	background: var(--qp-surface-ladder-tree-cut);
-	box-shadow: inset 0 0 0 var(--qp-surface-ladder-tree-bead-stroke) var(--qp-surface-ladder-tree-bead-open);
-}
-
-.qp-path-beads i[data-state="waiting"] {
-	width: calc(var(--qp-layout-tree-bead) * var(--qp-surface-ladder-tree-bead-waiting-fraction));
-	height: calc(var(--qp-layout-tree-bead) * var(--qp-surface-ladder-tree-bead-waiting-fraction));
-	background: var(--qp-surface-ladder-tree-bead-waiting);
-}
-
-/* a step the player has below theirs: a check at the row's end */
-.qp-path-check {
-	flex: none;
-	align-self: center;
-	width: var(--qp-layout-space20);
-	height: var(--qp-layout-space20);
-	color: var(--qp-color-gold);
-}
-
-.qp-card-quiet, .qp-card-next, .qp-card-measure, .qp-card-how {
+.qp-card-how {
 	display: flex;
 	flex-direction: column;
-	gap: var(--qp-layout-space8);
+	gap: var(--qp-layout-space12);
 }
 
-/* a card's header clear of its close: the card Window's, whose × stands over its head row */
-qp-window.qp-card-window .qp-card-head {
-	padding-inline-end: calc(var(--qp-layout-round-button) + var(--qp-layout-space4));
-}
-
-/* the card Window's content carries its own heading: its × stands at the head row's corner, no empty band over it */
-qp-window.qp-card-window .qp-window-head {
-	position: absolute;
-	top: var(--qp-layout-space16);
-	inset-inline-end: var(--qp-layout-margin);
-	z-index: 1;
-	margin: 0;
-}
-
-/* a card's title takes the focus only as it opens with no Start that runs (a screen reader starts at its name): no
- * ring round the words */
-.qp-card-title[tabindex="-1"]:focus-visible {
-	outline: none;
-}
-
-/* a measure's or climb's row (slice 52: Pace, Full moves, Now; since 2026-10-29 the climb's line with its count, and
- * Master this step's progress): its label, its value at the row's end with the day pips and Pro's date after it */
+/* a measure's or climb's row (slice 52: Pace, Full moves, Now; the climb's line with its count, the step's mastery):
+ * its label, its value at the row's end with the day pips and Pro's date after it */
 .qp-card-pair {
 	display: flex;
 	flex-wrap: wrap;
@@ -888,186 +781,31 @@ qp-window.qp-card-window .qp-window-head {
 	margin-inline-start: var(--qp-layout-space8);
 }
 
-.qp-card-quiet {
-	padding-top: var(--qp-layout-space8);
-	border-top: var(--qp-layout-hairline) solid var(--qp-color-line);
-	color: var(--qp-color-text2);
-}
-
-.qp-card-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--qp-layout-space4) var(--qp-layout-space12);
-}
-
-.qp-card-title {
-	color: var(--qp-tone, var(--qp-color-text));
-}
-
-.qp-window .qp-card-head ~ qp-figure-stage {
-	width: min(var(--qp-surface-move-window-figure), 100%);
-	margin-inline: auto;
-}
-
-.qp-card-check {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--qp-layout-space8);
-}
-
-.qp-card-check qp-art {
+/* whether what a row names is in: a check, or a dash */
+.qp-card-mark {
 	flex: none;
-	width: var(--qp-layout-space16);
-	height: var(--qp-layout-space16);
+	width: var(--qp-layout-space20);
+	height: var(--qp-layout-space20);
 	color: var(--qp-color-text3);
 }
 
-.qp-card-check-words {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space4);
-}
-
-.qp-card-check.qp-done qp-art {
-	color: var(--qp-quality-uncommon);
-}
-
-/* a step of another ladder the climb waits for, a button to that step's card */
-button.qp-card-check.qp-card-link {
-	width: 100%;
-	margin: calc(var(--qp-layout-space4) * -1);
-	padding: var(--qp-layout-space4);
-	border-radius: var(--qp-layout-tile-radius-small);
-	text-align: start;
-	color: inherit;
-}
-
-button.qp-card-check.qp-card-link:hover {
-	background: var(--qp-wide-hover);
-}
-
-.qp-card-moves {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--qp-layout-space8);
-}
-
-.qp-card-opens {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space8);
-}
-
-/* a group of the step's moves (slice 42: Your main move, Then, for the next step, For variety; since 2026-10-29 To step
- * up and Master this step) under its caps label */
-.qp-card-group {
-	display: flex;
-	flex-direction: column;
-	gap: var(--qp-layout-space8);
-}
-
-.qp-card-main, .qp-card-check-row {
-	display: flex;
-	align-items: center;
-	gap: var(--qp-layout-space12);
-}
-
-.qp-card-check-row > qp-secondary-button {
-	margin-inline-start: auto;
-}
-
-/* a stage of the step's path: its moves' tiles, what it takes with its state's line, and its mark */
-.qp-card-stage {
-	display: flex;
-	align-items: center;
-	gap: var(--qp-layout-space12);
-}
-
-.qp-card-stage-tiles {
-	display: flex;
-	flex: none;
-	gap: var(--qp-layout-space4);
-}
-
-.qp-card-stage-words {
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: var(--qp-layout-space4);
-	min-width: 0;
-}
-
-.qp-card-stage > qp-art {
-	flex: none;
-	width: var(--qp-layout-space16);
-	height: var(--qp-layout-space16);
-	color: var(--qp-color-text3);
-}
-
-.qp-card-stage[data-state="done"] > qp-art {
-	color: var(--qp-quality-uncommon);
-}
-
-/* a stage the setup or the player's list skips: dimmed, its words still read at text2 */
-.qp-card-stage[data-state="skipped"] {
-	color: var(--qp-color-text2);
-}
-
-.qp-card-stage[data-state="skipped"] qp-move-tile {
-	opacity: var(--qp-surface-move-tile-off-opacity);
+.qp-card-mark.qp-done {
+	color: var(--qp-color-text);
 }
 
 /* Windows' high contrast and every forced palette: the system's colours, each state kept by its shape */
 @media (forced-colors: active) {
-	.qp-path-ring path, .qp-path-beads i, .qp-fill-bar, .qp-fill-bar-fill {
+	.qp-fill-bar, .qp-fill-bar-fill {
 		forced-color-adjust: none;
 	}
 
-	.qp-path-ring-track {
-		stroke: CanvasText;
-	}
-
-	.qp-path-ring-fill {
-		stroke: Highlight;
-	}
-
-	.qp-path-ring .qp-path-ring-ticks {
-		stroke: Canvas;
-	}
-
-	.qp-path-tile[data-shut] .qp-tile-well {
-		outline-color: GrayText;
-	}
-
-	/* the beads keep their shapes: done filled, open a ring, waiting a small grey dot */
-	.qp-path-beads i {
-		background: CanvasText;
-	}
-
-	.qp-path-beads i[data-state="open"] {
-		background: Canvas;
-		box-shadow: inset 0 0 0 var(--qp-surface-ladder-tree-bead-stroke) CanvasText;
-	}
-
-	.qp-path-beads i[data-state="waiting"] {
-		background: GrayText;
-	}
-
-	/* the bar: the fill Highlight in an outlined well, no glow; the spotlight off */
+	/* the bar: the fill Highlight in an outlined well */
 	.qp-fill-bar {
 		background: Canvas;
-		box-shadow: none;
 		outline: var(--qp-layout-hairline) solid CanvasText;
 	}
 
 	.qp-fill-bar-fill {
 		background: Highlight;
-		box-shadow: none;
-	}
-
-	.qp-fill-bar-tip, .qp-duo-spot::before {
-		display: none;
 	}
 }

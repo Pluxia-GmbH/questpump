@@ -125,7 +125,7 @@ register("desk.menu.pro", () => {
 	const get = h("qp-primary-button", {label: t("desk.menu.pro.get"), hidden: true, "on:click": getPro});
 	const manage = h("qp-secondary-button", {label: t("desk.menu.pro.manage"), hidden: true,
 		"on:click": () => intent("pro.manage").catch(console.error)});
-	const pair = h("qp-secondary-button", {label: t("desk.menu.phones.pair"), "on:click": pairWindow});
+	const pair = h("qp-primary-button", {label: t("desk.menu.phones.pair"), "on:click": pairWindow});
 	const comes = words(t("desk.menu.pro.comes"), "body");
 	view.body.append(state,
 		h("qp-section-label", {label: t("desk.menu.pro.adds")}),

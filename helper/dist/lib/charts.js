@@ -3,10 +3,10 @@
 // (views/hero/charts.js) draw with: a chart's card with its title, its legend and its values for a screen reader; a
 // dated plot's frame (its value axis's words in a column that stays, the plot beside it at its box's width, again as
 // the window resizes, over at least the last 90 days and wider than the card past them, scrolled to its newest end),
-// its time axis and dates, a gold step line, a record's star, and the pointer's value.
+// its time axis and dates, a step line, a record's star, and the pointer's value.
 
 import {t} from "./copy.js";
-import {h} from "../kit/element.js";
+import {h, onWidth} from "../kit/element.js";
 import {artSvg} from "../kit/qp-art.js";
 import {LOCALE} from "./format.js";
 
@@ -28,20 +28,6 @@ export function px(name) {
 
 export function svg(tag, attrs = {}) {
 	return h(`svg:${tag}`, attrs);
-}
-
-/** Draws `draw(width)` into `box` now and again whenever its width changes. */
-export function responsive(box, draw) {
-	let shown = -1;
-	const redraw = () => {
-		const width = Math.round(box.clientWidth || 0);
-		if (width && width !== shown) {
-			shown = width;
-			draw(width);
-		}
-	};
-	new ResizeObserver(redraw).observe(box);
-	requestAnimationFrame(redraw);
 }
 
 /** Ticks of a value axis from `lo` to `hi`: steps of 1, 2 or 5 times a power of ten, at most four. */
@@ -103,7 +89,7 @@ export function dated(label, left, draw) {
 	const axis = h("div", {class: "qp-chart-axis-column"});
 	const scroll = h("div", {class: "qp-chart-scroll"});
 	box.append(axis, scroll);
-	responsive(box, (width) => {
+	onWidth(box, (width) => {
 		const drawn = draw(Math.max(width - left, 40));
 		axis.replaceChildren(drawn.axis);
 		scroll.replaceChildren(drawn.plot);
@@ -139,7 +125,7 @@ export function axisWords(left, height, labels) {
 	return root;
 }
 
-/** The dates under a dated plot: every LABEL_DAYS days from the axis's start, the day over the month in caps. */
+/** The dates under a dated plot: every LABEL_DAYS days from the axis's start, the day over the month. */
 export function dateLabels(g, axis, now, top) {
 	const first = Math.ceil(axis.start / DAY) * DAY;
 	for (let at = first; at <= now - LABEL_ROOM_DAYS * DAY; at += LABEL_DAYS * DAY) {
@@ -149,7 +135,7 @@ export function dateLabels(g, axis, now, top) {
 		const d = new Date(at * 1000);
 		words.append(svg("tspan", {x, dy: 0}), svg("tspan", {x, dy: 13}));
 		words.children[0].textContent = DATE.format(d);
-		words.children[1].textContent = MONTH.format(d).toLocaleUpperCase(LOCALE);
+		words.children[1].textContent = MONTH.format(d);
 		g.append(words);
 	}
 }
@@ -197,7 +183,7 @@ export function scrub(root, axis, points, words, top, bottom) {
 }
 
 
-/** A dated step line (the phones' StepChart and RecordChart): `line` ({at, value}, by time) as a gold step line, each
+/** A dated step line (the phones' StepChart and RecordChart): `line` ({at, value}, by time) as a step line, each
  * value held until the next and the last to now; `dots` ({at, value}) each a dot of `dotClass`; `stars` (times) each
  * starred above the plot; the value axis's words by `format`, the pointer's along the line by `words(point)`. */
 export function stepPlot({line, dots = [], dotClass = "", stars = [], now, label, format, words}) {

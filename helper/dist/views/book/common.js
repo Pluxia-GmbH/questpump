@@ -1,4 +1,4 @@
-// What the Book's views share (docs/ui.md, "Hero, the Book and the Log"; the phones' BookTab, LadderDetail and
+// What the Book's views share (docs/ui.md, "Hero, the Book and the Saga"; the phones' BookTab, LadderDetail and
 // MoveJournal): the words of `book.words` looked up by id, a move's facts from `book`, the record and goal in the
 // phones' one grammar, a ladder's row and the rule that opens a family, a move's switches (Favourite and Include in
 // pumps, which move only when `book` says so) and their following while a window stands, the confirmation before a
@@ -9,7 +9,7 @@ import {intent, subscribe} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
 import {clock, LOCALE} from "../../lib/format.js";
 import {openMenu} from "../../lib/router.js";
-import {h} from "../../kit/element.js";
+import {h, once, styled} from "../../kit/element.js";
 import {lifted} from "../pump/words.js";
 
 /** The ids of the Book's pages and of Your setup (DESK-MENU's Menu page). */
@@ -43,6 +43,12 @@ export function guideOf(m, fact) {
 /** A quality's word (1 Starter … 7 Artifact). */
 export function qualityWord(w, quality) {
 	return w.words.qualities[quality - 1] ?? "";
+}
+
+/** A step's quality as its word with the step's pips beside it. */
+export function qualityLine(w, quality, step) {
+	return h("div", {class: "qp-quality-line"}, h("qp-quality-word", {quality, word: qualityWord(w, quality)}),
+		h("qp-step-pips", {step, quality}));
 }
 
 /** A move's name, its key's when the words lack it. */
@@ -128,7 +134,7 @@ export function ladderValue(row, words) {
 	return row.record > 0 ? {kind: row.seconds ? "time" : "count", value: row.record} : null;
 }
 
-/** A record value's caps label and its number, as RecordValue writes them. */
+/** A record value's label and its number, as RecordValue writes them. */
 export function valueWords(value) {
 	switch (value.kind) {
 		case "count": return {label: t("ladders.record.label"), number: value.words ?? number(value.value)};
@@ -139,11 +145,11 @@ export function valueWords(value) {
 	}
 }
 
-/** A record value as the kit draws it: its label in caps over its number. */
-export function valueCell(value, leading = false) {
+/** A record value as the kit draws it: its label over its number. */
+export function valueCell(value) {
 	const words = valueWords(value);
-	return h("div", {class: `qp-book-value${leading ? " qp-leading" : ""}`},
-		h("span", {class: "qp-type-caps", text: words.label}),
+	return h("div", {class: "qp-book-value"},
+		h("span", {class: "qp-type-small", text: words.label}),
 		// None yet in body words, never as loud as a record's number
 		h("span", {class: words.dim ? "qp-type-body qp-dim" : "qp-type-num-medium", text: words.number}));
 }
@@ -263,7 +269,7 @@ export function follow(w, root, move) {
 	});
 }
 
-/** A ladder's climb as its marks draw it (the path's ring, the list's bar), read as a set starts from a step's card:
+/** A ladder's climb as its bar draws it, read as a set starts from a step's card:
  * its rung and its ring's share (per mille; none at the top). */
 export function climbOf(book, ladder) {
 	const row = book?.ladders.find((l) => l.ladder === ladder && !l.opens);
@@ -271,7 +277,7 @@ export function climbOf(book, ladder) {
 }
 
 /** What the return after that set plays once its pump has gone (slice 72; the phones' and the game's: motion.ringFill,
- * nodeFlash, glowMove), from the climb as the set started (`was`) and as it stands (`now`): `{fill}`, the share the
+ * nodeFlash), from the climb as the set started (`was`) and as it stands (`now`): `{fill}`, the share the
  * mark fills from, on the same step with its share grown; `{opened: true}` where the set opened a step, whose mark
  * shows its new share at once while the step flashes; none where nothing grew (a share that fell shows at once). */
 export function returnOf(was, now) {
@@ -279,6 +285,83 @@ export function returnOf(was, now) {
 	if (now.rung > was.rung) return {opened: true};
 	if (now.rung === was.rung && was.fill !== null && now.fill !== null && now.fill > was.fill) return {fill: was.fill};
 	return null;
+}
+
+/** A move on a page about it (a ladder's, a move's), its figure standing on the page's one line as large as its room
+ * lets it, pausable (the iPhone's PageFigure). `draw(fill, ...parts)` sets the line, the climb's bar where the figure is
+ * what the player climbs to (`progressBar`; none: the empty track), and what stands under it; the figure plays on. */
+export function pageHero(m) {
+	const figure = h("qp-figure-stage", {move: m?.key ?? "", stands: true, pausable: true, label: m?.name ?? ""});
+	const stage = h("div", {class: "qp-page-figure"}, figure);
+	const el = h("div", {class: "qp-book-hero"}, stage);
+	return {el, draw(fill, ...parts) {
+		figure.nextSibling?.remove();
+		stage.append(progressBar(fill));
+		while (stage.nextSibling) stage.nextSibling.remove();
+		el.append(...parts.filter(Boolean));
+	}};
+}
+
+/** The frame of a page about one move (a ladder's, a move's): `own` holds the move large (`show(hero)`), under it what
+ * goes with its Start or what refuses it, and the page's one press at the foot (`start(block)`, card.js `startBlock`;
+ * none: neither); `way` the rest. The press stays at the page's foot, as every page's; narrow, the rest scrolls under it;
+ * wide, the move stands still over it at the left and the rest scrolls at the right (book.css `.qp-book-page`). `primary` the press that runs. */
+export function moveFrame(view) {
+	view.body.classList.add("qp-book-page");
+	const notes = h("div", {class: "qp-book-notes"});
+	const foot = h("div", {class: "qp-book-foot"});
+	const move = h("div", {class: "qp-book-move"}, notes);
+	const own = h("div", {class: "qp-book-own"}, move, foot);
+	const way = h("div", {class: "qp-book-way"});
+	let hero = null;
+	view.primary = () => foot.querySelector("qp-start-block")?.primary ?? null;
+	return {
+		way,
+		show(el) {
+			if (el !== hero) {
+				hero?.remove();
+				move.prepend(el);
+				hero = el;
+			}
+			if (own.parentNode !== view.body) view.body.replaceChildren(own, way);
+		},
+		start(block) {
+			if (block?.label) {
+				notes.replaceChildren(...block.lines.map((line) => h("p", {class: "qp-type-body", text: line})));
+				block.lines = [];
+				foot.replaceChildren(block);
+			} else {
+				notes.replaceChildren(...(block ? [block] : []));
+				foot.replaceChildren();
+			}
+		},
+	};
+}
+
+/** Plays that return on `row`, a ladder's row in the Book or the player's step's on its path, whose climb's `bar`
+ * stands under the page's figure: the bar fills from its old share after ringFill's hold; a step the set opened flashes
+ * once in its tone over its tile (book.css). A redraw lands it. */
+export function playReturn(row, play, bar = row.querySelector(".qp-fill-bar")) {
+	if (!play) return;
+	if (play.opened) {
+		once(row, "qp-opened");
+	} else if (bar) {
+		const to = bar.style.getPropertyValue("--qp-fill");
+		styled(bar, {"--qp-fill": play.fill / 1000});
+		// the old share stands before the fill's motion comes on
+		void bar.getBoundingClientRect();
+		bar.classList.add("qp-filling");
+		styled(bar, {"--qp-fill": to});
+	}
+}
+
+/** How far a climb is, as one round bar: the ring's share (Progress.lua `ns.StepRing`: the record toward the top and
+ * the days there in one; `fill` per mille), a climb still at its foot the bar's round start, the track alone where
+ * nothing is measured (`fill` null). The words beside it say it, so it is not read. */
+export function progressBar(fill) {
+	return styled(h("span", {class: "qp-fill-bar", "aria-hidden": "true"},
+		fill == null ? null : h("span", {class: "qp-fill-bar-fill"})),
+	{"--qp-fill": Math.max(0, Math.min(1000, fill ?? 0)) / 1000});
 }
 
 /** The confirmation before a step that cannot be undone (a record cleared, a ladder started over, a place deleted, a
