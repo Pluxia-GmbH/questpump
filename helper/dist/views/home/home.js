@@ -217,10 +217,13 @@ register("pump", () => {
 	const fixing = () => chip(home.fix, computer) || (play?.unsaved
 		? {label: t("play.unsaved"), dot: "reaching", to: "desk.menu.email", params: {save: true}} : null);
 
-	/** The one notice for `next`: what needs fixing, unless the headline says it; else, while no ask is next, the
-	 * check-in, the progress to save or the card Rust chose; none for most players on most days. */
+	/** The one notice for `next`: what needs fixing, unless the headline says it, or the browser's Save card while it is
+	 * offered, which asks for what the progress chip only says; else, while no ask is next, the check-in or the card
+	 * Rust chose; none for most players on most days. */
 	const noticeOf = (next) => {
-		const fix = next === "step" ? null : fixing();
+		const idle = next === "quick" || next === "banked";
+		const offered = idle && play?.offer === "home";
+		const fix = next === "step" || (offered && !home.fix) ? null : fixing();
 		if (fix) {
 			status.label = fix.label;
 			status.state = fix.dot;
@@ -228,9 +231,9 @@ register("pump", () => {
 			chipParams = fix.params;
 			return status;
 		}
-		if (next !== "quick" && next !== "banked") return null;
+		if (!idle) return null;
 		if (home.checkin && !home.pump) return checkin.el;
-		if (play?.offer === "home") return save;
+		if (offered) return save;
 		if (home.card?.kind === "pair") return pair.el;
 		if (home.card?.kind === "addon") return addon.el;
 		return null;

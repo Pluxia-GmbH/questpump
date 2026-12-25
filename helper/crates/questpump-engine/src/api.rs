@@ -856,9 +856,10 @@ pub struct Ring {
 /// why the climb's day counts again (`dayKind`: session or day), an orange or gold step's earning count, a check's
 /// least answer to "How close to the goal pose?" (`ask`, slice 42), the ladder whose climb it runs instead (`via`:
 /// opens, needs, reach, check or path), whether it climbs back to a step the player had (`back`) and a Long Haul's
-/// length (`haul`, seconds; slice 55); or why it starts nothing (`refused`: setup, off or pain) with what stops it (its
-/// `move`, `ladder` and `rung`), Your setup's first rule that leaves that move out (`gap`) and whether the player's own
-/// list leaves it out too (`off`). Every word a string, never a variant a later kind would break.
+/// length (`haul`, seconds; slice 55), whether it is a friend's move that a target of a friend's link starts (`friend`,
+/// slice 78); or why it starts nothing (`refused`: setup, off or pain) with what stops it (its `move`, `ladder` and
+/// `rung`; a friend's move keeps its `friend`), Your setup's first rule that leaves that move out (`gap`) and whether the
+/// player's own list leaves it out too (`off`). Every word a string, never a variant a later kind would break.
 #[expect(clippy::struct_excessive_bools, reason = "the driver's start: one flag a field, as A.start answers it")]
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
@@ -897,6 +898,8 @@ pub struct Start {
 	pub back: bool,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub haul: Option<i64>,
+	#[serde(default, skip_serializing_if = "is_false")]
+	pub friend: bool,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub refused: Option<String>,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
@@ -905,17 +908,29 @@ pub struct Start {
 	pub off: bool,
 }
 
-/// What a Start is asked for: a step by its ladder and rung (a step's card), a move (a move's window), since slice 42
+/// What a Start is asked for: a step by its ladder and rung (a step's card), a move (a move's window, or with `friend`
+/// a friend's link, which opens a newcomer's first pump on that move's step: slice 78, `ns.StartRows`), since slice 42
 /// a stretch check (a card's "Do the check": the pose step or goal pose a rung's `needs` or a move's `checks` name,
 /// Progress.lua `ns.IsCheck`, as `ns.StartFor` takes it), or since slice 55 the Long Haul (the player's cardio step's
 /// card, `{haul: true}`: `tools/apppump.lua` `A.haul`, Progress.lua `ns.HaulStart`).
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 #[serde(untagged)]
 pub enum Target {
-	Step { ladder: u8, rung: u8 },
-	Move { r#move: u16 },
-	Check { check: StepNeed },
-	Haul { haul: bool },
+	Step {
+		ladder: u8,
+		rung: u8,
+	},
+	Move {
+		r#move: u16,
+		#[serde(default, skip_serializing_if = "is_false")]
+		friend: bool,
+	},
+	Check {
+		check: StepNeed,
+	},
+	Haul {
+		haul: bool,
+	},
 }
 
 /// A move started from a step's card or a move's window ([`crate::Engine::chosen`]): the start the engine read for it

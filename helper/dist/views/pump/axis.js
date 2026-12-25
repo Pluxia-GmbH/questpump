@@ -8,6 +8,7 @@
 // line, the name and the number are one element each for the whole move (`partsOf`, which the session keeps), so they
 // never fade or jump from stage to stage.
 
+import {friendNumber} from "../../lib/beat.js";
 import {intent} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
 import {PairStill, figureName, pairOf} from "../../lib/figure.js";
@@ -96,7 +97,8 @@ export function axis(pump, ctx, {over = null, middle = false, dim = false, bar =
 	const row = h("div", {class: "qp-stage-row"}, before, count ?? number, after);
 	// Ready's facts keep the line's room on every stage: a long one takes two lines on a narrow window
 	const facts = h("div", {class: "qp-stage-facts"},
-		h("p", {class: "qp-number-line qp-kept", "aria-hidden": "true", text: goalFacts(m) ?? ""}), number.line);
+		h("p", {class: "qp-number-line qp-kept", "aria-hidden": "true", text: goalFacts(m, friendNumber(pump, m.key)) ?? ""}),
+		number.line);
 	const stage = h("div", {class: "qp-move-stage"}, figure, over, bar ?? floor, name, row, facts,
 		notesOf(pump, m, notes, says));
 	stage.classList.toggle("qp-timed", m.hold || m.seconds != null);

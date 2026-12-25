@@ -26,12 +26,14 @@ useDefault = true
 # The move figures' table (2026-10-09: 494 generic-api-key and 7 sumologic-access-token hits over the history, nothing
 # else): tools/figures/publish.py writes each published file's SHA-256 under its name, and "key.png": "<digest>" reads
 # as a generic key, "sumo_squat.mp4": "<digest>" as a Sumo Logic token (checked on stills/sumo_squat.png: its value
-# is that file's SHA-256). Only a 64-hex value in that one file is quiet.
+# is that file's SHA-256). 2026-12-25: web/turn/turns.json (tools/figures/turns.py, slice 78) keeps the same films'
+# SHA-256 under their moves' keys, which its check reads against that table (1 sumologic-access-token hit, sumo_squat's:
+# the SHA-256 of loops/sumo_squat.mp4). Only a 64-hex value in those two files is quiet.
 [[allowlists]]
-description = "SHA-256 digests in the figures' table"
+description = "SHA-256 digests in the figures' tables"
 targetRules = ["generic-api-key", "sumologic-access-token"]
 condition = "AND"
-paths = ['''^contract/figures/figures\.json$''']
+paths = ['''^contract/figures/figures\.json$''', '''^web/turn/turns\.json$''']
 regexTarget = "secret"
 regexes = ['''^[0-9a-f]{64}$''']
 

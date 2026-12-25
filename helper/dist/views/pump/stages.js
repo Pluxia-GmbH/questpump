@@ -11,6 +11,7 @@
 // clock, the line filling, an all-out window's part, the reveal), which decides nothing, and what it takes from the
 // topic as it stands (the busy state, the read-aloud button's, the reveal's).
 
+import {friendNumber} from "../../lib/beat.js";
 import {intent} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
 import {announce} from "../../lib/focus.js";
@@ -67,7 +68,7 @@ export function ready(pump, topic, ctx) {
 		words: locked ? [h("p", {class: "qp-type-subtitle qp-pump-centre",
 			text: t("pump.ready.locked", {time: time(locked)})})] : readyWords(pump, ctx)});
 	s.number.mode = goalNumber(m);
-	s.number.facts = goalFacts(m);
+	s.number.facts = goalFacts(m, friendNumber(pump, m.key));
 	return {
 		el: s.el,
 		primary: () => primary,

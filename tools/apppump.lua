@@ -272,23 +272,24 @@ return function(ns, opts)
 		return rungsIn(self.state)
 	end
 
-	-- Character creation's start rungs (ns.StartRows) at `at`.
-	local function startList(self, at)
-		return ns.StartRows(self.profile.experience, ns.FilterContext(self.profile, self.state), at)
+	-- Character creation's start rungs (ns.StartRows) at `at`; `friend` the move of a friend's link that opens the first
+	-- pump (slice 78), else nil.
+	local function startList(self, at, friend)
+		return ns.StartRows(self.profile.experience, ns.FilterContext(self.profile, self.state), at, friend)
 	end
 
 	-- Character creation's start rungs, written.
-	function Engine:startRows(at)
-		return writeAll(self, startList(self, at))
+	function Engine:startRows(at, friend)
+		return writeAll(self, startList(self, at, friend))
 	end
 
 	-- The state a Start and the Book read at `at` (slice 36): the app's own, and before the first pump, whose compose
 	-- writes the start rungs first (A.compose), a copy with them folded in, so a Start's label, the pump it composes and
-	-- the tree read the same rungs.
-	function Engine:startState(at)
+	-- the tree read the same rungs; with a friend's move, those a pump of that friend's link writes.
+	function Engine:startState(at, friend)
 		if self:hasRungs() then return self.state end
 		local s = CopyTable(self.state)
-		for _, r in ipairs(startList(self, at)) do ns.ApplyRead(s, stamped(self, r), "own") end
+		for _, r in ipairs(startList(self, at, friend)) do ns.ApplyRead(s, stamped(self, r), "own") end
 		return s
 	end
 
@@ -2117,7 +2118,7 @@ return function(ns, opts)
 	function A.compose(E_, id, kind, family, tier, at, chosen, match, rows, queue, expedition, work)
 		assert(not work or tier == 2, "compose: a work pump is a Normal pump")
 		local written = array({})
-		if not E_:hasRungs() then written = E_:startRows(at) end
+		if not E_:hasRungs() then written = E_:startRows(at, chosen and chosen.friend and chosen.move) end
 		local riding = riderQueue(rows, queue)
 		local slots = E_:compose(family, tier, at, chosen, match, riding and riding.owed, riding and riding.queue,
 			expedition, work)
@@ -2219,10 +2220,19 @@ return function(ns, opts)
 	end
 
 	-- What a Start from a step's card or a move's window starts at `at` (startWith) on the app's own progression, its
-	-- start rungs folded in before the first pump (Engine:startState), as A.pick composes it.
+	-- start rungs folded in before the first pump (Engine:startState), as A.pick composes it. `target.friend`, with a
+	-- `move`: a friend's link asks for that move (slice 78), so a newcomer's start rungs read it (ns.StartRows' `friend`),
+	-- and a start of the move itself says so (`friend`) to A.pick, which writes them so.
 	function A.start(E_, target, at)
 		if target.haul then return A.haul(E_, at) end
-		return startWith(E_:startState(at), E_.profile, target, at)
+		local friend = target.friend and target.move or nil
+		local start = startWith(E_:startState(at, friend), E_.profile, target, at)
+		if friend and not start.refused and start.move == friend then
+			start.friend = true
+			return start
+		end
+		-- another move starts instead (an easier step): the start rungs stay the experience's own
+		return friend and startWith(E_:startState(at), E_.profile, target, at) or start
 	end
 
 	-- The Long Haul from the cardio step's card at `at` (slice 55, ns.HaulStart; A.start's target { haul = true }) on
@@ -2233,14 +2243,14 @@ return function(ns, opts)
 	end
 
 	-- A move started from a step's card or a move's window at `at` (slice 36, the book key `move`; David, 2026-10-13: "a
-	-- use should be able to start a move from the tree anytime"): `chosen` = { move, allout, rung, ask, haul }, as
-	-- ns.StartFor names it (A.start; a Long Haul's A.haul), the pump's one move (an all-out one its window alone, a Long
-	-- Haul its length), dosed at the start's rung, a Small pump that pays and owes nothing, as every app pump. Returns
-	-- as A.compose.
+	-- use should be able to start a move from the tree anytime"): `chosen` = { move, allout, rung, ask, haul, friend },
+	-- as ns.StartFor names it (A.start; a Long Haul's A.haul), the pump's one move (an all-out one its window alone, a
+	-- Long Haul its length), dosed at the start's rung, a Small pump that pays and owes nothing, as every app pump.
+	-- Returns as A.compose.
 	function A.pick(E_, id, chosen, at)
 		assert(chosen and ns.Library[chosen.move], "pick: no such move")
 		return A.compose(E_, id, "move", nil, 1, at, { move = chosen.move, allout = chosen.allout == true,
-			rung = chosen.rung, ask = chosen.ask, haul = chosen.haul })
+			rung = chosen.rung, ask = chosen.ask, haul = chosen.haul, friend = chosen.friend })
 	end
 
 	-- Whether a catch-up's move asks the player for something before it is paid: a rep move's or a hold's count, a

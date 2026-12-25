@@ -137,7 +137,10 @@ version is the cache key, and an unchanged file keeps its blob.
                                                   digest), a watch sheet is missing, not named by its sha256 or not its
                                                   table's size, watch/ holds a file its table does not name or passes
                                                   WATCH_BUDGET bytes, or when the site's site/src/scripts/player.js or
-                                                  the desktop app's helper/dist/lib/player.js is not player.js
+                                                  the desktop app's helper/dist/lib/player.js is not player.js. The pictures of the
+                                                  friends' links (web/turn/), which every publish cuts again from the
+                                                  films that changed, have turns.py's own --check: the public tree,
+                                                  which runs this one, holds no web/
     python3 -B tools/figures/publish.py --player  stdlib: player.js's two copies (the files above)
     tools/figures/.venv/bin/python -B tools/figures/publish.py --watch
                                                   the figures venv (numpy, Pillow, pngquant, oxipng, ssimulacra2): the
@@ -161,6 +164,8 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+
+import turns
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -704,6 +709,7 @@ def publish(built=None, pairs=True):
                       "desktop_film_bytes": size[FILMS], "still_bytes": size[STILLS], "pair_bytes": size[PAIRS],
                       "tint_still_bytes": tints, "stills_cut": len(todo), "pruned": pruned}))
     write_watch()
+    turns.write()
     return table
 
 

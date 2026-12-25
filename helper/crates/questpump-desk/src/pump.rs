@@ -76,9 +76,10 @@
 //! loaded move's next set, the reveal's instants) or `calm`. The day-2 check-in is Pump home's (`home.rs`).
 //!
 //! **The intents** (`{"type": "pump.<what>", ...}`): `pump.quick`, `pump.start {kind, size, offer?}`, `pump.catchup`,
-//! `pump.move {target: {ladder, rung} | {move} | {check}, from: {place: ladder|move|list, ladder?, step?,
+//! `pump.move {target: {ladder, rung} | {move} | {check}, from: {place: ladder|move|list|friend, ladder?, step?,
 //! opens?}}` (a step's card's or a move's window's Start, slice 38; since slice 42 a stretch check's, "Do the check",
-//! with what it opens; the gates and the place window hold it as every app pump),
+//! with what it opens; since slice 78 a friend's link's, the browser's page of it, the one start the place window
+//! never holds; the gates hold it as every app pump),
 //! `pump.choose {kind?, size?, offer?}` (the Start a pump window), each with `outside` when the tray or the card asked
 //! (QuestPump's window opens for it), and a size missing taken from the offer (its tier, slice 48:
 //! `offer_tier`), else Balanced; a start from an offer that goes through answers its card (`offer_started`); a plain
@@ -249,6 +250,11 @@ pub enum Start {
 }
 
 impl Start {
+	/// A friend's link opened it.
+	fn by_friend(&self) -> bool {
+		matches!(self, Self::Move { from, .. } if from.by_friend())
+	}
+
 	/// The match offer that opened it.
 	fn offer(&self) -> Option<&str> {
 		match self {
@@ -260,7 +266,8 @@ impl Start {
 
 /// Where a move pump started, which its Result's Continue names and returns to (slice 38): a ladder's page (the step
 /// whose card started it, by its ladder and its step on the one scale), a move's window or page, the Book's list (a
-/// ladder that waits whole, whose card opened from it); and on a stretch check (slice 42), what passing it opens, by
+/// ladder that waits whole, whose card opened from it), a friend's link (slice 78: the browser's page of it, after
+/// which the pump leads to Pump home); and on a stretch check (slice 42), what passing it opens, by
 /// which the engine finds the check the pump runs (`StartedCheck`, `ns.RunsCheck`), which the Result names.
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StartedFrom {
@@ -311,6 +318,14 @@ enum Place {
 	Ladder,
 	Move,
 	List,
+	Friend,
+}
+
+impl StartedFrom {
+	/// A friend's link opened it.
+	fn by_friend(self) -> bool {
+		self.place == Place::Friend
+	}
 }
 
 /// The Start a pump window's preset: the kind chosen (a match's offer) or none (a program's close, Pump home's quiet
@@ -1010,6 +1025,11 @@ impl Run {
 			&& !(self.ran.is_empty() && self.recorded.is_empty())
 	}
 
+	/// A friend's link started it.
+	fn by_friend(&self) -> bool {
+		matches!(self.what, What::Move { from, .. } if from.by_friend())
+	}
+
 	/// The pump ended with its result: no calm end and a move ran.
 	fn resulted(&self) -> bool {
 		self.stage == Stage::Done
@@ -1568,7 +1588,7 @@ impl<P: Platform> Desk<P> {
 				let arg = |name: &str| intent.arg(name).cloned();
 				let target: Target = arg("target")
 					.and_then(|v| serde_json::from_value(v).ok())
-					.ok_or("pump.move takes a target: {ladder, rung}, {move} or {check}")?;
+					.ok_or("pump.move takes a target: {ladder, rung}, {move, friend?} or {check}")?;
 				let from: StartedFrom = arg("from")
 					.and_then(|v| serde_json::from_value(v).ok())
 					.ok_or("pump.move takes from: {place, ladder?, step?, opens?}")?;
@@ -1725,7 +1745,8 @@ impl<P: Platform> Desk<P> {
 	/// Asks for a pump, or for the Start a pump window, from the page, the tray or the card (`outside`: QuestPump's
 	/// window opens for it): refused while a gate holds or a pump runs;
 	/// on a computer that never asked where the player pumps, the welcome's place window first, the start waiting for
-	/// its answer.
+	/// its answer; never on a friend's link, whose first-time visitor is asked nothing before it (the place comes
+	/// before the next pump).
 	///
 	/// # Errors
 	/// Why no pump starts now.
@@ -1742,7 +1763,7 @@ impl<P: Platform> Desk<P> {
 		// an ask accepted is a start of its own, which `pump_unasked` marks again where nobody pressed for it; one
 		// refused (a key in the page while the pump that opens itself is still being made) leaves that pump its mark
 		self.pumps.unasked = false;
-		if !self.settings.place_asked {
+		if !self.settings.place_asked && !start.by_friend() {
 			self.pumps.waiting = Some(Asked { start, outside });
 			self.pump_publish();
 			return Ok(());
@@ -4458,6 +4479,11 @@ impl<P: Platform> Desk<P> {
 				run.reveal = Some(view::Reveal::plan(now, &view::caught_up(run)));
 			}
 		}
+		// a new player's first pump by a friend's link: the first five minutes are done as its Result shows, so a page
+		// closed on it opens on Pump home the next time
+		if self.pumps.run.as_ref().is_some_and(|r| r.ended_done() && r.by_friend()) {
+			self.welcome_from_friend();
+		}
 		self.work_pump_ended(&id, ran, unwell);
 		self.pump_publish();
 	}
@@ -4756,8 +4782,9 @@ impl<P: Platform> Desk<P> {
 	/// looked like a crash once the game it came from had closed; David: "I just pressed continue after a pump and it
 	/// seems it crashed the app"). An app pump that ended done cues the QP 10 focus ask, which Hero raises at once where
 	/// it is due (a match pump's riders rode in it since slice 61, so nothing goes on after it). A Result put away asks
-	/// "Remind me once a day?" (`publish_reminders`), and the QP 10 ask waits until no pump is on screen or starting
-	/// (`pump_focus_due`).
+	/// "Same time tomorrow?" (`publish_reminders`), and the QP 10 ask waits until no pump is on screen or starting
+	/// (`pump_focus_due`). A friend's link that ended done was a new player's first five minutes, so Pump home and
+	/// not the welcome stands under it.
 	fn pump_continue(&mut self) -> Result<(), String> {
 		let run = self.pumps.run.as_mut().filter(|r| !r.running()).ok_or("no pump to close")?;
 		// an orange or gold step the Result showed: its Legendary moment first, one a step, the voice naming the move;
@@ -4784,7 +4811,7 @@ impl<P: Platform> Desk<P> {
 			self.pumps.focus_due = true;
 			self.home_publish();
 		}
-		// a Result put away: "Remind me once a day?" once (`desk::reminders`)
+		// a Result put away: "Same time tomorrow?" once (`desk::reminders`)
 		if resulted {
 			self.p.reminder_offer_due();
 		}

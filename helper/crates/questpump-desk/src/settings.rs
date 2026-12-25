@@ -717,7 +717,7 @@ pub struct ReminderSettings {
 	pub streak_at: Option<u16>,
 	/// The sitting cue is on: after `sit_after_min` at this computer with no pump, a short pump on offer.
 	pub sitting_on: bool,
-	/// "Remind me once a day?" was shown after a Result here, whichever the answer.
+	/// "Same time tomorrow?" was shown after a Result here, whichever the answer.
 	pub offered: bool,
 	/// The game day (`GameDay.index`) the streak reminder last showed on: once a game day.
 	pub streak_day: Option<i64>,

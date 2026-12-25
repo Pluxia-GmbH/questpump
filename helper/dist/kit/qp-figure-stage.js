@@ -69,6 +69,11 @@ class QpFigureStage extends KitElement {
 		return this.box;
 	}
 
+	/** Whether a frame of its film shows, no more the still that stands in until then. */
+	get films() {
+		return Boolean(this.figure?.filmDrawn);
+	}
+
 	/** What the mark does now: pause (or play on) a playing loop, play a standing loop's rep once, or nothing. */
 	action() {
 		// an extra has its still alone (the standard-bearer) or a film that plays by itself, once (a reaction)

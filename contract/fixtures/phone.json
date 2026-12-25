@@ -1,5 +1,5 @@
 {
-  "about": "The games and apps on the phone (docs/phone-games.md, 2026-10-16, §10 B1 and B2), the rules both cores' PhoneSessions and PumpFirst implement alike; each core's port is checked once against these cases by a probe outside the repo. Every time is unix seconds on the phone's clock. `step` is PhoneSessions.step(runs, marks, now, rejoinS, minS) -> (ended, runs), the helper's games.rs Watcher rule restated for the phone: a mark is one open (front true) or leave (front false) of a watched app, `app` its key (the Android package; on the iPhone the game's name from the automation's optional parameter, else \"\", one key for every unnamed game); a run is {app, since, left}, left null while the app is in front. The marks are taken in time order; before each mark, and once more at now, every run whose left is at least rejoin_s (phone_rejoin_s, 120) before that moment ends as the session {app, since, end: left}, kept only when end - since >= min_s (the player's Shortest session in seconds, phone_min_default_min, 10 minutes, at first); its minutes are (end - since) div 60, short gaps included, as the computer's games count them. Then a front with no run of its app starts one at its time; a front on a run clears its left; a leave on a run in front sets its left, a leave on a run already left keeps the first, and a leave with no run changes nothing. `ended` lists the sessions ended by this step by end, then app; `runs_after` the runs still open by since, then app. `offer` is PhoneSessions.offer(sessions, now, maxAge): the newest session by end, kept when now - end <= max_age_s (link_offer_max_min in seconds), else none, as GameOffers.pick does: one question at a time, never stacked. `guess` is PhoneSessions.guess(minutes, perMatch): per_match is the median of the game's kept answers (each a minutes per match; sorted, the middle of an odd count, the lower middle of an even count), guess_min (phone_match_guess_min, 20) with none, and always for the iPhone's unnamed key, which keeps no answers; the guess is minutes / per_match rounded half up, in integers (2 x minutes + per_match) div (2 x per_match), then held from 1 to matches_max (phone_matches_max, 9). `learn` is PhoneSessions.learn(perMatch, minutes, matches): it appends max(1, minutes / matches rounded half up, in integers as above) and keeps the last answers_max (phone_match_answers, 5), the oldest dropped first; the answers are kept per game key on the phone (never the book, the backup file or the sync), and a start with no session's minutes (I just played) or of the unnamed key learns nothing. `tier` is PhoneSessions.tier(minutes) of the minutes PhoneSessions.minutes(matches, perMatch, session) gives (slice 48, docs/computer-games.md: the computer's own size rule, one step per step_min, match_step_min, 12 since slice 59, 20 until then): minutes is matches x per_match, each held to 1 at least, or the session's own minutes where the phone knows them (session; left out after I just played) when they are more (slice 48's double-check: one long match sits as long as its session, many short ones as their count); then (2 x minutes + step_min) div (2 x step_min), held from 1 (Small) to 3 (Big), so 1 match of 20 minutes (the default guess) is Normal and 2 or more Big, an 18-minute match Normal (1.5 steps, half up), a 29-minute one Normal and a 30-minute one Big (2.5 steps) (until slice 48 the matches alone: 1 Small, 2 or 3 Normal, 4 or more Big). `sat` is PhoneSessions.sat(tier), the least minutes a computer offer's size stands for, which a pump from it composes at only where a desktop app from before slice 57 sent no minutes: max(sat_min, (2 x tier - 1) x step_min div 2) in integers, 20, 20 and 30 (a Normal's 18 held to sat_min). `match` is PhoneSessions.match(minutes, warm, arms, game), the facts a pump after a game's end composes with (slice 57, AppPump.Match {minutes, warm, arms, game}, tools/apppump.lua Engine:compose's match): minutes as given, its active minutes (null, left out, for none); warm as given where its source says (a computer match's sitting clock), else minutes >= sat_min (match_sat_min, 20; a game on the phone, which has no sitting clock, none reading as 0); arms as given, false when left out; game, the aim game's name, kept beside arms alone, else null. `offered` is PhoneSessions.offered(tier, minutes, warm, arms, game), a computer match offer's facts whatever kind the player picks: with minutes (match_end's, slice 57) match(minutes, warm, arms, game); without them (a desktop app from before slice 57) match(sat(tier), none, arms, game), or match(0, none, arms, game) where it gave no tier either, so the warm move comes from those minutes and an offer's warm counts only beside its minutes. `cut` is a game's name cut to name_max (MatchOffer.nameMax, NAME_MAX: 40) Unicode scalars (code points), never dropped. `settings` is PumpFirst.Settings read from the kept keys on, games and every_time, each false when left out, an unknown key ignored. `pass` is a pass: Open for 15 minutes gives {app, until: at + open_min x 60} (pump_first_open_min, 15) for that app, an answered session ask (Pump now or Play now) the same to that game, and the iPhone, which cannot tell the app, keeps one pass for every app, app \"*\". `verdict` is PumpFirst.verdict(now, settings, done, lockedUntil, quiet, passes, app, game, newSession), asked only for an app that waits (a picked app, or a game of Games on this phone while games is on; game true for such a game): `passes` are the kept passes and the case's pass is the one whose app is this `app` or \"*\". In this order: settings.on false gives open(off); locked_until after now (the felt-unwell lock) gives open(unwell); quiet (quiet hours) gives open(quiet); a pass whose until is after now gives open(pass); a game and not new_session (back within phone_rejoin_s) gives open(playing), so nothing ever appears mid-match; done, unless a game with every_time, gives open(done); a game with every_time and done gives waits(session); anything else waits(day). done is a performed move this game day from any source (docs/phone-games.md B5), the first move of a running pump included.",
+  "about": "The games and apps on the phone (docs/phone-games.md, 2026-10-16, §10 B1 and B2), the rules both cores' PhoneSessions and PumpFirst implement alike; each core's port is checked once against these cases by a probe outside the repo. Every time is unix seconds on the phone's clock. `step` is PhoneSessions.step(runs, marks, now, rejoinS, minS) -> (ended, runs), the helper's games.rs Watcher rule restated for the phone: a mark is one open (front true) or leave (front false) of a watched app, `app` its key (the Android package; on the iPhone the game's name from the automation's optional parameter, else \"\", one key for every unnamed game); a run is {app, since, left}, left null while the app is in front. The marks are taken in time order; before each mark, and once more at now, every run whose left is at least rejoin_s (phone_rejoin_s, 120) before that moment ends as the session {app, since, end: left}, kept only when end - since >= min_s (the player's Shortest session in seconds, phone_min_default_min, 10 minutes, at first); its minutes are (end - since) div 60, short gaps included, as the computer's games count them. Then a front with no run of its app starts one at its time; a front on a run clears its left; a leave on a run in front sets its left, a leave on a run already left keeps the first, and a leave with no run changes nothing. `ended` lists the sessions ended by this step by end, then app; `runs_after` the runs still open by since, then app. `offer` is PhoneSessions.offer(sessions, now, maxAge): the newest session by end, kept when now - end <= max_age_s (link_offer_max_min in seconds), else none, as GameOffers.pick does: one question at a time, never stacked. `guess` is PhoneSessions.guess(minutes, perMatch): per_match is the median of the game's kept answers (each a minutes per match; sorted, the middle of an odd count, the lower middle of an even count), guess_min (phone_match_guess_min, 20) with none, and always for the iPhone's unnamed key, which keeps no answers; the guess is minutes / per_match rounded half up, in integers (2 x minutes + per_match) div (2 x per_match), then held from 1 to matches_max (phone_matches_max, 9). `learn` is PhoneSessions.learn(perMatch, minutes, matches): it appends max(1, minutes / matches rounded half up, in integers as above) and keeps the last answers_max (phone_match_answers, 5), the oldest dropped first; the answers are kept per game key on the phone (never the book, the backup file or the sync), and a start with no session's minutes (I just played) or of the unnamed key learns nothing. `tier` is PhoneSessions.tier(minutes) of the minutes PhoneSessions.minutes(matches, perMatch, session) gives (slice 48, docs/computer-games.md: the computer's own size rule, one step per step_min, match_step_min, 12 since slice 59, 20 until then): minutes is matches x per_match, each held to 1 at least, or the session's own minutes where the phone knows them (session; left out after I just played) when they are more (slice 48's double-check: one long match sits as long as its session, many short ones as their count); then (2 x minutes + step_min) div (2 x step_min), held from 1 (Small) to 3 (Big), so 1 match of 20 minutes (the default guess) is Normal and 2 or more Big, an 18-minute match Normal (1.5 steps, half up), a 29-minute one Normal and a 30-minute one Big (2.5 steps) (until slice 48 the matches alone: 1 Small, 2 or 3 Normal, 4 or more Big). `sat` is PhoneSessions.sat(tier), the least minutes a computer offer's size stands for, which a pump from it composes at only where a desktop app from before slice 57 sent no minutes: max(sat_min, (2 x tier - 1) x step_min div 2) in integers, 20, 20 and 30 (a Normal's 18 held to sat_min). `match` is PhoneSessions.match(minutes, warm, arms, game), the facts a pump after a game's end composes with (slice 57, AppPump.Match {minutes, warm, arms, game}, tools/apppump.lua Engine:compose's match): minutes as given, its active minutes (null, left out, for none); warm as given where its source says (a computer match's sitting clock), else minutes >= sat_min (match_sat_min, 20; a game on the phone, which has no sitting clock, none reading as 0); arms as given, false when left out; game, the aim game's name, kept beside arms alone, else null. `offered` is PhoneSessions.offered(tier, minutes, warm, arms, game), a computer match offer's facts whatever kind the player picks: with minutes (match_end's, slice 57) match(minutes, warm, arms, game); without them (a desktop app from before slice 57) match(sat(tier), none, arms, game), or match(0, none, arms, game) where it gave no tier either, so the warm move comes from those minutes and an offer's warm counts only beside its minutes. `cut` is a game's name cut to name_max (MatchOffer.nameMax, NAME_MAX: 40) Unicode scalars (code points), never dropped. `settings` is PumpFirst.Settings read from the kept keys on, games and every_time, each false when left out, an unknown key ignored. `pass` is a pass: Open for 15 minutes gives {app, until: at + open_min x 60} (pump_first_open_min, 15) for that app, an answered session ask (Pump now or Play now) the same to that game, and the iPhone, which cannot tell the app, keeps one pass for every app, app \"*\". `verdict` is PumpFirst.verdict(now, settings, done, lockedUntil, quiet, passes, app, game, newSession), asked only for an app that waits (a picked app, or a game of Games on this phone while games is on; game true for such a game): `passes` are the kept passes and the case's pass is the one whose app is this `app` or \"*\". In this order: settings.on false gives open(off); locked_until after now (the felt-unwell lock) gives open(unwell); quiet (quiet hours) gives open(quiet); a pass whose until is after now gives open(pass); a game and not new_session (back within phone_rejoin_s) gives open(playing), so nothing ever appears mid-match; done, unless a game with every_time, gives open(done); a game with every_time and done gives waits(session); anything else waits(day). done is a performed move this game day from any source (docs/phone-games.md B5), the first move of a running pump included. Since slice 78 (2026-12-25) Pump first asks once or three times a day, the settings' `a_day` (1 or 3; a kept text without it reads 1 where `on` is true, since that player had the day's one ask, else 3; any other number reads 3), and `done` in `verdict` is now < `open_until`: PumpFirst.openUntil(last, aDay, day, tune) -> the moment the newest performed move at `last` (any device's, any source's; null, none yet) keeps the apps open until, in the phone's time zone `tz` with the game day's offset `day_offset_h`. Once a day it is the game day's next turn after `last`. Three times a day it is the first of the day's three times (the game day's turn, pump_first_midday_min and pump_first_evening_min, 12:00 and 18:00 local) that lies at least pump_first_lead_min (120 minutes) after `last`, so no set ever opens the apps for less.",
   "step": [
     {
       "about": "a plain session: Wild Rift in front for 52 minutes, then away; 120 s later its session ends at the leave",
@@ -1026,23 +1026,25 @@
   ],
   "settings": [
     {
-      "about": "nothing kept: every switch off",
+      "about": "nothing kept: every switch off, three times a day once it is on",
       "kept": {},
       "settings": {
         "on": false,
         "games": false,
-        "every_time": false
+        "every_time": false,
+        "a_day": 3
       }
     },
     {
-      "about": "a key left out reads its default",
+      "about": "a key left out reads its default, a_day once a day where Pump first was on",
       "kept": {
         "on": true
       },
       "settings": {
         "on": true,
         "games": false,
-        "every_time": false
+        "every_time": false,
+        "a_day": 1
       }
     },
     {
@@ -1056,7 +1058,73 @@
       "settings": {
         "on": true,
         "games": true,
-        "every_time": true
+        "every_time": true,
+        "a_day": 1
+      }
+    },
+    {
+      "about": "a player who had Pump first on before three times a day came keeps once a day",
+      "kept": {
+        "on": true,
+        "games": true
+      },
+      "settings": {
+        "on": true,
+        "games": true,
+        "every_time": false,
+        "a_day": 1
+      }
+    },
+    {
+      "about": "Pump first was off: turned on again it starts at three times a day",
+      "kept": {
+        "on": false,
+        "games": true
+      },
+      "settings": {
+        "on": false,
+        "games": true,
+        "every_time": false,
+        "a_day": 3
+      }
+    },
+    {
+      "about": "the player's own choice stands, on or off",
+      "kept": {
+        "on": false,
+        "a_day": 1
+      },
+      "settings": {
+        "on": false,
+        "games": false,
+        "every_time": false,
+        "a_day": 1
+      }
+    },
+    {
+      "about": "three times a day, kept",
+      "kept": {
+        "on": true,
+        "a_day": 3
+      },
+      "settings": {
+        "on": true,
+        "games": false,
+        "every_time": false,
+        "a_day": 3
+      }
+    },
+    {
+      "about": "any number but 1 reads as three times a day",
+      "kept": {
+        "on": true,
+        "a_day": 2
+      },
+      "settings": {
+        "on": true,
+        "games": false,
+        "every_time": false,
+        "a_day": 3
       }
     }
   ],
@@ -1352,7 +1420,7 @@
       }
     },
     {
-      "about": "today done and no pump running: the apps are open",
+      "about": "done and no pump running: the apps are open",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1371,7 +1439,7 @@
       }
     },
     {
-      "about": "today done counts from the day's first performed move, so an app opens even while that pump still runs",
+      "about": "done counts from the performed move itself, so an app opens even while that pump still runs",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1390,7 +1458,7 @@
       }
     },
     {
-      "about": "a game without Games ask each time they open, today done: open",
+      "about": "a game without Games ask each time they open, done: open",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1409,7 +1477,7 @@
       }
     },
     {
-      "about": "a game with Games ask each time they open, today done, a new session: it asks for a pump this session",
+      "about": "a game with Games ask each time they open, done, a new session: it asks for a pump this session",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1428,7 +1496,7 @@
       }
     },
     {
-      "about": "a game with every_time still asks at a new session once today is done, whatever runs",
+      "about": "a game with every_time still asks at a new session once done, whatever runs",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1447,7 +1515,7 @@
       }
     },
     {
-      "about": "a game with Games ask each time they open, today not done: the day's ask",
+      "about": "a game with Games ask each time they open, not done: the day's ask",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1466,7 +1534,7 @@
       }
     },
     {
-      "about": "not done: the app waits for today's pump",
+      "about": "not done: the app waits for a pump",
       "now": 1790150000,
       "settings": {
         "on": true,
@@ -1483,6 +1551,104 @@
       "verdict": {
         "waits": "day"
       }
+    }
+  ],
+  "open_until": [
+    {
+      "about": "no performed move yet: nothing opened the apps",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": null,
+      "until": null
+    },
+    {
+      "about": "three times a day, a set at 08:10: open until midday",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798441800,
+      "until": 1798455600
+    },
+    {
+      "about": "a set at 10:00 lies exactly the lead before midday: open until midday",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798448400,
+      "until": 1798455600
+    },
+    {
+      "about": "a set at 10:01 lies less than the lead before midday: open until the evening",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798448460,
+      "until": 1798477200
+    },
+    {
+      "about": "a set at 12:00, as midday asks: open until the evening",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798455600,
+      "until": 1798477200
+    },
+    {
+      "about": "a set at 16:30 lies less than the lead before the evening: open until the game day's turn",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798471800,
+      "until": 1798513200
+    },
+    {
+      "about": "a set at 18:05: open until the game day's turn",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798477500,
+      "until": 1798513200
+    },
+    {
+      "about": "a set at 03:00 lies less than the lead before the turn: open until the next midday",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1798509600,
+      "until": 1798542000
+    },
+    {
+      "about": "once a day, a set at 08:10: open until the game day's turn",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 1,
+      "last": 1798441800,
+      "until": 1798513200
+    },
+    {
+      "about": "once a day, a set at 03:00 belongs to the game day before: open until the turn an hour later",
+      "tz": "Europe/Zurich",
+      "day_offset_h": 4,
+      "a_day": 1,
+      "last": 1798509600,
+      "until": 1798513200
+    },
+    {
+      "about": "the clocks go forward on 2027-03-14 at 02:00: a set the evening before opens until 04:00 of the new time",
+      "tz": "America/New_York",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1804982400,
+      "until": 1805011200
+    },
+    {
+      "about": "the clocks go back on 2026-11-01 at 02:00: a set at 23:00 the evening before opens until 04:00 of the new time",
+      "tz": "America/New_York",
+      "day_offset_h": 4,
+      "a_day": 3,
+      "last": 1793502000,
+      "until": 1793523600
     }
   ]
 }

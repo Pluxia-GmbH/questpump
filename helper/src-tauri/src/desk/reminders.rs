@@ -28,16 +28,18 @@
 //!   streak reminder's card shows again once the offer no longer stands (`card.rs`, `card_due`). The card's Start opens
 //!   the Quick pump at Ready (`pump.quick` from outside the window, which opens it), Later and × end the reminder for
 //!   its game day.
-//! - **The offer**: "Remind me once a day?" once, as the first Result here that ended with its reveal is put away
+//! - **The offer**: "Same time tomorrow?" once, as the first Result here that ended with its reveal is put away
 //!   (`pump_continue`), shown outside the first five minutes (at their end for the welcome's first pump), never while
-//!   the felt-unwell lock holds or a pump is on screen or being made, nor once the streak reminder is on.
+//!   the felt-unwell lock holds or a pump is on screen or being made, nor once the streak reminder is on. Its yes names
+//!   the time it sets (slice 78): the time of day of the pump just done, to the nearest `OFFER_STEP_MIN`, and
+//!   `remind_streak_min` where that lies in the player's quiet hours (`offer_time`).
 //! - **The tray's streak line**, shown only: the days one pump today makes in the streak reminder's words, Today: done
 //!   with the streak once today has a pump, the resting line while felt unwell rests the pumps; from the board Pump home
 //!   draws (`reminders_board`), just above the pump's items.
 //!
 //! The `menu.reminders` topic is `{streak_on, streak_at, streak_quiet, sitting_on, quiet_from, quiet_to, cap, cap_max,
 //! offer}` (the times in minutes after local midnight; `streak_quiet` when the streak reminder's time lies in quiet
-//! hours, so it never comes; `offer` while the offer is due). Intents: `reminders.streak {on}`, `reminders.time {at}`,
+//! hours, so it never comes; `offer` the time the offer names while it is due, else null). Intents: `reminders.streak {on}`, `reminders.time {at}`,
 //! `reminders.sitting {on}`, `reminders.quiet {from, to}` (minutes after local midnight), `reminders.cap {cap}` (1 to
 //! `remind_cap_max`) and `reminders.offered` (the offer showed, whatever the answer).
 
@@ -67,6 +69,10 @@ pub(crate) const REMINDERS: &str = "menu.reminders";
 const TRAY_STREAK: &str = "reminders.streak";
 const DAY_S: i64 = 86_400;
 const WEEK_DAYS: i64 = 7;
+/// The minutes of a day.
+const DAY_MIN: u16 = 24 * 60;
+/// The offer's time stands on the nearest five minutes, as a player would set it.
+const OFFER_STEP_MIN: u16 = 5;
 
 /// What a reminder's card shows (`CardView::remind`).
 #[derive(Serialize, Debug, Clone, PartialEq, Eq)]
@@ -105,8 +111,8 @@ pub(crate) struct Reminding {
 	/// The reminder whose card stands.
 	card: Option<Remind>,
 	seen: Option<Seen>,
-	/// A Result here was put away: the offer is due.
-	offer_due: bool,
+	/// A Result here was put away: the offer is due, with the minute of the day its pump was done.
+	offer_due: Option<u16>,
 	/// The tray's streak line as last drawn.
 	tray: Option<String>,
 }
@@ -114,7 +120,7 @@ pub(crate) struct Reminding {
 impl Reminding {
 	/// This run's reminders, nothing standing yet, its hour counted from now.
 	pub(crate) fn new() -> Self {
-		Self { began: Instant::now(), card: None, seen: None, offer_due: false, tray: None }
+		Self { began: Instant::now(), card: None, seen: None, offer_due: None, tray: None }
 	}
 
 	/// QuestPump has run `remind_run_min` in this run: the streak reminder may show.
@@ -125,7 +131,6 @@ impl Reminding {
 
 /// The Reminders page.
 #[derive(Serialize)]
-#[expect(clippy::struct_excessive_bools, reason = "the page's switches and marks, each a yes or no of its own")]
 struct RemindersTopic {
 	streak_on: bool,
 	streak_at: u16,
@@ -135,13 +140,20 @@ struct RemindersTopic {
 	quiet_to: u16,
 	cap: u32,
 	cap_max: u32,
-	offer: bool,
+	offer: Option<u16>,
 }
 
 /// The tray's streak line, made on the main thread the first time it shows.
 struct TrayStreak {
 	item: MenuItem<Wry>,
 	shown: AtomicBool,
+}
+
+/// The time the offer names for a pump done at `minute` of the day: the nearest `OFFER_STEP_MIN`, and the streak
+/// reminder's own default where that lies in the quiet hours `quiet`, in which no reminder comes.
+fn offer_time(minute: u16, quiet: (u16, u16)) -> u16 {
+	let near = (minute + OFFER_STEP_MIN / 2) / OFFER_STEP_MIN * OFFER_STEP_MIN % DAY_MIN;
+	if offers::quiet(near, quiet) { facts().constants().remind_streak_min } else { near }
 }
 
 /// The tray's streak line now: the resting line while felt unwell rests the pumps on a day with none, today's done
@@ -366,11 +378,13 @@ impl Helper {
 		}
 	}
 
-	/// The Result of a pump here was put away: "Remind me once a day?" is due, until it shows once.
+	/// The Result of a pump here was put away: "Same time tomorrow?" is due, until it shows once, with the time of that
+	/// pump's last move (a Result can stand long after it).
 	pub(crate) fn reminder_offer_due(&mut self) {
 		let r = &self.desk.settings.reminders;
 		if !r.offered && !r.streak_on {
-			self.reminding.offer_due = true;
+			let done = self.desk.last_move_at().unwrap_or_else(|| lan::now_ms().div_euclid(1_000));
+			self.reminding.offer_due = Some(minute_of_day(done));
 			self.publish_reminders();
 		}
 	}
@@ -381,13 +395,13 @@ impl Helper {
 		let (r, o) = (&self.desk.settings.reminders, &self.desk.settings.offers);
 		let streak_at = r.streak_at.unwrap_or(facts().constants().remind_streak_min);
 		let now = lan::now_ms().div_euclid(1_000);
-		let offer = self.reminding.offer_due
-			&& !r.offered
+		let asks = !r.offered
 			&& !r.streak_on
 			&& self.desk.settings.desk.onboarded
 			&& self.desk.session.locked_until(now).is_none()
 			&& !self.desk.desk_pump_running()
 			&& !self.desk.desk_pump_starting();
+		let offer = self.reminding.offer_due.filter(|_| asks).map(|done| offer_time(done, o.quiet(t)));
 		self.app.state::<Desk>().publisher.publish(
 			REMINDERS,
 			&RemindersTopic {
@@ -422,7 +436,7 @@ impl Helper {
 					.arg("at")
 					.and_then(Value::as_u64)
 					.and_then(|m| u16::try_from(m).ok())
-					.filter(|&m| i64::from(m) < DAY_S / 60)
+					.filter(|&m| m < DAY_MIN)
 					.ok_or("reminders.time takes at, minutes after midnight")?;
 				self.desk.settings.reminders.streak_at = Some(at);
 				self.streak_armed();
@@ -435,7 +449,7 @@ impl Helper {
 			"reminders.quiet" => {
 				let minute = |name| {
 					let m = intent.arg(name).and_then(Value::as_u64).and_then(|m| u16::try_from(m).ok());
-					m.filter(|&m| i64::from(m) < DAY_S / 60)
+					m.filter(|&m| m < DAY_MIN)
 				};
 				let (Some(from), Some(to)) = (minute("from"), minute("to")) else {
 					return Err("reminders.quiet takes from and to".to_owned());
@@ -451,7 +465,7 @@ impl Helper {
 			}
 			"reminders.offered" => {
 				self.desk.settings.reminders.offered = true;
-				self.reminding.offer_due = false;
+				self.reminding.offer_due = None;
 			}
 			_ => return Err(intent.unknown()),
 		}

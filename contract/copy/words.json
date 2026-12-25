@@ -49,7 +49,7 @@
   },
   {
    "id": "waits",
-   "why": "Pump first's apps wait for today's pump, never locked or blocked (docs/phone-games.md §6 and B14: player text says \"waits\", never \"locked\", \"blocked\" or a word of loss): an opt-in the player turns on, with a one-tap way out, Open for 15 minutes, which keeps David's \"never a blockade\" of 2026-10-04. menu.pumpfirst is its Menu row and the page's title, menu.pumpfirst. the row's lines.",
+   "why": "Pump first's apps wait for a pump, never locked or blocked (docs/phone-games.md §6 and B14: player text says \"waits\", never \"locked\", \"blocked\" or a word of loss): an opt-in the player turns on, with a one-tap way out, Open for 15 minutes, which keeps David's \"never a blockade\" of 2026-10-04. menu.pumpfirst is its Menu row and the page's title, menu.pumpfirst. the row's lines.",
    "words": ["locked", "lock", "blocked", "block"],
    "sources": ["copy"],
    "keys": ["pumpfirst.", "offers.pumpfirst.", "menu.pumpfirst", "menu.pumpfirst."]

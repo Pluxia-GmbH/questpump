@@ -6,6 +6,7 @@
 // Rust gave (`pump.reveal`); a click lands it, and under Reduce Motion it lands at once. The Legendary moment stands
 // over it, one orange or gold step a Continue.
 
+import {beatValue, fromFriend, ownSet, sendTurn, friendNumber} from "../../lib/beat.js";
 import {get, intent} from "../../lib/bridge.js";
 import {pop} from "../../lib/carry.js";
 import {t} from "../../lib/copy.js";
@@ -16,6 +17,7 @@ import {guard} from "../../lib/keys.js";
 import {openMenu, tabOf} from "../../lib/router.js";
 import {openShare, streakCard} from "../../lib/share.js";
 import {animationMs, h, once, qualityName, token} from "../../kit/element.js";
+import {saysDone} from "../page.js";
 import {button, heard} from "./axis.js";
 import {timedEnd} from "./expedition.js";
 import {continueWords, reward} from "./words.js";
@@ -44,9 +46,12 @@ function unlockCard(row) {
  * won, so gold once it lands, with the `gain` or where the bar `turn`s; `row` the row that says the same, left out of
  * the list; `share` its card.
  *
- * What the pump of `r` won, the biggest first: a level or a rank, a streak milestone, a step whose colour is new to its
- * ladder, a record, another step, a title; else what every pump has, its XP or its moves. */
+ * What the pump of `r` won, the biggest first: the count that answers a friend's link in a pump it opened, a level or a
+ * rank, a streak milestone, a step whose colour is new to its ladder, a record, another step, a title; else what every
+ * pump has, its XP or its moves. */
 function headOf(pump, r) {
+	const answered = answerHead(pump, r);
+	if (answered) return answered;
 	const {turn, rows} = r;
 	const step = (i) => {
 		const u = rows[i].reward;
@@ -83,6 +88,25 @@ function headOf(pump, r) {
 	const titled = rows.findIndex((row) => row.reward.kind === "title");
 	if (titled >= 0) return {title: t("pump.done.title"), name: rows[titled].reward.title, lit: true, row: titled};
 	return plainHead(pump, r);
+}
+
+/** The Result of a pump a friend's link opened leads with the player's own count, the one Send yours sends, whatever else
+ * the pump won (a level turns at its bar): You beat 18 over it, won, or You matched 18; else, with no word of a higher
+ * number, its record, or the move's name alone. Null for any other pump and one without such a count. */
+function answerHead(pump, r) {
+	const set = ownSet(pump);
+	if (!set) return null;
+	const friend = friendNumber(pump, set.key);
+	const i = r.rows.findIndex((row) => row.reward.kind === "moved" && row.move?.key === set.key);
+	const m = reward(r.rows[i].reward);
+	const head = {number: beatValue(set.number, set.hold), caption: [set.name, m.was].filter(Boolean).join(", "),
+		notes: [...m.lines, ...m.steps.map((s) => s.words)], row: i};
+	if (friend !== null && set.number >= friend) {
+		const won = set.number > friend;
+		return {...head, title: t(won ? "beat.won" : "beat.level", {value: beatValue(friend, set.hold)}), lit: won};
+	}
+	if (m.tag) return {...head, title: t(m.tag === "record" ? "kit.reward.tag.record" : "kit.reward.tag.first"), lit: true};
+	return {...head, title: set.name, caption: m.was ?? null, lit: false};
 }
 
 /** What a pump that is simply done says: its XP, or how many moves it was. */
@@ -195,18 +219,28 @@ function levelLine(bar, to, xp) {
 	};
 }
 
-/** The page's foot and its main action: Done, or where a pump goes back to; in the browser, while its `play` topic
- * offers Save here (its first
- * pump's Result; docs/plan.md slice 63, "Save your progress") and this is a Result the offer counts (the pump's
- * `ended_done`, the desk's: a move done, never felt unwell's calm end or a pump that ended before a move ran;
- * questpump-web `Play::seen` reads the same), Save your progress as the main action, which
- * puts the offer away, ends the first five minutes where they stand (their Hero step would cover the Email page),
- * continues and opens the Email page in the Menu on its Save flow (`save`), with Not now over it, which puts it
- * away and continues. The desktop app publishes no `play` topic. */
+/** The foot of a friend's link: Send yours, the player's own count as a link back (lib/beat.js), as the main action,
+ * and Done under it. */
+function friendFoot(pump, set) {
+	const send = button("qp-primary-button", t("beat.send"),
+		() => heard(sendTurn(set).then((copied) => copied && done.say(t("beat.copied")))));
+	const done = saysDone(send);
+	return {under: button("qp-quiet-button", continueWords(pump), () => heard(intent("pump.continue"))), press: send};
+}
+
+/** The page's foot, its main action (`press`) and the quiet word over or under it: a friend's link's own
+ * (`friendFoot`) once a set of it counts; else Done, or where a pump goes back to; in the browser, while its `play`
+ * topic offers Save here (its first pump's Result, never a friend's link's, whose offer waits for Pump home; docs/plan.md
+ * slice 63, "Save your progress") and this is a Result the offer counts (the pump's `ended_done`, the desk's: a move
+ * done, never felt unwell's calm end or a pump that ended before a move ran; questpump-web `Play::seen` reads the
+ * same), Save your progress as the main action, which puts the offer away, ends the first five minutes where they stand
+ * (their Hero step would cover the Email page), continues and opens the Email page in the Menu on its Save flow
+ * (`save`), with Not now over it, which puts it away and continues. The desktop app publishes no `play` topic. */
 function footOf(pump) {
-	if (get("play")?.offer !== "result" || !pump.ended_done) {
-		return {words: [], press: button("qp-primary-button", continueWords(pump),
-			() => heard(intent("pump.continue")))};
+	const set = pump.ended_done ? ownSet(pump) : null;
+	if (set) return friendFoot(pump, set);
+	if (get("play")?.offer !== "result" || !pump.ended_done || fromFriend(pump)) {
+		return {press: button("qp-primary-button", continueWords(pump), () => heard(intent("pump.continue")))};
 	}
 	const save = button("qp-primary-button", t("menu.sync.save.title"), () => {
 		const first = () => (get("welcome")?.step ? intent("welcome.done") : null);
@@ -216,7 +250,7 @@ function footOf(pump) {
 	const later = button("qp-quiet-button", t("menu.sync.notnow"), () => {
 		heard(intent("play.later").then(() => intent("pump.continue")));
 	});
-	return {words: [later], press: save};
+	return {over: later, press: save};
 }
 
 /** The Legendary moment over the Result (2026-10-09; the phones' pump.legendary, the game's Sheet.Legend): a Window
@@ -673,14 +707,14 @@ export function done(pump, topic, ctx) {
 		};
 	}
 	const share = trip ? trip.share : head.share ? () => openShare(head.share()) : null;
-	const foot = trip ? {words: [], press: trip.press} : footOf(pump);
+	const foot = trip ? {press: trip.press} : footOf(pump);
+	const quiet = (el) => el && h("div", {class: "qp-pump-words qp-words-row"}, el);
 	const el = h("div", {class: "qp-pump-stage qp-axis qp-result"},
 		h("header", {class: "qp-pump-head"}, h("span", {class: "qp-pump-gap"}),
 			share ? h("qp-round-button", {icon: "share", "on:click": share}) : null),
 		h("div", {class: "qp-pump-body"}, stage.el),
-		h("footer", {class: "qp-pump-foot"}, foot.words.length
-			? h("div", {class: "qp-pump-words qp-words-row"}, ...foot.words) : null,
-		h("div", {class: "qp-pump-press"}, foot.press)));
+		h("footer", {class: "qp-pump-foot"}, quiet(foot.over), h("div", {class: "qp-pump-press"}, foot.press),
+			quiet(foot.under)));
 	if (plays) stage.el.addEventListener("click", () => heard(intent("pump.land")), {once: true});
 	// the Legendary moment of each orange or gold step, one a Continue (`pump.legend`, the row's index)
 	const legend = legendWindow();

@@ -94,9 +94,10 @@ export function tabOf(root) {
 	return host?.bar.tabs?.[root] ?? null;
 }
 
-/** Whether a pump covers the window (a moment that waits for the pump's end, the best day's, asks). */
+/** Whether a pump covers the window (a moment that waits for the pump's end, the best day's, asks), or in the browser
+ * the page of a friend's link, which starts one (web/first.js holds the pages under it inert). */
 export function covered() {
-	return Boolean(covering);
+	return Boolean(covering) || Boolean(host?.inert);
 }
 
 /** Whether `view` is the view in front: the last page over a pump's cover, else the pump, else the top page of the

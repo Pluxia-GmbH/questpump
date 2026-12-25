@@ -4,8 +4,9 @@
 //! as before. The account comes when the player asks for it, never in silence: the first pump's Result carries "Save
 //! your progress" as its main action with "Not now" beside it (each puts the offer away, `play.later`); until the
 //! progress is saved Pump home shows "Not saved" from that Result on, which opens it; and Pump home's card asks once
-//! more after the first record beaten or on the third game day, so Save is offered at most twice. What the browser
-//! kept is `play.json` in the data folder.
+//! more after the first record beaten or on the third game day, so Save is offered at most twice. A first Result that
+//! came through a friend's link has Send yours as its main action, so its offer is Pump home's card, after it.
+//! What the browser kept is `play.json` in the data folder.
 //!
 //! Each Result comes from the desk's own `pump` topic as the page's sink sends it (`Play::seen`, queued and taken
 //! after the door's call, `Play::take`), so the desk needs no hook of the browser's: a pump whose topic shows its
@@ -62,6 +63,10 @@ struct Kept {
 	last: Option<String>,
 	/// Pump home's later card was offered.
 	asked_again: bool,
+	/// Pump home's card waits for its answer (Save or Not now): kept, so a page closed or loaded again before it still
+	/// asks.
+	#[serde(default)]
+	home: bool,
 	/// In an account the player holds a way back into.
 	saved: bool,
 	/// Keep your key's Done was pressed.
@@ -92,10 +97,12 @@ struct Topic {
 	phones: bool,
 }
 
-/// A Result the `pump` topic showed: its pump and whether a record was beaten in it.
+/// A Result the `pump` topic showed: its pump, whether a record was beaten in it and whether a friend's link
+/// started it (`from`'s place).
 struct Shown {
 	pump: String,
 	record: bool,
+	friend: bool,
 }
 
 thread_local! {
@@ -122,7 +129,11 @@ impl Play {
 			.and_then(|bytes| serde_json::from_slice(bytes).map_err(|e| log::warn!("web: {FILE}: {e}")).ok())
 			.unwrap_or_default();
 		// the first Result offers Save: the topic says so before it shows, since the Result draws from the pump's topic
-		let offer = (kept.first_day.is_none() && !kept.saved).then_some(Offer::Result);
+		let offer = match (kept.saved, kept.first_day) {
+			(true, _) => None,
+			(false, None) => Some(Offer::Result),
+			(false, Some(_)) => kept.home.then_some(Offer::Home),
+		};
 		let play = Self { kept, offer, phones, publisher, zone: Zone::new(imports::offset_at) };
 		play.publish();
 		play
@@ -160,16 +171,17 @@ impl Play {
 		let record = result.get("rows").and_then(Value::as_array).is_some_and(|rows| {
 			rows.iter().any(|row| row.pointer("/reward/kind").and_then(Value::as_str) == Some("record"))
 		});
-		SHOWN.with_borrow_mut(|shown| shown.push(Shown { pump: id.to_owned(), record }));
+		let friend = pump.pointer("/from/place").and_then(Value::as_str) == Some("friend");
+		SHOWN.with_borrow_mut(|shown| shown.push(Shown { pump: id.to_owned(), record, friend }));
 	}
 
 	/// Takes the Results `seen` noted at `now` (unix seconds): the first, which offered Save as it showed, starts "Not
-	/// saved"; a later one, with a record beaten or on the third game day from the first's, offers Pump home's card
-	/// once.
+	/// saved", and moves its offer to Pump home's card when a friend's link started it; a later one, with a record
+	/// beaten or on the third game day from the first's, offers Pump home's card once.
 	pub fn take(&mut self, now: i64) {
 		let shown = SHOWN.with_borrow_mut(std::mem::take);
 		let mut changed = false;
-		for Shown { pump, record } in shown {
+		for Shown { pump, record, friend } in shown {
 			if self.kept.saved || self.kept.last.as_deref() == Some(pump.as_str()) {
 				continue;
 			}
@@ -177,7 +189,13 @@ impl Play {
 			changed = true;
 			let today = self.zone.game_day_start(now);
 			match self.kept.first_day {
-				None => self.kept.first_day = Some(today),
+				None => {
+					self.kept.first_day = Some(today);
+					if friend {
+						self.offer = Some(Offer::Home);
+						self.kept.home = true;
+					}
+				}
 				Some(first) if !self.kept.asked_again => {
 					// a first Result left without its Save or Not now offers nothing more
 					if self.offer == Some(Offer::Result) {
@@ -187,6 +205,7 @@ impl Play {
 					if record || day >= AGAIN_DAY {
 						self.kept.asked_again = true;
 						self.offer = Some(Offer::Home);
+						self.kept.home = true;
 					}
 				}
 				Some(_) => {}
@@ -213,6 +232,7 @@ impl Play {
 		(self.kept.saved, self.kept.key, self.kept.back) = (saved, key, back);
 		if saved {
 			self.offer = None;
+			self.kept.home = false;
 		}
 		self.keep();
 		self.publish();
@@ -224,9 +244,15 @@ impl Play {
 	/// An intent this area does not know, or one whose arguments do not read.
 	pub fn intent(&mut self, intent: &Intent) -> Result<(), String> {
 		match intent.kind() {
-			"play.later" => self.offer = None,
+			"play.later" => {
+				self.offer = None;
+				if std::mem::take(&mut self.kept.home) {
+					self.keep();
+				}
+			}
 			"play.done" => {
 				self.offer = None;
+				self.kept.home = false;
 				self.kept.key = true;
 				self.keep();
 			}

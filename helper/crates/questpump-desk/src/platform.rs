@@ -515,7 +515,7 @@ pub trait Platform: 'static {
 		let _ = (board, game, resting);
 	}
 
-	/// A pump's Result was put away: "Remind me once a day?" may be due.
+	/// A pump's Result was put away: "Same time tomorrow?" may be due.
 	fn reminder_offer_due(&mut self) {}
 
 	/// A step's card opened in the Book's trees, with its Start's refused reason: the anonymous counts.

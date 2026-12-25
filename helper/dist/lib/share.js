@@ -6,16 +6,18 @@
 // puts it on the clipboard (a ClipboardItem whose PNG is promised inside the click). The window opens over whatever
 // asks for it, and a pump that starts while it is open closes it: `openShare(card)`, card {kind: "record" | "unlock",
 // key (the move's figure key), name (the move's words), title, meta, quality (1 Starter … 7 Artifact), qualityWord,
-// step, record and seconds (a record's)}; since the Saga (2026-10-15) a day's {kind: "day", day, ctx} (its Saga card
-// and Quest Bill) and a week's {kind: "week", day, ctx}; since slice 45 the streak card's (`streakCard(days,
-// milestone)`: {kind: "streak", days, milestone, best, tokens, day, character, tint}), and a day's Reel,
-// its layers drawn here (`reelLayers`) and made in Rust (lib/reel.js), with Copy video and Save video in place of
-// Copy image and Save image; since slice 51 the timed pump card (`expeditionCard(...)`: {kind: "expedition", minutes,
-// place, scene, moves, records, colour, record, longest, streak, day, character, tint}), and the streak card's faces
-// with it, drawn on a hand-painted scene with one true headline and, from questpump.com's standing (the `standing`
-// topic, asked as the window opens), the rarity line (`drawScene`; the streak's sticker stays the Saga's).
+// step, record and seconds (a record's, whose window has Let a friend try it under its buttons)}; since the Saga
+// (2026-10-15) a day's {kind: "day", day, ctx} (its Saga card and Quest Bill) and a week's {kind: "week", day, ctx};
+// since slice 45 the streak card's (`streakCard(days, milestone)`: {kind: "streak", days, milestone, best, tokens, day,
+// character, tint}), and a day's Reel, its layers drawn here (`reelLayers`) and made in Rust (lib/reel.js), with Copy
+// video and Save video in place of Copy image and Save image; since slice 51 the timed pump card (`expeditionCard(...)`:
+// {kind: "expedition", minutes, place, scene, moves, records, colour, record, longest, streak, day, character, tint}),
+// and the streak card's faces with it, drawn on a hand-painted scene with one true headline and, from questpump.com's
+// standing (the `standing` topic, asked as the window opens), the rarity line (`drawScene`; the streak's sticker stays
+// the Saga's).
 
 import {ART} from "../art/art.js";
+import {sendTurn} from "./beat.js";
 import {callBytes, get, intent, subscribe} from "./bridge.js";
 import {t} from "./copy.js";
 import {milestoneWords, streakYears} from "./fanfare.js";
@@ -2173,6 +2175,11 @@ export function openShare(card) {
 	};
 	const copy = h("qp-secondary-button", {label: t("share.copy"), "on:click": () => (reeling() ? copyReel() : copyImage())});
 	const save = h("qp-primary-button", {label: t("share.save"), "on:click": () => (reeling() ? saveReel() : saveImage())});
+	// a record's card also goes to a friend (lib/beat.js): a link that opens the move with the record, never the picture
+	const friend = card.kind !== "record" ? null : h("qp-quiet-button", {label: t("beat.share"), "on:click": () => {
+		sendTurn({key: card.key, name: card.name, number: card.record, hold: card.seconds})
+			.then((copied) => say(copied ? t("beat.copied") : ""), console.error);
+	}});
 	// the Reel: its preview, its words and its buttons by the state of the reel this window asked for
 	const showReel = () => {
 		if (!reeling()) return;
@@ -2367,7 +2374,7 @@ export function openShare(card) {
 	const win = h("qp-window", {heading: t("share.title"), class: "qp-share-window"});
 	win.content.append(h("div", {class: "qp-share"}, preview, h("div", {class: "qp-share-choices"}, cardRow.el,
 		formatRow.el, soundRow.el, styleRow.el)), h("div", {class: "qp-share-foot"}, status,
-		h("div", {class: "qp-share-actions"}, copy, save)));
+		h("div", {class: "qp-share-actions"}, copy, save), friend));
 	// the pump it was opened over (a Result's Share), none from a page
 	const over = get("pump")?.pump?.id ?? null;
 	let ousted = false;

@@ -60,6 +60,12 @@ info:
     landing page, below); any other path is a 404, counted nowhere. `play` is play.questpump.com's own (docs/plan.md
     slice 63, the funnel of 2026-11-06): its "Get QuestPump for your computer" opens `/from/play`, so the browser's
     last step counts as a source and lands on the home page, whose gold primary is the visitor's own download.
+    `turn-open` and `turn-set` are a friend's link's (slice 78, `https://play.questpump.com/turn/<move>#<number>`):
+    its page counts the first as it shows and the second as the first set of the pump it started is saved
+    (`web/first.js`, `count`), each once a visit, by a `fetch` that follows no redirect and sends no cookie. The answer
+    is the same 302 as a click's, with no leave to read it, so the browser hides it from the page once the count is
+    made. Neither says the move, the number or the player: the address's fragment never reaches a server, and the
+    `Referer` is the host alone. QuestPump on a phone or a computer opens its own Ready view and counts neither.
 
     **The landing page** (2026-12-11). A link whose words promise one page of the site names it in `to`:
     `/from/long-push?to=/ladders/push` counts the source `long-push` exactly as `/from/long-push` does and sends the

@@ -811,7 +811,7 @@ jobs:
             --phone-apps "$PHONE_APPS" --repo "$GITHUB_REPOSITORY" --merged feed/QuestPump-addon-v2.zip \
             --out feed/addon-v2.json
       - name: The Tauri CLI, pinned to the tauri crate's version
-        run: npm install -g @tauri-apps/cli@2.13.0
+        run: npm install -g @tauri-apps/cli@2.13.1
       - name: Signed with the updater's key
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}

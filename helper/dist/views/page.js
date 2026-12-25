@@ -55,26 +55,38 @@ export function say(line, text, event = null) {
 	line.hidden = !text;
 }
 
-/** How long Copy says Copied. */
-const COPIED_MS = 3000;
+/** How long a button says what its press did. */
+const SAID_MS = 3000;
+
+/** A button that says what its press did in place of its own words (Copy's Copied, Send yours' Link copied): `say` for
+ * three seconds, heard as it is said; `stop` keeps it from changing back. */
+export function saysDone(button) {
+	const own = button.label;
+	let reset = null;
+	const stop = () => clearTimeout(reset);
+	return {
+		say(words_) {
+			button.label = words_;
+			announce(words_);
+			stop();
+			reset = setTimeout(() => {
+				button.label = own;
+			}, SAID_MS);
+		},
+		stop,
+	};
+}
 
 /** Copy for a code the view holds (the restore code, Link a device's link code): the code on the clipboard, then
  * Copied for three seconds, heard as it is said; disabled while `set` gives it none. Its timer stops with the view. */
 export function copyButton(view) {
 	let text = "";
-	let reset = null;
 	const button = h("qp-secondary-button", {label: t("menu.restore.copy")});
+	const done = saysDone(button);
 	button.addEventListener("click", () => {
-		navigator.clipboard.writeText(text).then(() => {
-			button.label = t("menu.restore.copied");
-			announce(button.label);
-			clearTimeout(reset);
-			reset = setTimeout(() => {
-				button.label = t("menu.restore.copy");
-			}, COPIED_MS);
-		}, console.error);
+		navigator.clipboard.writeText(text).then(() => done.say(t("menu.restore.copied")), console.error);
 	});
-	view.stops.push(() => clearTimeout(reset));
+	view.stops.push(done.stop);
 	return {
 		button,
 		set(value) {

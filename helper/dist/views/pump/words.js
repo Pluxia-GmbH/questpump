@@ -3,6 +3,7 @@
 // the computer's digit grouping, a weight in kg from its tenths). The game's own words come from Rust already filled
 // in, but for a count typed with a weight, whose amounts these fill in.
 
+import {beatValue} from "../../lib/beat.js";
 import {t} from "../../lib/copy.js";
 import {kg} from "../../lib/format.js";
 import {rewardWords} from "../../kit/qp-reward-row.js";
@@ -109,8 +110,9 @@ function mostFact(m) {
 
 /** The line under the goal before Start (the iPhone's PumpGoal.facts): what the number counts, the weight planned, the
  * record: "reps or more with 11 kg · record 10 kg × 12", "each side · record 0:45", a max set's "up to 25 clean reps",
- * a steady move's pace in words. */
-export function goalFacts(m) {
+ * a steady move's pace in words. On the move a friend's link opened, `beat`, the friend's number (lib/beat.js),
+ * stands in the record's place: "up to 25 clean reps · Your friend: 18". */
+export function goalFacts(m, beat = null) {
 	const side = m.sides ? t("kit.stage.side") : null;
 	const asked = {
 		goal: () => (m.sides ? t("kit.stage.reps.side") : t("kit.stage.reps")),
@@ -121,7 +123,8 @@ export function goalFacts(m) {
 	}[m.target.kind]?.();
 	const load = m.load?.plan == null ? null
 		: t(m.load.each ? "kit.stage.load.each" : "kit.stage.load", {kg: kg(m.load.plan)});
-	return facts([asked, load].filter(Boolean).join(" "), recordFact(m));
+	return facts([asked, load].filter(Boolean).join(" "),
+		beat == null ? recordFact(m) : t("beat.ready", {value: beatValue(beat, m.hold)}));
 }
 
 /** The line under the number while the move runs, and under its count as it is set (the iPhone's PumpGoal.running): the

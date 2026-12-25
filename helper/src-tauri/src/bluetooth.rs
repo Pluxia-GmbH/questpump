@@ -9,8 +9,9 @@
 //! commands on its control point (0x2AD9), one procedure at a time. A device the system keeps connected advertises
 //! nothing (a strap Windows paired), so a free slot also asks the system for its connected devices of the slot's kind.
 //! A device that drops, or a strap that sends no usable reading for `SILENT`, is let go: disconnected, then the
-//! peripherals forgotten (btleplug keeps a let-go device's old handle on macOS, which would read nothing when the
-//! device comes back), so the scan finds it again. Forgetting cancels every connection on macOS, so there, while the
+//! peripherals forgotten (on macOS btleplug before 0.13.7 kept a let-go device's old handle, which read nothing when
+//! the device came back; no strap or pad has shown yet that 0.13.7, which joins it again, needs no forgetting), so the
+//! scan finds it again. Forgetting cancels every connection on macOS, so there, while the
 //! other slot holds a device, the let-go one is only disconnected, and should it come back first, the other is let go
 //! too (at most once a minute, once in five for a strap let go for its silence), the peripherals forgotten, and both
 //! attach again; Windows forgets at once. Refused Bluetooth or a missing adapter stops only this task, a slot no longer
@@ -388,8 +389,8 @@ struct Scan<'a> {
 	want: Want,
 	strap: Slot,
 	pad: Slot,
-	/// Devices let go on macOS while the other slot held one, so the peripherals were not forgotten: their old handles
-	/// read nothing once they come back, and btleplug announces them again only by a name (`kind_for`).
+	/// Devices let go on macOS while the other slot held one, so the peripherals were not forgotten (the module's
+	/// doc). One can be announced again before its services are known (`kind_for`).
 	stale: HashMap<PeripheralId, Stale>,
 	/// The last bounce (`bounce`).
 	bounced: Option<Instant>,
@@ -517,7 +518,7 @@ impl Scan<'_> {
 
 	/// Lets a slot's device go: its task ends, and the device is disconnected (`release`), then the peripherals are
 	/// forgotten. On macOS only while the other slot holds no device, because there forgetting cancels every connection
-	/// (btleplug 0.13.3 `corebluetooth/internal.rs`); otherwise the device is stale until the next forgetting, and its
+	/// (btleplug 0.13.7 `corebluetooth/internal.rs`); otherwise the device is stale until the next forgetting, and its
 	/// return bounces the other device no sooner than `wait` from now. On Windows forgetting only empties btleplug's
 	/// list of peripherals and a kept handle connects again, so it always forgets and never bounces.
 	fn let_go(&mut self, kind: Kind, disconnect: bool, wait: Duration) {
@@ -632,8 +633,7 @@ impl Scan<'_> {
 	/// Which slot takes a device found advertising `services`: the pad's for the Fitness Machine service while the pad
 	/// is wanted (a treadmill that also relays a heart rate is the pad, unless it proved to be none), else the strap's
 	/// for the heart-rate service. With no service known yet (on macOS the advertised services follow the first
-	/// sight, and a stale device, announced again only by a name, keeps the services its old handle saw, none for one
-	/// the system kept connected), a stale device goes to the slot it was in, and otherwise the scan's filter vouches
+	/// sight, a stale device's too: btleplug joins its old handle again with the services emptied), a stale device goes to the slot it was in, and otherwise the scan's filter vouches
 	/// for the service it looks for, when it looks for one only.
 	fn kind_for(&self, id: &PeripheralId, services: &[Uuid]) -> Option<Kind> {
 		let kind = if services.is_empty() {

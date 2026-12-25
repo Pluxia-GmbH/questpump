@@ -5,10 +5,10 @@
 // the system's own time fields, as the phones' Reminders page opens its pickers) and reminders a day (a window with
 // the Stepper from 1 to its most), which the reminders alone keep since slice 48 (a match's offer keeps neither), each
 // switch and row its name and its value alone (2026-10-22). Each choice asks Rust
-// (`reminders.*`) and shows the answer the topic brings, never ahead of it. Also the offer, "Remind me once a day?",
-// once Rust says it is due (`offer`), over whatever page shows once no other window stands open: Remind me turns the
-// streak reminder on; Not now and the × leave it off. Rust is told it showed (`reminders.offered`), so it never comes
-// again.
+// (`reminders.*`) and shows the answer the topic brings, never ahead of it. Also the offer, "Same time tomorrow?",
+// once Rust says it is due (`offer`: the time of the pump just done), over whatever page shows once no other window
+// stands open: Remind me at that time sets the streak reminder's time and turns it on; Not now and the × leave it off.
+// Rust is told it showed (`reminders.offered`), so it never comes again.
 
 import {intent, subscribe} from "../../lib/bridge.js";
 import {t} from "../../lib/copy.js";
@@ -146,7 +146,7 @@ let waiting = false; // waiting for another window to close
 let latest = null; // the topic as it last came
 
 function ask() {
-	if (!latest?.offer || offer) return;
+	if (latest?.offer == null || offer) return;
 	if (document.querySelector("dialog[open]")) {
 		if (!waiting) {
 			waiting = true;
@@ -157,10 +157,11 @@ function ask() {
 		}
 		return;
 	}
-	offer = h("qp-window", {heading: t("reminders.offer.title"), primary: t("reminders.offer.yes"),
+	const at = latest.offer;
+	offer = h("qp-window", {heading: t("reminders.offer.title"), primary: t("reminders.offer.at", {time: clock(at)}),
 		secondary: t("reminders.offer.no")});
 	offer.addEventListener("qp-primary", () => {
-		intent("reminders.streak", {on: true}).catch(console.error);
+		intent("reminders.time", {at}).then(() => intent("reminders.streak", {on: true})).catch(console.error);
 		offer.close();
 	});
 	offer.addEventListener("qp-secondary", () => offer.close());

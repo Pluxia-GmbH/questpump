@@ -30,6 +30,8 @@
 //! phone" while none is paired; the games found are watched from the day they are found, on the Games tab (slice 56),
 //! so no step asks for them. While a gate holds the pump back (the game with QuestPump runs, felt unwell locks pumps,
 //! the engine failed), the place step says so and its Continue goes on to done, never a pump certain to be refused.
+//! In the browser a friend's link opens its pump before any of it (slice 78), and one that ended done ends the
+//! flow (`welcome_from_friend`).
 //! Each step is kept in settings.json, so a closed window or a restart picks the flow up where it stood.
 //!
 //! **The place before the first own pump**: a player who never answered where they pump on this computer (a returning
@@ -284,6 +286,14 @@ impl<P: Platform> Desk<P> {
 		self.settings.desk.welcome = step;
 		self.save_settings();
 		self.publish_welcome();
+	}
+
+	/// A friend's link ended done (`pump_finish`): for a new player it was the first pump, so the first five
+	/// minutes are done.
+	pub(crate) fn welcome_from_friend(&mut self) {
+		if !self.settings.desk.onboarded {
+			self.onboarded(None);
+		}
 	}
 
 	/// The first five minutes done: the main window opens on Pump from now on. `found`: QuestPump found progress that

@@ -148,8 +148,8 @@ struct PumpView {
 	picks: u32,
 	/// The Result floats over the page under the pump and leaves by itself (Rapha, 2026-11-11: "The into hero is best go
 	/// with that"): a pump that ended with its result and won nothing to look at (`Earned::floats`); a level, a record,
-	/// a step, a title, a streak milestone, a calm end and an expedition's end stay a full screen until the player
-	/// leaves it (docs/design/principles.md, "Result"; the browser's Save offer too, the page's).
+	/// a step, a title, a streak milestone, a calm end, an expedition's end and a friend's link stay a full screen
+	/// until the player leaves it (docs/design/principles.md, "Result"; the browser's Save offer too, the page's).
 	floats: bool,
 	/// The armour's reaction to what the pump won, by its film's name (`Reaction::figure`), on a Result that
 	/// celebrates: none on a calm end, beside a Legendary moment to come or on an expedition's Result, where the
@@ -2599,7 +2599,8 @@ fn stage_name<P: Platform>(h: &Desk<P>, run: &Run) -> &'static str {
 }
 
 /// The pump's Result as the page shows it: an app pump's own, a catch-up's from its run once it ended whole; its
-/// streak's day against the player's goal `goal` as it stands now (`StreakDay::against`).
+/// streak's day against the player's goal `goal` as it stands now (`StreakDay::against`), with no goals to choose from
+/// after a friend's link, whose Result asks one thing, Send yours; the next pump's asks them as ever.
 fn result_of(run: &Run, goal: Option<i64>) -> Option<Earned> {
 	let mut result = if run.what.app() {
 		run.result.clone()
@@ -2609,7 +2610,13 @@ fn result_of(run: &Run, goal: Option<i64>) -> Option<Earned> {
 		let planned = run.reveal.is_some() || !run.resulted();
 		(run.stage == Stage::Done && !run.unwell && run.cut.is_none() && planned).then(|| caught_up(run))
 	}?;
-	result.streak = result.streak.map(|day| day.against(goal));
+	result.streak = result.streak.map(|day| {
+		let mut day = day.against(goal);
+		if run.by_friend() {
+			day.steps.clear();
+		}
+		day
+	});
 	Some(result)
 }
 
@@ -2700,7 +2707,7 @@ fn pump_view<P: Platform>(h: &Desk<P>, run: &Run) -> PumpView {
 		count: shown
 			.filter(|_| matches!(run.stage, Stage::Counting | Stage::Longer { .. }))
 			.map(|m| count_view(run, m)),
-		floats: run.resulted() && trip.is_none() && result.as_ref().is_some_and(Earned::floats),
+		floats: run.resulted() && trip.is_none() && !run.by_friend() && result.as_ref().is_some_and(Earned::floats),
 		reaction: result
 			.as_ref()
 			.filter(|_| run.resulted() && trip.is_none())

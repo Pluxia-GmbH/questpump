@@ -576,7 +576,7 @@ impl Host {
 				let starts = a
 					.moves
 					.into_iter()
-					.map(|m| Ok(self.start_of(Target::Move { r#move: m }, a.at)?.1))
+					.map(|m| Ok(self.start_of(Target::Move { r#move: m, friend: false }, a.at)?.1))
 					.collect::<Result<Vec<Start>, EngineError>>()?;
 				json(&starts)
 			}

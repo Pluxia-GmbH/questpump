@@ -4643,12 +4643,24 @@ end
 -- through ns.RungMove).
 -- One rung row per strength, hold and cardio ladder that holds a move and has a rung at or under the start step; a
 -- pose ladder starts on rung 1 without one, and so do the pull-up and the side below step 4 (no colour is given there).
-function ns.StartRows(experience, f, ts)
+-- `friend`: the move of a friend's link that opened the player's first pump (slice 78, 2026-12-25), whose own ladder
+-- starts on that move's rung where it lies above the start step and at or under friend_step (5: the push-up, the side
+-- plank, the wall sit), so "Your turn" starts the friend's move; its first max set places the ladder as any first set
+-- does, down too (placement_low). Every other ladder keeps the experience's step, and a move further up starts nothing
+-- early.
+function ns.StartRows(experience, f, ts, friend)
 	local rows = {}
 	local step = C.start_rung[experience or "none"] or C.start_rung.none
+	local fm = friend and ns.Library[friend]
+	local asked = fm and fm.ladder and STRENGTH[fm.ladder] and ns.Passes(friend, f)
+		and fm.rung <= (ns.RungAtStep(fm.ladder, C.friend_step) or 0) and fm or nil
 	for ladder = 1, ns.LADDER_MAX do -- by id, as the phone cores write them
 		local r = ns.Ladders[ladder] and ns.StartRung(ladder, experience)
-		if not r or POSE[ladder] or ns.HeldTop(ladder) == 0 or not ns.RungAtStep(ladder, step) then
+		if not r or POSE[ladder] or ns.HeldTop(ladder) == 0 then
+			r = nil
+		elseif asked and asked.ladder == ladder and asked.rung > r then
+			r = asked.rung
+		elseif not ns.RungAtStep(ladder, step) then
 			r = nil
 		elseif ladder ~= ns.CARDIO then
 			local _, at = ns.RungMove(ladder, r, f)

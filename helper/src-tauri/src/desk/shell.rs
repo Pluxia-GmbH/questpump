@@ -61,7 +61,7 @@ pub(crate) enum Out {
 	OfferTaken(String),
 	/// The streak's board Pump home drew: the reminders' tray line.
 	Board { board: Board, game: bool, resting: bool },
-	/// A Result was put away: "Remind me once a day?" may be due.
+	/// A Result was put away: "Same time tomorrow?" may be due.
 	ReminderOfferDue,
 	/// A step's card opened, with its Start's refused reason: the counts.
 	TreeCard(Option<String>),

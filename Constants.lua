@@ -229,7 +229,7 @@ ns.C = {
 	-- under the first of path_units, in weeks under the second, in months under the third, else in years
 	path_climbs = 2, path_units = { 14, 56, 730 },
 	rung_down = { under_lo = 2, under_half_lo = 1 },
-	placement_idle_days = 14, start_rung = { none = 2, some = 3, training = 4 }, placement_low = 5,
+	placement_idle_days = 14, start_rung = { none = 2, some = 3, training = 4 }, friend_step = 5, placement_low = 5,
 	censor_s = 90,
 	-- input validation: really_record is 2 × the record, 1.5 × once the record is 15 or more
 	max_reps = 100, max_seconds = 300, really_placement = 2, really_record = { low = 2, high = 1.5, from = 15 },
@@ -439,9 +439,13 @@ ns.C = {
 	-- addon reads none): a watched game away for less than phone_rejoin_s keeps its session, a session shorter than the
 	-- player's Shortest session (its default and its most in minutes) offers nothing, a game's minutes per match before
 	-- any answer and the answers its guess takes the median of, the most matches the "Good game!" sheet counts, and the
-	-- minutes Pump first's "Open for 15 minutes" opens an app that waits for today's pump
+	-- minutes Pump first's "Open for 15 minutes" opens an app that waits for a pump; since 2026-12-25 (slice 78) Pump
+	-- first asks three times a day: from the game day's turn, from pump_first_midday_min and from pump_first_evening_min
+	-- (minutes of the local day), and a set opens the apps until the first of those that lies pump_first_lead_min or
+	-- more after it, so no set opens them for less
 	phone_rejoin_s = 120, phone_min_default_min = 10, phone_min_max_min = 60, phone_match_guess_min = 20,
 	phone_match_answers = 5, phone_matches_max = 9, pump_first_open_min = 15,
+	pump_first_midday_min = 720, pump_first_evening_min = 1080, pump_first_lead_min = 120,
 	-- the sheet imports (slice 44), exported for the phones as the links' are: a pasted, scanned, linked or shared text
 	-- longer than import_max_chars characters, one that unpacks past import_max_unpacked bytes, or one whose CBOR
 	-- decodes to more than import_max_items items, is refused, on every way in; the game reads import_max_chars alone,

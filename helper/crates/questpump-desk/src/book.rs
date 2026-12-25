@@ -27,7 +27,9 @@
 //! quest, slot, value?, load?, answer?, confirm?}` (Correct a count's Save, slice 44: the set named by its row's time,
 //! quest, slot and move corrected to `value` at `load` or to a pose's `answer`, checked as the count step checks a
 //! count, "Is that right?" once and its Yes `confirm`; refused while a pump is on screen or the engine folds; its
-//! outcome is the `book.correct` topic's, by the page's `seq`), `book.card {refused?}` (a step's card opened: the counts' `tree_day` takes the card and,
+//! outcome is the `book.correct` topic's, by the page's `seq`), `book.friend {move}` (a friend's link stands on the
+//! browser's page, slice 78: the `book.friend` topic says from then on what it starts, `{move, start}`, read again as
+//! the Book is), `book.card {refused?}` (a step's card opened: the counts' `tree_day` takes the card and,
 //! where its Start was refused or greyed, the reason: setup, off, game or reading),
 //! `share.style {style}` (the share card's style), `share.card {card}` (the day's card, saga or bill) and
 //! `share.format {format}` (story, post, square or sticker; the Saga, 2026-10-15), each kept on this computer. The
@@ -57,10 +59,11 @@ use super::seams::StoreMark;
 use crate::settings::{ShareCard, ShareFormat, ShareStyle};
 use crate::{Desk, Intent, Platform};
 
-/// The Book's topics, and Correct a count's outcome (slice 44).
+/// The Book's topics, Correct a count's outcome (slice 44) and what a friend's link starts (slice 78).
 const WORDS: &str = "book.words";
 const BOOK: &str = "book";
 const CORRECT: &str = "book.correct";
+const FRIEND: &str = "book.friend";
 /// The clear rows the Book writes, as the log names them (`Desk::keep_own`).
 const CLEAR_ROW: &str = "record cleared"; // copy-lint: not shown (a log line's words)
 const RESTART_ROW: &str = "ladder started over"; // copy-lint: not shown (a log line's words)
@@ -575,6 +578,8 @@ pub struct BookLog {
 	pages: Vec<u16>,
 	/// Correct a count as the loop runs it.
 	correct: Correcting,
+	/// The move of the friend's link the page shows (`book.friend`).
+	friend: Option<u16>,
 	pub seen: Seen,
 	pub sheets: Sheets,
 	pub log: LogState,
@@ -703,6 +708,13 @@ struct BookTopic {
 	chart: Option<LadderChart>,
 }
 
+/// What a friend's link starts (`book.friend`): its move and the start its button runs, the move's own with `friend`.
+#[derive(Serialize)]
+struct FriendTopic {
+	r#move: u16,
+	start: Start,
+}
+
 impl<P: Platform> Desk<P> {
 	/// The highest quality (1 Starter … 7 Artifact) of a step any ladder holds, the step now or one held under it or
 	/// reached before a rung down, as the colours card counted them until it went on 2026-11-02 (`standing`'s
@@ -748,6 +760,7 @@ impl<P: Platform> Desk<P> {
 		if !self.engine_ready() {
 			return;
 		}
+		self.book_friend();
 		if self.book_log.asking {
 			self.book_log.again = true;
 			return;
@@ -828,6 +841,24 @@ impl<P: Platform> Desk<P> {
 					helper.book_refresh();
 				}
 				helper.book_publish();
+			},
+		);
+	}
+
+	/// What the friend's link on the page starts now, by its own target (`Target::Move`'s `friend`), which no move's
+	/// `start` in the Book is asked with: a call of its own, so the page never waits for a whole Book more.
+	fn book_friend(&mut self) {
+		let Some(mv) = self.book_log.friend.filter(|_| self.engine_ready()) else { return };
+		let at = self.p.now_ms().div_euclid(1_000);
+		self.engine_call(
+			move |engine| engine.start(Target::Move { r#move: mv, friend: true }, at),
+			move |helper, answer| {
+				// a call that failed names no start, so the page offers the visitor's own step
+				let start = answer.unwrap_or_else(|e| {
+					log::warn!("book: the engine did not say what a friend's link starts: {e}");
+					Start::default()
+				});
+				helper.publisher.publish(FRIEND, &FriendTopic { r#move: mv, start });
 			},
 		);
 	}
@@ -981,6 +1012,11 @@ impl<P: Platform> Desk<P> {
 				self.book_page(mv, shown);
 			}
 			"book.correct" => self.correct(intent)?,
+			"book.friend" => {
+				let mv = number("move").and_then(|m| u16::try_from(m).ok()).ok_or("book.friend: move")?;
+				self.book_log.friend = Some(mv);
+				self.book_friend();
+			}
 			"book.card" => {
 				// a step's card opened: the count of the cards opened and of a refused or greyed Start's reason
 				// (`tree_day`)
