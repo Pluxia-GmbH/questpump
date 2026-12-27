@@ -1454,7 +1454,7 @@ impl Reveal {
 fn turn_share(from: Point, to: Point) -> Option<f64> {
 	let (start, end) = (from.place(), to.place());
 	let edge = end.floor();
-	(edge > start && end > start).then(|| (edge - start) / (end - start))
+	(edge > start && end > start).then_some((edge - start) / (end - start))
 }
 
 /// A count as the game's count step writes it (`Sheet.Amount`): a hold's seconds ("45 s"), else the number.

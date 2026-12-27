@@ -498,7 +498,8 @@ What the releases need, set up once in Pluxia-GmbH/questpump (each marked set or
     helper's updates and the add-on's feed.
   - `APPLE_CERTIFICATE`: the "Developer ID Application: Pluxia GmbH (PQFUQJH377)" certificate with its private key as a
     `.p12`, in base64; `APPLE_CERTIFICATE_PASSWORD`: the `.p12`'s password. `tools/signing/export-identity.swift`
-    exports that one identity from the login keychain (and again after the renewal before 2027-02-01).
+    exports that one identity from the login keychain, and again after each renewal, then by the new certificate's
+    SHA-1, since it has the old one's name (the tool lists both).
   - `APPLE_API_KEY`, `APPLE_API_ISSUER`, `APPLE_API_KEY_P8`: the App Store Connect team key for notarisation, from
     Secret Manager's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY` (the `.p8` in base64).
   - `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_TENANT_ID`: an app registration with the role "Artifact Signing

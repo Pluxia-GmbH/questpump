@@ -299,14 +299,22 @@ def _multiply_by(nt, col, fac_socket, lo, hi):
 
 # ================================================================ materials
 
+# The edge light (David, 2026-12-24, "yes C."): a pale light from behind the armour, upper left as the camera sees it
+# whatever the camera's angle, that lifts the plates' dark side off the dark card. It falls on the armour alone, weaker
+# on its leather: never on the cloth (its colour is the class's), and never on a held item, which it drew a cold line
+# along, or a prop. Its share of the screened colour; where from (camera space); its colour
+EDGE_LIGHT, EDGE_FROM, EDGE_COLOUR = 0.80, (-0.86, 0.50, 0.0), "#a9c4ec"
+
+
 def mat_toon(name, pal, spec_amt=1.0, spec_rough=0.22, band_amt=0.35, edge_amt=0.55, rim_amt=0.30,
              rim="#9fc2ff", wear=0.07, grad=(0.70, 1.12), bands=(0.18, 0.30, 0.66), soft=0.025, scratches=0.5,
-             cavity=0.62):
+             cavity=0.62, edge_light=0.0):
     """Painted plate for EEVEE, emission out (exact palette under Standard):
     Lambert value -> 4 flat bands (reflected shadow, core shadow, mid, lit) x the painted per-plate gradient
     ('grad' attribute) x a top light from the normal x brush mottling; + one hard specular shape (a sharp Glossy
     through Shader to RGB, stepped), + a painted chrome horizon line, + polished edges (GN 'edge'), + light
-    scratches, + a cool rim on the lit side. Clamped to 1 so only real emitters pass the bloom threshold."""
+    scratches, + a cool rim on the lit side, + the edge light. Clamped to 1 so only real emitters pass the bloom
+    threshold."""
     S, C, M, Li, H = (hexc(h) for h in pal)
     m, nt, out = _new_mat(name)
     N, L = nt.nodes.new, nt.links.new
@@ -410,6 +418,27 @@ def mat_toon(name, pal, spec_amt=1.0, spec_rough=0.22, band_amt=0.35, edge_amt=0
     L(col, _sock(ra, "A"))
     L(rm.outputs[0], _sock(ra, "Factor"))
     col = _sock(ra, "Result", True)
+    # the edge light: a hard band where a plate faces it and turns away from the camera
+    if edge_light:
+        vt = N("ShaderNodeVectorTransform")
+        vt.vector_type, vt.convert_from, vt.convert_to = "NORMAL", "WORLD", "CAMERA"
+        L(_sock(geo, "Normal", True), _sock(vt, "Vector"))
+        toward = N("ShaderNodeVectorMath")
+        toward.operation = "DOT_PRODUCT"
+        toward.inputs[1].default_value = Vector(EDGE_FROM).normalized()
+        L(_sock(vt, "Vector", True), toward.inputs[0])
+        faces = _maprange(nt, 0.82, 0.85, 0.0, edge_light)
+        L(_sock(toward, "Value", True), _sock(faces, "Value"))
+        turned = _maprange(nt, 0.30, 0.34, 0.0, 1.0)
+        L(_sock(lw, "Facing", True), _sock(turned, "Value"))
+        share = _math(nt, "MULTIPLY")
+        L(_sock(faces, "Result", True), share.inputs[0])
+        L(_sock(turned, "Result", True), share.inputs[1])
+        ea = _mix(nt, "SCREEN", clamp=True)
+        _sock(ea, "B").default_value = (*hexc(EDGE_COLOUR), 1)
+        L(col, _sock(ea, "A"))
+        L(share.outputs[0], _sock(ea, "Factor"))
+        col = _sock(ea, "Result", True)
     e = N("ShaderNodeEmission")
     L(col, _sock(e, "Color"))
     L(_sock(e, "Emission", True), _sock(out, "Surface"))
@@ -506,9 +535,9 @@ def mat_stone(name, shadow, lit, hi, speck=0.10, scale=3.0, lift=0.0):
 
 
 def palette(class_rgb):
-    M = {k: mat_toon(f"qp_{k}", v) for k, v in PAL.items()}
+    M = {k: mat_toon(f"qp_{k}", v, edge_light=EDGE_LIGHT) for k, v in PAL.items()}
     M["leather"] = mat_toon("qp_leather", PAL["leather"], spec_amt=0.0, band_amt=0.05, edge_amt=0.15, rim_amt=0.1,
-                            scratches=0.0)
+                            scratches=0.0, edge_light=0.25)
     M["cloth"] = mat_cloth("qp_cloth", class_rgb)
     M["groove"] = mat_toon("qp_groove", ("#07080d", "#05060a", "#10141f", "#1c2232", "#3a4458"), spec_amt=0.0,
                            band_amt=0.0, edge_amt=0.0, rim_amt=0.0, scratches=0.0, wear=0.0)
@@ -922,7 +951,7 @@ def build_chest(M):
             return tuple(p + n * (0.011 + 0.010 * (1 - r * r)))
         P.plate(f"medallion_{nm}", med, 20, 3, M, face="steel_dark", rim="gold", edge="gold_hi", thick=0.012,
                 bev=0.005, segs=2, roll=0.011, cyclic=True, cap="v0", inside=(0, 0, 0.175))
-        P.runes.append(("dor", (0, 0, 0.175), (sgn, 0, 0), 0.105))
+        P.runes.append(("dumbbell", (0, 0, 0.175), (sgn, 0, 0), 0.105))
     pts = [on_tube(f, a / 360.0, 0.06, 0.004) for a in (300, 325, 35, 60)]
     pts += [on_tube(f, a / 360.0, 0.72, 0.004) for a in (72, 108, 252, 288)]
     P.rivets("chest_rivets", pts, M, r=0.008)
@@ -981,7 +1010,7 @@ def build_abdomen(M):
     P.plate("buckle", lambda u, v: (0.155 + 0.008 * math.sin(math.pi * u), -bw + 2 * bw * u, -0.012 + 0.074 * v),
             4, 3, M, face="gold", rim="gold", edge="gold_hi", thick=0.014, bev=0.005, segs=2,
             inside=(0, 0, 0.02), hull=0.8)
-    P.runes.append(("hald", (0.172, 0, 0.025), (1, 0, 0), 0.058))
+    P.runes.append(("two_bars", (0.172, 0, 0.025), (1, 0, 0), 0.058))
     px, pz = HIP5["pivot"]                     # the fauld's pivot bosses, on the belt over the hips
     bosses = []
     for sgn in (-1, 1):
@@ -1135,7 +1164,7 @@ def build_pauldron(side, M, R=0.112, H=0.085, tilt=26.0, shift=0.016, drop=0.036
                                           offs=tuple(bot.translation)),
             16, 3, M, face="gold", rim="gold", edge="gold_hi", thick=0.012, bev=0.004, segs=2, cyclic=True, cap="v0",
             inside=tuple(bot.translation), hull=0.8)
-    P.runes.append(("sul", T((0, 0, 0.02)), T((0.0, 0.8, 0.55)), 0.066))
+    P.runes.append(("shield", T((0, 0, 0.02)), T((0.0, 0.8, 0.55)), 0.066))
     return P
 
 
@@ -1151,8 +1180,8 @@ def build_upper_arm(side, M):
     P.plate(f"ua_lame_{side}", tube(-0.212, -0.262, [(0, 0.066), (1, 0.064 * ke)], [(0, 0.064), (1, 0.062 * ke)],
                                     [(0, 0.068), (1, 0.066 * ke)], e=2.1, cut1=_bend(ELBOW_BEND["ua_lame"], o)),
             20, 1, M, thick=0.014, bev=0.006, roll=0.010, cyclic=True, inside=(0, 0, -0.24))
-    P.runes.append(("tal", (0, 0, -0.15), (math.cos(math.radians(60)), o * math.sin(math.radians(60)), 0), 0.078))
-    P.runes.append(("tal", (0, 0, -0.15), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.078))
+    P.runes.append(("hexagon", (0, 0, -0.15), (math.cos(math.radians(60)), o * math.sin(math.radians(60)), 0), 0.078))
+    P.runes.append(("hexagon", (0, 0, -0.15), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.078))
     return P
 
 
@@ -1234,8 +1263,8 @@ def build_forearm(side, M):
         r = 0.055 + 0.028 * 0.55 ** 1.4
         rv.append((x * (r + 0.004) / r, y * (r + 0.004) / r, z - 0.004))
     P.rivets(f"cuff_rivets_{side}", rv, M, r=0.0075)
-    P.runes.append(("orn", (0, 0, -0.105), (math.cos(math.radians(62)), o * math.sin(math.radians(62)), 0), 0.078))
-    P.runes.append(("orn", (0, 0, -0.105), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.078))
+    P.runes.append(("two_bars", (0, 0, -0.105), (math.cos(math.radians(62)), o * math.sin(math.radians(62)), 0), 0.078))
+    P.runes.append(("two_bars", (0, 0, -0.105), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.078))
     return P
 
 
@@ -1290,9 +1319,9 @@ def build_thigh(side, M):
                                    cut1=KNEE_BACK["cuisse"]),
             HIP5["cuisse_nu"], 6, M, thick=0.018, bev=0.007, roll=0.013, cyclic=True, inside=(0, 0, -0.2),
             creases=lambda a, b: abs(a.y) < 1e-4 and abs(b.y) < 1e-4 and a.x > 0 and b.x > 0)
-    P.runes.append(("kor", (0.006, 0, -0.255), (math.cos(math.radians(55)), o * math.sin(math.radians(55)), 0),
+    P.runes.append(("three_bars", (0.006, 0, -0.255), (math.cos(math.radians(55)), o * math.sin(math.radians(55)), 0),
                     0.112))
-    P.runes.append(("kor", (0.006, 0, -0.255), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0),
+    P.runes.append(("three_bars", (0.006, 0, -0.255), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0),
                     0.112))
     P.glows.append(("hip", (0.0, 0.0, 0.0), 0.05))
     return P
@@ -1313,7 +1342,7 @@ def build_tasset(side, M):
     tv = [(a - t0) / (t1 - t0) for a in (0, 45, 90)]
     P.rivets(f"tasset_rivets_{side}", [on_tube(f, u, 0.16, 0.003) for u in tv], M, r=0.008)
     ra = math.radians(HIP5["tasset_rune"][0])        # the thigh's rune again: it lights with the thigh and stays
-    P.runes.append(("kor", (0.0, 0.0, HIP5["tasset_rune"][1]), (math.cos(ra), o * math.sin(ra), 0.0),   # in view
+    P.runes.append(("three_bars", (0.0, 0.0, HIP5["tasset_rune"][1]), (math.cos(ra), o * math.sin(ra), 0.0),   # in view
                     HIP5["tasset_rune"][2]))          # when the tasset slides over the cuisse's rune in a squat
     return P
 
@@ -1387,8 +1416,8 @@ def build_shin(side, M):
               [(0, 0.082), (0.35, 0.084), (0.8, 0.069), (1, 0.086)], e=2.1)
     P.rivets(f"greave_rivets_{side}", [on_tube(gf, a / 360.0, 0.93, 0.003) for a in (300, 60, 120, 240)], M,
              r=0.0075)
-    P.runes.append(("rin", (0, 0, -0.2), (math.cos(math.radians(52)), o * math.sin(math.radians(52)), 0), 0.105))
-    P.runes.append(("rin", (0, 0, -0.2), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.105))
+    P.runes.append(("four_bars", (0, 0, -0.2), (math.cos(math.radians(52)), o * math.sin(math.radians(52)), 0), 0.105))
+    P.runes.append(("four_bars", (0, 0, -0.2), (math.cos(math.radians(150)), o * math.sin(math.radians(150)), 0), 0.105))
     return P
 
 
@@ -1427,17 +1456,19 @@ def build_foot(side, M):
 
 # ================================================================ runes
 
-GLYPHS = {   # original glyphs on a grid x in [-1, 1], y in [0, 3]; strokes are polylines
-    "kor": [[(0, 0), (0, 3)], [(0, 0.85), (0.72, 1.6), (0, 2.35), (-0.72, 1.6), (0, 0.85)]],
-    "ves": [[(0, 0), (0, 3)], [(-0.8, 2.2), (0, 3.0), (0.8, 2.2)], [(-0.8, 1.2), (0, 2.0), (0.8, 1.2)]],
-    "tal": [[(-0.75, 3), (0.75, 3), (-0.55, 1.55), (0.6, 1.55), (-0.7, 0)]],
-    "orn": [[(-0.45, 0), (-0.45, 3)], [(-0.45, 3), (0.65, 2.25), (-0.45, 1.5)], [(-0.95, 0), (0.55, 0)]],
-    "sul": [[(0, 1.35), (0.62, 1.8), (0.62, 2.55), (0, 3.0), (-0.62, 2.55), (-0.62, 1.8), (0, 1.35)],
-            [(0, 1.35), (0, 0.55)], [(-0.7, 0), (0, 0.55), (0.7, 0)]],
-    "hald": [[(-0.6, 0), (-0.6, 3)], [(0.6, 0), (0.6, 3)], [(-0.6, 0.95), (0.6, 2.05)], [(0.6, 0.95), (-0.6, 2.05)]],
-    "rin": [[(0, 0), (0, 2.2)], [(-0.75, 3), (0, 2.2), (0.75, 3)], [(0, 1.0), (0.72, 1.6)]],
-    "dor": [[(0, 0.4), (0.95, 1.5), (0, 2.6), (-0.95, 1.5), (0, 0.4)], [(-1.25, 1.5), (1.25, 1.5)],
-            [(0, 2.6), (0, 3.1)], [(0, -0.1), (0, 0.4)]],
+# The signs are plain shapes from the gym and the workshop on a grid x in [-1, 1], y in [0, 3]; strokes are polylines.
+# They are a choice of look (2026-12-23; the chest's old sign looked like a Celtic cross), and a new one keeps to it: no
+# stave with branches, no zigzag, no arrow, no Z, no cross in a ring (the medallion on the chest is one), no diamond,
+# nothing on legs, no spoked wheel, and nothing inside the shield.
+GLYPHS = {
+    "dumbbell": [[(-1.5, 1.5), (1.5, 1.5)], [(-0.85, 0.85), (-0.85, 2.15)], [(0.85, 0.85), (0.85, 2.15)],
+                 [(-1.25, 1.15), (-1.25, 1.85)], [(1.25, 1.15), (1.25, 1.85)]],
+    "hexagon": [[(0, 2.75), (0.95, 2.15), (0.95, 0.85), (0, 0.25), (-0.95, 0.85), (-0.95, 2.15), (0, 2.75)]],
+    "shield": [[(-0.95, 2.8), (0.95, 2.8), (0.95, 1.3), (0, 0.2), (-0.95, 1.3), (-0.95, 2.8)]],
+    "two_bars": [[(-0.7, 2.05), (0.7, 2.05)], [(-0.7, 0.95), (0.7, 0.95)]],
+    "three_bars": [[(-0.65, 2.5), (0.65, 2.5)], [(-0.65, 1.5), (0.65, 1.5)], [(-0.65, 0.5), (0.65, 0.5)]],
+    "four_bars": [[(-0.6, 2.7), (0.6, 2.7)], [(-0.6, 1.9), (0.6, 1.9)], [(-0.6, 1.1), (0.6, 1.1)],
+                  [(-0.6, 0.3), (0.6, 0.3)]],
 }
 
 
@@ -1965,13 +1996,17 @@ def frame_axis(a, b, view, up=False, lat=None, turned=1.0):
     return _basis(x, y, z, a)
 
 
-def frame_foot(ankle, toe, view, side, lat=None):
-    """A foot's frame: +X along the foot. Side view: the foot turns about the hips' lateral axis (`lat`, world Y for
-    an unturned body) only, so a foot pointing back from the hips lies laces down (a rear foot on a bench) and a figure
-    turned about keeps its soles down. Front view: the foot keeps its heading (sideways too) and its pitch (on the
-    ball of the foot), its sole square to it; a foot pointing almost straight up or down points forward, 8 degrees
-    out. checks.foot_points mirrors both."""
+def frame_foot(ankle, toe, view, side, lat=None, given=None):
+    """A foot's frame: +X along the foot, its side `given` or by the rule. Side view: the foot turns about the hips'
+    lateral axis (`lat`, world Y for an unturned body) only, so a foot pointing back from the hips lies laces down (a
+    rear foot on a bench) and a figure turned about keeps its soles down. Front view: the foot keeps its heading
+    (sideways too) and its pitch (on the ball of the foot), its sole square to it; a foot pointing almost straight up or
+    down points forward, 8 degrees out. checks.foot_points mirrors both."""
     d = toe - ankle
+    if given is not None:
+        x = d.normalized()
+        y = (given - x * given.dot(x)).normalized()
+        return _basis(x, y, x.cross(y), ankle)
     if view == "front":
         flat = Vector((d.x, d.y, 0.0))
         if d.length > 1e-9 and flat.length > 0.35 * d.length:
@@ -2002,7 +2037,13 @@ def body_turned(line, front):
     return _smooth((turn - FRONT_TURN[0]) / (FRONT_TURN[1] - FRONT_TURN[0]))
 
 
-def _half(M1, M2, t):
+def _half(M1, M2, t, given=None):
+    """A cap's frame between its two limbs': half way from one to the other, or with its side `given`."""
+    if given is not None:
+        z = M1.col[2].xyz + M2.col[2].xyz
+        z = z.normalized() if z.length > 1e-3 else given.cross(M1.col[0].xyz).normalized()
+        y = (given - z * given.dot(z)).normalized()
+        return _basis(y.cross(z), y, z, t)
     q = M1.to_quaternion().slerp(M2.to_quaternion(), 0.5)
     R = q.to_matrix().to_4x4()
     R.translation = t
@@ -2338,12 +2379,13 @@ def tasset_slide(pel, wai, hp, kn):
     return d * _smooth((hip_flexion(pel, wai, hp, kn) - a0) / (a1 - a0))
 
 
-def place(parts, joints, turns, view="side", sash=None, pad=None, head_l=None, sash_rest=None):
+def place(parts, joints, turns, view="side", sash=None, pad=None, head_l=None, sash_rest=None, plates=None):
     """Set matrix_world of every rigid part from one frame's joints (rig units), per the interface. The torso's plates
     face where its hip and shoulder lines say and the helm where `head_l` (the head's lateral axis, the track's
     per-frame direction) says, so a twist or a turn shows; the limbs turn with the hips and shoulders too (side view:
     the lines set their frames, the feet's too; front view: as far as the body has turned off the view axis,
-    body_turned); the arms turn clear of their tassets as `turns` (the frame's arm_turns) says; the sash lies flat
+    body_turned; a limb's plate, a cap or a foot in `plates`, the track frame's own, has its side from there: plates.py
+    says why); the arms turn clear of their tassets as `turns` (the frame's arm_turns) says; the sash lies flat
     where `sash_rest` says it rests (place_sash). `pad` overrides the pauldron schedule (PAD[view]) for
     experiments."""
     J = normalize_joints(joints, view)
@@ -2362,15 +2404,23 @@ def place(parts, joints, turns, view="side", sash=None, pad=None, head_l=None, s
     parts["head"].matrix_world = Mh
     arm_turned, leg_turned = ((body_turned(lat_sh, Mch.col[0].xyz), body_turned(lat_hip, Mab.col[0].xyz))
                               if view == "front" else (1.0, 1.0))
+    given = {name: Vector(v) for name, v in (plates or {}).items()}
+
+    def plate(name, a, b, lat, turned):
+        y = given.get(name)
+        return frame_axis(a, b, view, lat=lat, turned=turned) if y is None else frame_axis(a, b, view, lat=y)
     for side in ("near", "far"):
         sh, el, wr, tip, hp, kn, an, to = _limb_points(J, view, side)
         if side in turns:
             R = Matrix.Rotation(turns[side][1], 3, turns[side][0])
             el, wr, tip = (sh + R @ (p - sh) for p in (el, wr, tip))
-        Mua = frame_axis(sh, el, view, lat=lat_sh, turned=arm_turned)
-        Mfa = frame_axis(el, wr, view, lat=lat_sh, turned=arm_turned)
-        Mth = frame_axis(hp, kn, view, lat=lat_hip, turned=leg_turned)
-        Msh = frame_axis(kn, an, view, lat=lat_hip, turned=leg_turned)
+            for name in ("upper_arm", "forearm", "hand", "elbow"):       # its plates' sides turn with it
+                if f"{name}_{side}" in given:
+                    given[f"{name}_{side}"] = R @ given[f"{name}_{side}"]
+        Mua = plate(f"upper_arm_{side}", sh, el, lat_sh, arm_turned)
+        Mfa = plate(f"forearm_{side}", el, wr, lat_sh, arm_turned)
+        Mth = plate(f"thigh_{side}", hp, kn, lat_hip, leg_turned)
+        Msh = plate(f"shin_{side}", kn, an, lat_hip, leg_turned)
         parts[f"upper_arm_{side}"].matrix_world = Mua
         parts[f"forearm_{side}"].matrix_world = Mfa
         parts[f"thigh_{side}"].matrix_world = Mth
@@ -2379,10 +2429,10 @@ def place(parts, joints, turns, view="side", sash=None, pad=None, head_l=None, s
         placed[f"thigh_{side}"], placed[f"tasset_{side}"] = Mth, Mta
         flex = max(flex, hip_flexion(pel, wai, hp, kn))
         parts[f"shin_{side}"].matrix_world = Msh
-        parts[f"hand_{side}"].matrix_world = frame_axis(wr, tip, view, lat=lat_sh, turned=arm_turned)
-        parts[f"foot_{side}"].matrix_world = frame_foot(an, to, view, side, lat=lat_hip)
-        parts[f"elbow_{side}"].matrix_world = _half(Mua, Mfa, el)
-        parts[f"knee_{side}"].matrix_world = _half(Mth, Msh, kn)
+        parts[f"hand_{side}"].matrix_world = plate(f"hand_{side}", wr, tip, lat_sh, arm_turned)
+        parts[f"foot_{side}"].matrix_world = frame_foot(an, to, view, side, lat_hip, given.get(f"foot_{side}"))
+        parts[f"elbow_{side}"].matrix_world = _half(Mua, Mfa, el, given.get(f"elbow_{side}"))
+        parts[f"knee_{side}"].matrix_world = _half(Mth, Msh, kn, given.get(f"knee_{side}"))
         parts[f"pauldron_{side}"].matrix_world = pauldron_matrix(Mch, sh, el, _v(J["neck"]), view, pad)
     parts["fauld"].matrix_world = fauld_matrix(Mab, fauld_ramp(flex))
     flexes = [hip_flexion(pel, wai, _v(J[s]["hip"], depth[s] * LEG_DEPTH), _v(J[s]["knee"], depth[s] * LEG_DEPTH))

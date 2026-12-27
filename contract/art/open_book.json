@@ -3,6 +3,7 @@
   "view": "side",
   "camera": {"yaw": 18, "pitch": 52},
   "working": ["chest", "pauldron_far"],
+  "breathe": true,
   "props": [{"kind": "mat", "f0": -118, "f1": 58, "l0": -100, "l1": 70}],
   "poses": {
     "closed": {
@@ -56,6 +57,7 @@
         "hand_tip_far"
       ]
     },
+    "open_out": {"from": "open", "chest": [-50, 25.5, 101.5], "head": [25, -39, 41]},
     "lifted": {"from": "open", "leg_far": {"ik": [40, 23, 40], "pole": [1, 0.2, 0], "toe": [1, 0, 0]}}
   },
   "timeline": [
@@ -63,7 +65,7 @@
     {"hold": 0.6, "phase": "lie"},
     {"to": "up", "s": 1.4, "ease": "in", "phase": "open_up", "effort": 0.5},
     {"to": "open", "s": 1.6, "ease": "out", "phase": "open_up", "effort": 0.7},
-    {"hold": 1.8, "phase": "breathe_out", "effort": 0.7},
+    {"to": "open_out", "s": 1.8, "phase": "breathe_out", "effort": 0.7},
     {"to": "up", "s": 1.4, "ease": "in", "phase": "return_slowly", "effort": 0.4},
     {"to": "closed", "s": 1.4, "ease": "out", "phase": "return_slowly", "effort": 0.3}
   ],

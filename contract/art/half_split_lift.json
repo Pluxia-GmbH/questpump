@@ -3,6 +3,7 @@
   "view": "side",
   "camera": {"yaw": 24, "pitch": 32},
   "working": ["thigh_far"],
+  "breathe": true,
   "props": [
     {"kind": "step", "f0": 38, "f1": 64, "u": 28, "l0": -58, "l1": -32},
     {"kind": "step", "f0": 38, "f1": 64, "u": 28, "l0": 32, "l1": 58}
@@ -49,6 +50,11 @@
       "leg_far": {"ik": [65, 16.5, 12], "pole": [0.25, 1, 0.65], "toe": [0.26, 0.97, 0]},
       "contacts": ["knee_near", "toe_near", "ankle_near", "wrist_near", "wrist_far", "hand_tip_near", "hand_tip_far"]
     },
+    "lift_out": {
+      "from": "lift",
+      "chest": [1, 0, 0],
+      "leg_far": {"ik": [65.5, 17.5, 12], "pole": [0.25, 1, 0.65], "toe": [0.26, 0.97, 0]}
+    },
     "set_heel": {"from": "fold", "leg_far": {"ik": [60.5, 8.2, 12], "pole": [0.25, 1, 0.65], "toe": [0.26, 0.97, 0]}},
     "knee_bent": {
       "from": "lift",
@@ -61,12 +67,14 @@
     {"to": "fold", "s": 1.6, "phase": "leg_out", "effort": 0.65},
     {"to": "set_heel", "s": 0.3, "phase": "squeeze", "effort": 0.75},
     {"to": "lift", "s": 0.9, "phase": "front_leg_up", "effort": 0.9},
-    {"hold": 1.8, "phase": "hold", "effort": 0.95},
+    {"to": "lift_out", "s": 0.9, "phase": "hold", "effort": 0.95},
+    {"to": "lift", "s": 0.9, "phase": "hold", "effort": 0.95},
     {"to": "set_heel", "s": 0.9, "phase": "heel_down", "effort": 0.7},
     {"to": "fold", "s": 0.3, "phase": "heel_down", "effort": 0.7},
     {"to": "set_heel", "s": 0.3, "phase": "squeeze", "effort": 0.75},
     {"to": "lift", "s": 0.9, "phase": "front_leg_up", "effort": 0.9},
-    {"hold": 1.8, "phase": "hold", "effort": 0.95},
+    {"to": "lift_out", "s": 0.9, "phase": "hold", "effort": 0.95},
+    {"to": "lift", "s": 0.9, "phase": "hold", "effort": 0.95},
     {"to": "set_heel", "s": 0.9, "phase": "heel_down", "effort": 0.7},
     {"to": "fold", "s": 0.3, "phase": "heel_down", "effort": 0.7},
     {"to": "back", "s": 1.2, "phase": "bend_front_knee", "effort": 0.4}

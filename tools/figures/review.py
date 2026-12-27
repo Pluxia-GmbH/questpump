@@ -1,5 +1,5 @@
 """The review page (docs/plan.md slice 2, "Review and approvals"): build/review/index.html plays every move of the pack
-from its own sheets at real tempo, with the tint in a chosen class colour, beside its build numbers, its key-pose icon,
+from its own sheets at real tempo, with the tint in a chosen class colour, beside its build numbers,
 its right-versus-wrong pair where it has a fault (the phones' two stills, the key pose then the fault, with the
 caption's key) and its approval; ticking moves builds the command that records them in contract/art/approvals.json
 (`figures.py approve <moves>`: the move, the sha256 of its motion file, the date). A changed motion file shows as
@@ -52,12 +52,11 @@ def write(pack, reports, specs):
             facts.append(f"timing variant of {e['ref']}")
         state = ("ok", "approved") if approved else ("todo", "not approved")
         owner = html.escape(e.get("ref", move))
-        pair = "".join(f'<img class="still" src="../stills/{owner}.{side}.png" alt="{side}">'
+        pair = "".join(f'<img class="still" src="../stills/{owner}.{side}.webp" alt="{side}">'
                        for side in ("key", "fault")) + f'<br>fault: {html.escape(e["fault_cap"])}<br>' \
             if "fault" in e else ""
         rows.append(f'''<figure class="move" data-move="{move}">
   <canvas width="192" height="192"></canvas>
-  <img class="icon" src="../icons/{owner}.png" alt="">
   <figcaption>{pair}<b>{html.escape(move)}</b> <span class="{state[0]}">{state[1]}</span><br>
   {html.escape(" · ".join(facts))}<br><small>{html.escape(spec.get("note", ""))}</small><br>
   <label><input type="checkbox" value="{move}"{" checked" if approved else ""}> approve</label></figcaption>
@@ -74,7 +73,6 @@ header {{ position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:1
 .grid {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:16px; }}
 .move {{ margin:0; background:#1d1a15; padding:8px; border-radius:6px; position:relative; }}
 .move canvas {{ background:var(--card); width:192px; height:192px; display:block; cursor:pointer; }}
-.icon {{ position:absolute; top:8px; right:8px; width:64px; height:64px; background:#2a261f; }}
 .still {{ max-width:112px; max-height:112px; margin-right:4px; }}
 .ok {{ color:var(--ok); }} .todo {{ color:var(--todo); }}
 code {{ display:block; background:#0b0a08; padding:8px; white-space:pre-wrap; word-break:break-all; }}

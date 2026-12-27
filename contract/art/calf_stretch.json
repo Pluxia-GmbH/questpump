@@ -13,6 +13,7 @@
       "contacts": ["toe_near", "toe_far", "wrist_near", "wrist_far", "hand_tip_near", "hand_tip_far"]
     },
     "lean": {"from": "set", "line": {"pivot": "toes", "at": -62, "angle": 60, "width": 12, "lift": 0, "gap": 0.2}},
+    "lean_out": {"from": "lean", "chest": [-1.5, 0, 0]},
     "heel_up": {
       "from": "lean",
       "line": {"pivot": "toes", "at": -62, "angle": 61, "width": 12, "lift": 24, "gap": 0.2},
@@ -23,7 +24,8 @@
     {"pose": "set"},
     {"hold": 0.6, "phase": "heel_down"},
     {"to": "lean", "s": 2.0, "phase": "lean_in", "effort": 0.6},
-    {"hold": 2.5, "phase": "breathe", "effort": 0.7},
+    {"to": "lean_out", "s": 1.25, "phase": "breathe", "effort": 0.7},
+    {"to": "lean", "s": 1.25, "phase": "breathe", "effort": 0.7},
     {"to": "set", "s": 1.8, "phase": "release", "effort": 0.3}
   ],
   "key": "lean",

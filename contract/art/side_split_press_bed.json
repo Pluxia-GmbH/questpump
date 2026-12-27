@@ -32,6 +32,7 @@
       "legs": {"foot": [0, 93.25], "y": 0, "turn": 0, "lift": 0, "knee_out": 0, "pole": [1, 0, 0]}
     },
     "press": {"from": "prep", "trunk": [36, 0, 0], "chest": [0, 0, 0], "head": [-3, 0, 0]},
+    "press_in": {"from": "press", "trunk": [34.4, 0, 0]},
     "prep_in": {
       "from": "prep",
       "pelvis": [0, 37.5, 0],
@@ -53,7 +54,8 @@
     {"hold": 0.6, "phase": "hands_down", "effort": 0.3},
     {"to": "prep", "s": 2.0, "phase": "slide_out", "effort": 0.6},
     {"to": "press", "s": 0.8, "phase": "press", "effort": 0.8},
-    {"hold": 2.2, "phase": "press", "effort": 0.8},
+    {"to": "press_in", "s": 1.1, "phase": "press", "effort": 0.8},
+    {"to": "press", "s": 1.1, "phase": "press", "effort": 0.8},
     {"to": "prep_in", "s": 1.2, "phase": "breathe_out", "effort": 0.5},
     {"to": "low", "s": 1.6, "phase": "sink", "effort": 0.6},
     {"to": "low_in", "s": 1.5, "phase": "breathe", "effort": 0.6},

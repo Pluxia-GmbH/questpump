@@ -75,6 +75,7 @@
       "head": [-12, -8, 15],
       "arm_far": {"ik": [39, 102, 7], "pole": [-0.2, 1, 0.3], "hand": [1, -0.4, -0.1]}
     },
+    "open_out": {"from": "open", "chest": [-5.8, 0, 60.8]},
     "back": {
       "from": "open",
       "line": {"pivot": "knees", "at": -20, "angle": 102, "width": 12, "feet": "flat", "hips": -100, "y": 1}
@@ -88,7 +89,10 @@
     {"to": "mid1", "s": 0.7, "ease": "in", "phase": "rotate_open", "effort": 0.5},
     {"to": "mid2", "s": 0.6, "ease": "linear", "phase": "rotate_open", "effort": 0.6},
     {"to": "open", "s": 0.7, "ease": "out", "phase": "rotate_open", "effort": 0.6},
-    {"hold": 6.0, "phase": "breathe", "effort": 0.7},
+    {"to": "open_out", "s": 1.5, "phase": "breathe", "effort": 0.7},
+    {"to": "open", "s": 1.5, "phase": "breathe", "effort": 0.7},
+    {"to": "open_out", "s": 1.5, "phase": "breathe", "effort": 0.7},
+    {"to": "open", "s": 1.5, "phase": "breathe", "effort": 0.7},
     {"to": "mid2", "s": 0.6, "ease": "in", "phase": "return_slowly", "effort": 0.4},
     {"to": "mid1", "s": 0.6, "ease": "linear", "phase": "return_slowly", "effort": 0.4},
     {"to": "closed", "s": 0.6, "ease": "out", "phase": "return_slowly", "effort": 0.4},

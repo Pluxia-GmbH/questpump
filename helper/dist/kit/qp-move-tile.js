@@ -1,5 +1,5 @@
-// MoveTile: a move's key pose (`move`: a library move's key, or a pump move's `figureName`; its square of the move's
-// bundled still, lib/figure.js `tileStill`, as the phones' MoveTile(move:) finds it; else the move glyph, the pump's,
+// MoveTile: a move's key pose (`move`: a library move's key, or a pump move's `figureName`; the move's
+// bundled tile, lib/figure.js `tileOf`, as the phones' MoveTile(move:) finds it; else the move glyph, the pump's,
 // as theirs and the figure show for a move the build has no figure of) on the dark well in an edge of its quality's
 // tone (`quality`) with its tier's aura (surface.QualityAura, kit.css: the halo, the edge's light, Legendary's embers,
 // Artifact's sparks), whose loops run only while `moving` (where the tile is the thing looked at: the player's step on
@@ -16,7 +16,7 @@
 
 import {subscribe} from "../lib/bridge.js";
 import {t} from "../lib/copy.js";
-import {tileStill} from "../lib/figure.js";
+import {tileOf} from "../lib/figure.js";
 import {KitElement, define, h, qualityName} from "./element.js";
 
 class QpMoveTile extends KitElement {
@@ -63,14 +63,10 @@ class QpMoveTile extends KitElement {
 		this.dataset.size = this.size ?? "56";
 		this.toggleAttribute("data-untrained", !name);
 		this.toggleAttribute("data-ahead", face === "ahead");
-		const still = (face === "pose" || face === "ahead") && this.move ? tileStill(this.move) : null;
+		const still = (face === "pose" || face === "ahead") && this.move ? tileOf(this.move) : null;
 		const parts = [];
 		if (still) {
-			const [x, y, side] = still.crop ?? [0, 0, 1];
 			const img = h("img", {src: still.src, alt: "", crossorigin: "anonymous", draggable: "false"});
-			img.style.setProperty("--qp-crop-x", String(x));
-			img.style.setProperty("--qp-crop-y", String(y));
-			img.style.setProperty("--qp-crop-side", String(side));
 			img.classList.toggle("qp-mirrored", Boolean(still.mirror));
 			parts.push(img);
 		} else if (face !== "empty") parts.push(h("qp-art", {name: "action_pump", class: "qp-tile-glyph"}));

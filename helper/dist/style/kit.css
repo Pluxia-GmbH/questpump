@@ -2139,10 +2139,9 @@ button.qp-tile-well:hover {
 
 .qp-tile-well img {
 	position: absolute;
-	left: calc(var(--qp-crop-x) / var(--qp-crop-side) * -100%);
-	top: calc(var(--qp-crop-y) / var(--qp-crop-side) * -100%);
-	width: calc(100% / var(--qp-crop-side));
-	height: calc(100% / var(--qp-crop-side));
+	inset: 0;
+	width: 100%;
+	height: 100%;
 }
 
 qp-move-tile[data-untrained] .qp-tile-well img {

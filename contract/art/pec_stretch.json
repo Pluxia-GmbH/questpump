@@ -29,6 +29,7 @@
       "pelvis": [15, 88.5, -49.2],
       "arm_far": {"ik": [27.0, 159.5, 2.0], "pole": [-0.4, -0.63, 0.66], "hand": [0.15, 1, 0]}
     },
+    "rotate_out": {"from": "rotate", "chest": [-1, 0, -23.5]},
     "low": {
       "from": "rotate",
       "pelvis": [18, 88.5, -49.2],
@@ -41,7 +42,8 @@
     {"to": "open", "s": 2.0, "phase": "step_through", "effort": 0.6},
     {"hold": 1.0, "phase": "breathe", "effort": 0.6},
     {"to": "rotate", "s": 1.8, "phase": "rotate_open", "effort": 0.7},
-    {"hold": 1.5, "phase": "breathe", "effort": 0.7},
+    {"to": "rotate_out", "s": 0.75, "phase": "breathe", "effort": 0.7},
+    {"to": "rotate", "s": 0.75, "phase": "breathe", "effort": 0.7},
     {"to": "open", "s": 1.5, "phase": "release", "effort": 0.4},
     {"to": "set", "s": 1.6, "phase": "release", "effort": 0.3}
   ],

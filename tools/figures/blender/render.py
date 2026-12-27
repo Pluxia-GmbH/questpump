@@ -29,7 +29,10 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import armor_model as am  # noqa: E402
+import grip as G  # noqa: E402
+import held_items as H  # noqa: E402
 import scene as S  # noqa: E402
+import stage_props as T  # noqa: E402
 
 CRIMSON = (0.55, 0.08, 0.08)     # the cloth's lit band in linear light (armor_model.build's default)
 LEVELS = {"g000": 0.0, "g025": 0.25, "g050": 0.5, "g075": 0.75, "g100": 1.0}   # sRGB-encoded grey levels
@@ -56,7 +59,7 @@ def figure(track, outdir, cell, frames, cloths, samples=FIGURE_SAMPLES):
     am.stage(sc, [])
     for ob in bpy.data.collections[am.STAGE_COLL].all_objects:
         ob.visible_camera = False
-    held = S.Items(track["items"], track["view"], bpy.data.collections[am.ARMOR_COLL])
+    held = H.Items(track["items"], track["view"], bpy.data.collections[am.ARMOR_COLL])
     am.render_setup(sc, cell, samples=samples, glow_dir=os.path.join(outdir, cloths[0], "glow"), glow_name="glow")
     am.apply_camera(sc, track["camera"])
     fo = next(n for n in sc.compositing_node_group.nodes if n.bl_idname == "CompositorNodeOutputFile")
@@ -66,11 +69,12 @@ def figure(track, outdir, cell, frames, cloths, samples=FIGURE_SAMPLES):
     for c in cloths:
         for d in ("main", "glow"):
             os.makedirs(os.path.join(outdir, c, d), exist_ok=True)
-    turns = am.arm_turns(track["frames"], track["view"])
+    turns, fist = am.arm_turns(track["frames"], track["view"]), G.Fist(parts, track)
     for i in frames:
         fr = track["frames"][i]
         am.place(parts, fr["joints"], turns[i], view=track["view"], sash=fr["sash"], head_l=fr.get("head_l"),
-                 sash_rest=fr["sash_rest"])
+                 sash_rest=fr["sash_rest"], plates=fr.get("plates"))
+        fist.place(i)
         am.set_glow(parts, track["working"], fr["glow"])
         held.place(fr["items"])
         sc.frame_current = i
@@ -86,7 +90,7 @@ def ground(track, style, outdir, cell, frames, samples=None):
     sc = bpy.context.scene
     view = track["view"]
     parts = am.build()
-    held = S.Items(track["items"], view, bpy.data.collections[am.ARMOR_COLL])
+    held = H.Items(track["items"], view, bpy.data.collections[am.ARMOR_COLL])
     held.place(track["frames"][frames[0]]["items"])                          # a door towel's lines come with a pose
     figure_obs = list(bpy.data.collections[am.ARMOR_COLL].all_objects)       # the held implements among them
     for ob in figure_obs:
@@ -126,7 +130,8 @@ def ground(track, style, outdir, cell, frames, samples=None):
     S.sun(sc, "qp_g_floor_sun", fsrc, math.pi, fs["sun_angle_deg"], fcoll)
     S.floor_plane(fcoll, S.mat_floor(fs, centre, uax, vax, ru, rv, 1.0 / max(1e-3, fsrc.z)))
     pcoll = am._collection(S.GROUND + "_props")
-    built = S.build_props(track, pcoll, S.prop_materials(style), view, style)
+    S.build_mats(track, pcoll, view, style)
+    built = T.build_props(track, pcoll, T.prop_materials(style), view, style)
     if pcoll.objects:
         ps = style["props"]
         k = ps["key_src"]
@@ -140,13 +145,14 @@ def ground(track, style, outdir, cell, frames, samples=None):
     os.makedirs(os.path.join(outdir, "floor"), exist_ok=True)
     if prop_obs:
         os.makedirs(os.path.join(outdir, "prop"), exist_ok=True)
-    turns = am.arm_turns(track["frames"], view)
+    turns, fist = am.arm_turns(track["frames"], view), G.Fist(parts, track)
     for i in frames:
         fr = track["frames"][i]
         am.place(parts, fr["joints"], turns[i], view=view, sash=fr["sash"], head_l=fr.get("head_l"),
-                 sash_rest=fr["sash_rest"])
+                 sash_rest=fr["sash_rest"], plates=fr.get("plates"))
+        fist.place(i)
         held.place(fr["items"])
-        S.move_props(built, view, i / len(track["frames"]))
+        T.move_props(built, view, i / len(track["frames"]))
         sc.frame_current = i
         # two layers, so the pack can fade the floor at the cell's edges without touching the prop: the floor whole
         # under the figure (the props and the figure hidden from the camera but casting their shadows on it), then

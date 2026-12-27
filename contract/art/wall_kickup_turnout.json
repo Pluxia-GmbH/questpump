@@ -3,6 +3,7 @@
   "view": "front",
   "camera": {"yaw": 78, "pitch": 8},
   "working": ["pauldron", "upper_arm", "abdomen"],
+  "breathe": true,
   "props": [{"kind": "wall", "f": 40, "u": 240}],
   "poses": {
     "stand": {
@@ -53,6 +54,7 @@
         "ankle_far"
       ]
     },
+    "up_in": {"from": "up", "chest": [-1.5, 0, 0]},
     "arch": {
       "pelvis": [25, 99, 0],
       "trunk": [212, 0, 0],
@@ -169,7 +171,8 @@
     {"to": "reach", "s": 0.9, "phase": "hands_down", "effort": 0.4},
     {"to": "kick", "s": 0.5, "phase": "kick_up", "effort": 0.8, "dynamic": true},
     {"to": "up", "s": 0.7, "phase": "kick_up", "effort": 0.8, "dynamic": true},
-    {"hold": 1.5, "phase": "hold", "effort": 0.8},
+    {"to": "up_in", "s": 0.75, "phase": "hold", "effort": 0.8},
+    {"to": "up", "s": 0.75, "phase": "hold", "effort": 0.8},
     {"to": "lean", "s": 0.4, "phase": "turn_out", "effort": 0.7},
     {"to": "pivot", "s": 0.35, "phase": "turn_out", "effort": 0.7, "dynamic": true, "ease": "in"},
     {"to": "turned", "s": 0.35, "phase": "turn_out", "effort": 0.7, "dynamic": true, "ease": "out"},

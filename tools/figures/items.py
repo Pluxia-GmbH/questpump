@@ -1,6 +1,6 @@
 """Held implements, placed from the joints each frame (pure Python; docs/plan.md slice 10). They move with the figure,
-so the renderer draws them in the figure pass (`blender/scene.py`), never in the static prop layer that lies under the
-figure. `shape` is each placed item's solid (spheres, boxes, lines with their radii) for the checks, which keep the
+so the renderer draws them in the figure pass (`blender/held_items.py`), never in the static prop layer that lies under
+the figure. `shape` is each placed item's solid (spheres, boxes, lines with their radii) for the checks, which keep the
 items out of the floor and the armour; the renderer builds the same parts from this module's measures.
 
 An item in a motion file:

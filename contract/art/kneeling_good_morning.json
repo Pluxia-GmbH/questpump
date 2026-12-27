@@ -3,6 +3,7 @@
   "view": "side",
   "camera": {"yaw": 20, "pitch": 8},
   "working": ["abdomen", "thigh"],
+  "breathe": true,
   "items": [{"kind": "towel", "under": "knee_near"}, {"kind": "towel", "under": "knee_far"}],
   "poses": {
     "tall": {
@@ -17,6 +18,7 @@
       "line": {"pivot": "knees", "at": 0, "angle": 128, "hips": -106, "width": 12, "feet": "flat"},
       "head": [-6, 0, 0]
     },
+    "fold_out": {"from": "fold", "chest": [-1.5, 0, 0]},
     "rounded": {
       "from": "fold",
       "line": {"pivot": "knees", "at": 0, "angle": 128, "hips": -84, "width": 12, "feet": "flat"},
@@ -28,7 +30,8 @@
     {"pose": "tall"},
     {"hold": 0.4, "phase": "kneel_tall", "effort": 0.3},
     {"to": "fold", "s": 2.0, "phase": "hips_back", "effort": 0.7},
-    {"hold": 3.0, "phase": "hold", "effort": 0.85},
+    {"to": "fold_out", "s": 1.5, "phase": "hold", "effort": 0.85},
+    {"to": "fold", "s": 1.5, "phase": "hold", "effort": 0.85},
     {"to": "tall", "s": 1.6, "phase": "rise", "effort": 0.9}
   ],
   "key": "fold",

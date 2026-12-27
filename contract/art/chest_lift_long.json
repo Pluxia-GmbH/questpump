@@ -3,6 +3,7 @@
   "view": "side",
   "camera": {"yaw": 20, "pitch": 12},
   "working": ["abdomen", "pauldron"],
+  "breathe": true,
   "props": [
     {"kind": "mat", "f0": -112, "f1": 124},
     {"kind": "step", "f0": -14, "f1": 18, "u": 6, "l0": -31, "l1": 31}
@@ -43,6 +44,7 @@
       "legs": {"fk": [16.5, 3, 6.8, -96.7]},
       "contacts": ["pelvis", "waist", "knee_near", "knee_far", "toe_near", "toe_far", "ankle_near", "ankle_far"]
     },
+    "up_out": {"from": "up", "chest": [-11.2, 0, 0]},
     "chin": {
       "from": "flat",
       "head": [-32, 0, 0],
@@ -64,7 +66,8 @@
     {"pose": "flat"},
     {"hold": 0.4, "phase": "lie_flat"},
     {"to": "up", "s": 1.6, "phase": "lift", "effort": 0.7},
-    {"hold": 3.0, "phase": "hold", "effort": 0.85},
+    {"to": "up_out", "s": 1.5, "phase": "hold", "effort": 0.85},
+    {"to": "up", "s": 1.5, "phase": "hold", "effort": 0.85},
     {"to": "flat", "s": 2.0, "phase": "lower_slowly", "effort": 0.4}
   ],
   "key": "up",

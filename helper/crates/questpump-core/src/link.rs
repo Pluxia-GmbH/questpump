@@ -976,7 +976,7 @@ impl Seen {
 		let battery_per_hour = battery.and_then(|((t0, b0), (t1, b1))| {
 			#[expect(clippy::cast_precision_loss, reason = "a session's milliseconds stay far below 2^52")]
 			let hours = (t1 - t0) as f64 / 3_600_000.0;
-			(hours >= BATTERY_HOURS_MIN).then(|| (b0 - b1) * 100.0 / hours)
+			(hours >= BATTERY_HOURS_MIN).then_some((b0 - b1) * 100.0 / hours)
 		});
 		Some(Summary {
 			device: *device,

@@ -34,10 +34,10 @@ LIBRARY = os.path.join(ROOT, "contract", "library.json")
 TOKENS = os.path.join(ROOT, "contract", "design", "tokens.json")
 OUT = os.path.join(ROOT, "web", "turn")
 TABLE = "turns.json"
-VERSION = 1            # raise it with any change to how a picture is cut
+VERSION = 2            # raise it with any change to how a picture is cut
 WIDE, HIGH = 1200, 630
 FILL = 0.86            # the share of the picture the pose takes at most
-LARGEST = 1150         # the most px the film's square is drawn at: past it a 480 px film goes soft
+LARGEST = 1850         # the most px the film's square is drawn at, twice its own 928: past it the picture goes soft
 STRONG = 24            # a pixel this much lighter than the card is the armour's or a prop's, not the floor's light
 STARTS = ("archer_pushup", "close_pushup", "feet_up_pushup", "knee_pushup", "negative_pushup", "one_arm_negative",
           "one_arm_pushup", "one_arm_pushup_close", "one_arm_pushup_hip", "pseudo_planche_pushup", "pushup",
@@ -118,11 +118,12 @@ def cut(move, figures, ground, feather):
     scale = min(LARGEST, FILL * WIDE / (right - left), FILL * HIGH / (bottom - top))      # px a side of the film
     x0, y0 = (left + right) / 2 - WIDE / 2 / scale, (top + bottom) / 2 - HIGH / 2 / scale
     channels = []
+    px = min(side, round(scale))                         # shrunk first: the transform alone skips pixels
+    k = px / scale
     for i in range(3):
-        channel = Image.fromarray(lit[..., i].astype(np.float32))
-        k = side / scale
+        channel = Image.fromarray(lit[..., i].astype(np.float32)).resize((px, px), Image.Resampling.BICUBIC)
         channels.append(np.asarray(channel.transform((WIDE, HIGH), Image.Transform.AFFINE,
-                                                     (k, 0, x0 * side, 0, k, y0 * side), Image.Resampling.BICUBIC)))
+                                                     (k, 0, x0 * px, 0, k, y0 * px), Image.Resampling.BICUBIC)))
     near, far, foot = figures["owners"][shown["owner"]]["fade"]
     light = clear(HIGH, y0, scale, None, foot, feather)[:, None] * clear(WIDE, x0, scale, near, far, feather)
     out = np.stack(channels, -1) * light[..., None] + ground

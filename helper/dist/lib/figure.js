@@ -17,10 +17,10 @@
 // mirrors; colour "#RRGGBB", the crimson without one; still: the key pose only; calm: the loop at a stroll; once: a
 // reaction's film, below; beat and from: a set of reps' beat in ms and its go in unix ms, both Rust's, for Big view's
 // figure phased to the go) and `stop()` when it goes.
-// `figureOf(move)` gives a move's numbers, `drawnBox(move, side)` its figure's box as drawn, `tileStill(move)` the
-// MoveTile's crop of its crimson still, and `pairOf`, `PairStill` the right-versus-wrong pair (qp-move-figure-pair);
-// each takes a pump move's `figureName` too, the move drawn with the implement that carries its load (the table's
-// `gear`).
+// `figureOf(move)` gives a move's numbers, `drawnBox(move, side)` its figure's box as drawn, `tileOf(move)` the
+// MoveTile's picture, `tileStill(move)` the same square of its whole crimson still for a share card, and `pairOf`,
+// `PairStill` the right-versus-wrong pair (qp-move-figure-pair); each takes a pump move's `figureName` too, the move
+// drawn with the implement that carries its load (the table's `gear`).
 //
 // Phased to the go (the rep count, 2026-10-09): the film is one rep from its start pose back to it, so it plays at the
 // rate that makes it last one beat and shows ((now - from) mod beat) of it: through the countdown its frame 0 comes
@@ -43,8 +43,9 @@ import {addTint, recolour, shares} from "./player.js";
 
 /** The calm loop's rate (Kit/FigureLoop.swift `FigureMotion.calmRate`). */
 const CALM_RATE = 0.6;
-/** The recoloured stills and pairs kept (about 0.9 MB each at 480 px). */
-const KEPT = 24;
+/** The recoloured stills and pairs kept (3.4 MB each at 928 px): the five a pump's last move asks for at once (its own
+ * and the four reactions readied for the Result) and the page's under it. */
+const KEPT = 6;
 /** How far a phased film may drift from the go's clock before it is put back (seconds: about two frames at 30 fps,
  * under what the eye takes for out of time with the voice). */
 const DRIFT = 0.06;
@@ -111,11 +112,19 @@ export function figureName(m) {
 	return m.implement ? `${m.key}.${m.implement}` : m.key;
 }
 
-/** A move's tile (what MoveTile draws for its `move`, and a share card's): the square `tile` of its crimson still,
- * mirrored as the pack mirrors it. */
+/** A move's tile, what MoveTile draws for its `move`: the crimson still's square `tile` as a small file of its own (a
+ * web view holds an image whole, and the Book shows 600 of them), mirrored as the pack mirrors it. */
+export function tileOf(move) {
+	const figure = figureOf(move);
+	const src = figure && url(table.tiles, `${figure.owner}.webp`);
+	return src ? {src, mirror: figure.mirror} : null;
+}
+
+/** A share card's picture of a move: its whole crimson still and the square `tile` of it to draw, mirrored as the pack
+ * mirrors it. */
 export function tileStill(move) {
 	const figure = figureOf(move);
-	const src = figure && url(table.stills, `${figure.owner}.png`);
+	const src = figure && url(table.stills, `${figure.owner}.webp`);
 	return src ? {src, crop: figure.tile, mirror: figure.mirror} : null;
 }
 
@@ -187,10 +196,10 @@ function load(src) {
 /** The recoloured stills, by their URL and colour, most recent last. */
 const stills = new Map();
 
-/** A still (stills/<owner> or pairs/<owner>.key|fault, without .png, under `prefix`) over the card in `hex`: its tint
+/** A still (stills/<owner> or pairs/<owner>.key|fault, without .webp, under `prefix`) over the card in `hex`: its tint
  * taken out in the crimson and put back in the colour (player.js `recolour`), opaque, once per colour, kept. */
 function stillIn(prefix, name, hex) {
-	const src = url(prefix, `${name}.png`);
+	const src = url(prefix, `${name}.webp`);
 	if (!src) return Promise.reject(new Error(`no folder for ${name}`));
 	const key = `${src}#${hex}`;
 	const held = stills.get(key);
@@ -199,7 +208,7 @@ function stillIn(prefix, name, hex) {
 		stills.set(key, held);
 		return held;
 	}
-	const made = Promise.all([load(src), load(url(prefix, `${name}.t.png`))]).then(([still, tint]) => {
+	const made = Promise.all([load(src), load(url(prefix, `${name}.t.webp`))]).then(([still, tint]) => {
 		const [w, h] = [still.naturalWidth, still.naturalHeight];
 		const canvas = document.createElement("canvas");
 		[canvas.width, canvas.height] = [w, h];

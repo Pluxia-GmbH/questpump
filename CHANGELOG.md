@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0] - 2026-12-27
+
+### Changed
+
+- Every move figure is drawn new. The armour has new signs and a fine light along its edge, and its hands close around
+  what they hold.
+- The armour breathes in more of the holds. Before, it stood still in many of them.
+- The words under the figure of a new move now name the part of the move it shows. Before, they often came too late.
+- QuestPump Figures comes as a new download for all of this.
+
+### Fixed
+
+- In 40 moves, a plate of the armour turned to the wrong side for a moment. It stays in place now.
+
 ## [1.3.0] - 2026-12-22
 
 ### Changed

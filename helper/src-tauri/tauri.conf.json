@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "QuestPump",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "identifier": "ai.pluxia.questpump.bridge",
   "build": { "frontendDist": "../dist" },
   "app": {
@@ -67,8 +67,9 @@
     ],
     "resources": {
       "../../Media/Voice/*.ogg": "resources/voice/",
-      "../../contract/figures/stills/*.png": "resources/figures/stills/",
-      "../../contract/figures/pairs/*.png": "resources/figures/pairs/",
+      "../../contract/figures/stills/*.webp": "resources/figures/stills/",
+      "../../contract/figures/pairs/*.webp": "resources/figures/pairs/",
+      "../../contract/figures/tiles/*.webp": "resources/figures/tiles/",
       "../../contract/figures/films/*.mp4": "resources/figures/films/",
       "../../contract/design/scenes/*.webp": "resources/scenes/",
       "resources/sounds/*.ogg": "resources/sounds/"

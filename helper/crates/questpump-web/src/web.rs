@@ -133,7 +133,7 @@ struct Go {
 }
 
 /// The `figures` topic as the desktop app's `desk/figures.rs` publishes it, its folders in the media folder: the stills,
-/// the fault pairs, the films and the scenes' pages, each a prefix a file's name is appended to.
+/// the tiles, the fault pairs, the films and the scenes' pages, each a prefix a file's name is appended to.
 #[derive(Serialize)]
 struct Figures<'a> {
 	card: &'a str,
@@ -144,6 +144,7 @@ struct Figures<'a> {
 	extras: &'a std::collections::BTreeMap<String, questpump_desk::figures::Extra>,
 	faults: &'a std::collections::BTreeMap<String, String>,
 	stills: String,
+	tiles: String,
 	pairs: String,
 	films: String,
 	scenes: Option<Value>,
@@ -172,6 +173,7 @@ fn publish_figures(publisher: &Publisher, media: &str) {
 		extras: &table.extras,
 		faults: &questpump_desk::facts::facts().moves.faults,
 		stills: format!("{media}figures/stills/"),
+		tiles: format!("{media}figures/tiles/"),
 		pairs: format!("{media}figures/pairs/"),
 		films: format!("{media}figures/films/"),
 		scenes,

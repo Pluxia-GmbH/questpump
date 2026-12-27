@@ -6,7 +6,7 @@ resolver = "3"
 
 [workspace.package]
 edition = "2024"
-rust-version = "1.100"
+rust-version = "1.101"
 license = "MIT"
 authors = ["Pluxia GmbH"]
 
@@ -26,8 +26,10 @@ expect_used = "deny"
 # crash's frame (a function's name, a module and its offset) can be named later. The program ships without them: on
 # macOS dsymutil writes the dSYM before the strip takes the debug map out (35.6 MB instead of 39.7, the size it had
 # without line tables; its symbol table stays for a panic's function names), and MSVC's linker writes the PDB whatever
-# the strip says (rustc's MsvcLinker ignores it).
+# the strip says (rustc's MsvcLinker ignores it). trim-paths takes the build computer's folders out of what ships: a
+# panic names `./` for the workspace's files and `/cargo/registry/<id>/` for a crate's, not the builder's home folder.
 [profile.release]
 debug = "line-tables-only"
+trim-paths = "object"
 split-debuginfo = "packed"
 strip = "debuginfo"

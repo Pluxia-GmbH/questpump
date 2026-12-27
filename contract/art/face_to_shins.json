@@ -58,21 +58,24 @@
       "from": "clasp",
       "arms": {"ik": [3, 24, 24], "pole": [-0.2, 0.3, 1], "hand": [-1, 0, -0.15]},
       "contacts": ["toe_near", "toe_far", "ankle_near", "ankle_far"]
-    }
+    },
+    "loose": {"from": "wrap", "arms": {"ik": [11, 17, 25], "pole": [-0.4, 0.25, 1], "hand": [0, -0.5, 0.85]}}
   },
   "timeline": [
     {"pose": "tall"},
     {"hold": 0.5, "phase": "tall"},
     {"to": "hinge", "s": 1.4, "ease": "in", "phase": "fold_forward", "effort": 0.4},
     {"to": "palms", "s": 1.4, "ease": "out", "phase": "hands_down", "effort": 0.6},
-    {"to": "wrap", "s": 0.8, "phase": "hold_calves", "effort": 0.7, "ease": "in"},
+    {"to": "loose", "s": 0.5, "phase": "hold_calves", "effort": 0.65, "ease": "in"},
+    {"to": "wrap", "s": 0.35, "phase": "hold_calves", "effort": 0.7, "ease": "linear"},
     {"to": "clasp", "s": 0.8, "phase": "hold_calves", "effort": 0.75, "ease": "out"},
     {"to": "clasp_in", "s": 1.6, "phase": "breathe", "effort": 0.8},
     {"to": "clasp", "s": 1.6, "phase": "breathe", "effort": 0.8},
     {"to": "clasp_in", "s": 1.6, "phase": "breathe", "effort": 0.8},
     {"to": "clasp", "s": 1.6, "phase": "breathe", "effort": 0.8},
     {"to": "wrap", "s": 0.6, "phase": "rise_slowly", "effort": 0.65, "ease": "in"},
-    {"to": "palms", "s": 0.6, "phase": "rise_slowly", "effort": 0.6, "ease": "out"},
+    {"to": "loose", "s": 0.25, "phase": "rise_slowly", "effort": 0.6, "ease": "linear"},
+    {"to": "palms", "s": 0.45, "phase": "rise_slowly", "effort": 0.6, "ease": "out"},
     {"to": "hinge", "s": 1.2, "phase": "rise_slowly", "effort": 0.45},
     {"to": "tall", "s": 1.2, "ease": "out", "phase": "rise_slowly", "effort": 0.3}
   ],

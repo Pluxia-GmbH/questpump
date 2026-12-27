@@ -1,6 +1,6 @@
 """The props a move stands on, pushes against or hangs from, as solid boxes and rods in body space (pure Python;
 docs/plan.md slice 10). One definition serves both sides: the checks test each joint's armour against the boxes, and
-the Blender prop pass (`blender/scene.py`) draws the same boxes, so what the checks allow is what the frames show.
+the Blender prop pass (`blender/stage_props.py`) draws the same boxes, so what the checks allow is what the frames show.
 
 A prop in a motion file (cm; f forward, u up, l lateral with the far side positive):
 

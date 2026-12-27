@@ -18,8 +18,9 @@ local CLIENT_LOG = { W = "LogWarningMessage", I = "LogMessage" }
 
 local pending = {} -- the lines written before the save was loaded (ADDON_LOADED), moved into it then
 local lines = pending
--- the newest line's text, the text as it came in, how often it came in a row, and when first
-local last = { text = nil, raw = nil, count = 0, at = nil }
+-- the newest line's text, how often it came in a row, and when first
+local last = { text = nil, count = 0, at = nil }
+local logged = {} -- every error's text as it came in this session, so the client's window never brings it a second time
 
 -- A text as a line holds it: no control character, cut at log_line_chars.
 local function clean(text)
@@ -32,7 +33,7 @@ end
 function ns.Log(level, text, ...)
 	if select("#", ...) > 0 then text = tostring(text):format(...) end
 	if issecretvalue(text) then text = "(a secret value)" end
-	last.raw = text
+	if level == "E" and text ~= nil then logged[text] = true end -- error() may raise nothing at all
 	text = clean(text)
 	if last.text == text and #lines > 0 then
 		last.count = last.count + 1
@@ -79,16 +80,24 @@ ns.RegisterEvent("ADDON_ACTION_FORBIDDEN", function(addon, fn) ns.Log("W", "forb
 -- log, and the client empties Logs/General.log at its next start, which lost their text). A post-hook on the error
 -- window's DisplayMessageInternal, which the handler Blizzard_ScriptErrorsFrame registers calls for every error,
 -- shown or not (Gethe `forever` 1.60.1, 70338); never a wrapper of the error handler, which would run HandleLuaError
--- tainted. The error ns.Report has just logged comes in as the newest line's text did and is not written twice; an
--- error already logged this session counts only on the newest line, so two raised every frame never flood the ring.
+-- tainted. An error ns.Report has logged is not written twice, also when the window gets it late (from 12.2.0 it waits
+-- for the end of the fight); any other already logged this session counts only on the newest line, so two raised every
+-- frame never flood the ring.
 local ERROR_MESSAGE = 0 -- the window's ErrorMessageType; its warnings (1) are LUA_WARNING's line above
 local shownErrors = {}
 
-local function errorShown(_, message, messageType, stack)
-	if messageType ~= ERROR_MESSAGE then return end
+-- (message, messageType, stack, locals) up to 12.1.7 and on Forever, (message, stack, locals, count, time) from 12.2.0
+-- (Gethe `ptr2` 71601), where a warning is the message alone. The third value may be secret, so only its type is asked.
+local function errorShown(_, message, typeOrStack, stack)
+	if type(typeOrStack) == "number" then
+		if typeOrStack ~= ERROR_MESSAGE then return end
+	else
+		stack = typeOrStack
+		if type(stack) == "nil" then return end
+	end
 	local text = "Lua error: (a secret value)"
 	if not (issecretvalue(message) or issecretvalue(stack)) then
-		if message == last.raw then return end
+		if logged[message] then return end
 		text = "Lua error: " .. tostring(message) .. (type(stack) == "string" and ns.StackTrail(stack) or "")
 	end
 	local line = clean(text)

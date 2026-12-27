@@ -17,34 +17,35 @@
     python3 tools/figures/figures.py fmt [moves]        rewrite motion files in the house layout
     python3 tools/figures/figures.py approve <moves>    record David's approval (contract/art/approvals.json)
     tools/figures/.venv/bin/python tools/figures/figures.py build [moves]
-                                                        render, select, pack, icons, films, review (make figures); an
-                                                        extra (motion.py `extra`) its key pose's still alone, a
-                                                        reaction (`once`) its films, and a run naming extras alone
-                                                        leaves the game's files as they are
+                                                        render the master of each move's film (masters.py) and cut the
+                                                        films, the stills and the pack from it, icons, review (make
+                                                        figures); an extra (motion.py `extra`) its key pose's still
+                                                        alone, a reaction (`once`) its films, and a run naming extras
+                                                        alone leaves the game's files as they are
     tools/figures/.venv/bin/python tools/figures/figures.py films [moves]
-                                                        the films (both encodings) alone, then publish, when only
-                                                        the films' form changed: renders what is missing, passes over
-                                                        a film that stands (so the same command goes on after a
-                                                        stop), never writes the pack, the pairs, the icons or the
-                                                        fixture, and names a move whose pack entry shows another
-                                                        motion or look (make figures rebuilds both)
+                                                        the films (both encodings), stills and pairs alone, then
+                                                        publish, when only their form changed: cut from the masters,
+                                                        rendering what has none, passing over a film that stands (so
+                                                        the same command goes on after a stop), never writes the pack,
+                                                        the icons or the fixture, and names a move whose pack entry
+                                                        shows another motion or look (make figures rebuilds both)
     tools/figures/.venv/bin/python tools/figures/figures.py publish
-                                                        the phones' and the desktop app's films, the stills and tint
-                                                        stills cut from them, the fault pairs and the table in
+                                                        the phones' and the desktop app's films, the stills and fault
+                                                        pairs with their tints as the build cut them, and the table in
                                                         contract/figures/, player.js's copies again, then the
                                                         watches' pack cut from the game's (contract/figures/watch/;
                                                         build and films run it; publish.py --check checks them)
     tools/figures/.venv/bin/python tools/figures/figures.py prune [moves] [--dry-run]
                                                         delete the renders this tree no longer uses (old render
                                                         folders, and the loop cells and frames no build reads; build
-                                                        prunes the moves it built)
+                                                        prunes the moves it built), never a master
 
 [moves] is a comma list of move keys or extras' names, or the names as separate words (default: every motion file in
-contract/art). Renders and intermediates live in
-tools/figures/build/ (gitignored); the pack goes to QuestPump_FigArmor/, the icon sheet to Media/, the steps fixture
-to contract/fixtures/figure-steps.json, the films (base over tint; the phones' HEVC, the desktop app's H.264),
-key-pose stills with their tints, fault pairs and their table to contract/figures/ (design v3 §11: both phone apps
-bundle them, without the desktop app's films/), and the watches' own pack to contract/figures/watch/.
+contract/art). Renders and intermediates live in tools/figures/build/ (gitignored), the films' lossless masters in
+~/.questpump/figures/masters/; the pack goes to QuestPump_FigArmor/, the icon sheet to Media/, the steps fixture to
+contract/fixtures/figure-steps.json, the films (base over tint; the phones' HEVC, the desktop app's H.264), key-pose
+stills with their tints, fault pairs and their table to contract/figures/ (design v3 §11: both phone apps bundle them,
+without the desktop app's films/), and the watches' own pack to contract/figures/watch/.
 """
 import contextlib
 import glob
@@ -69,7 +70,7 @@ ART = os.path.join(ROOT, "contract", "art")
 BUILD = os.path.join(HERE, "build")
 STYLE = os.path.join(HERE, "style.json")
 RENDER = os.path.join(HERE, "blender", "render.py")
-CLIP = os.path.join(HERE, "clip.py")               # outside blender/: build.render_key hashes every script there
+CLIP = os.path.join(HERE, "clip.py")               # outside blender/, whose scripts the render keys hash
 HELM = os.path.join(HERE, "helm.py")               # the same
 FONT = "/System/Library/Fonts/Supplemental/Arial.ttf"   # labels on the contact sheets (macOS)
 JOBS = int(os.environ.get("FIGURE_JOBS", "6"))     # Blender processes at once on the Mac, any session's (blender)
@@ -191,22 +192,17 @@ def check(moves=None):
     return baked, problems
 
 
-def counts_problems(baked):
-    """Each baked move whose pack entry's `counts` is not what its motion's `rep_ends` give (motion.rep_counts), so a
-    motion edit without `make figures` fails the check: the game and the apps would count a loop's reps wrong. A
-    timing variant's follow its reference's at the build."""
+def pack_problems(baked):
+    """Each baked move whose pack entry is not what its motion gives (motion.table_problem: the length, the reps' ends,
+    the runs and their captions), so a motion edit without `make figures` fails the check: the game and the apps would
+    count a loop's reps wrong or name a phase late. A timing variant's follow its reference's at the build."""
     path = os.path.join(ROOT, "QuestPump_FigArmor", "pack.json")
     if not os.path.exists(path):
         return []
     with open(path) as fh:
         pack = json.load(fh)["moves"]
-    out = []
-    for move, (spec, track) in sorted(baked.items()):
-        want = motion.rep_counts(spec.get("rep_ends"), [fr["phase"] for fr in track["frames"]]).get("counts")
-        have = pack.get(move, {}).get("counts")
-        if move in pack and want != have:
-            out.append(f"{move}: the pack's counts are {have}, its rep_ends give {want}: run make figures MOVES={move}")
-    return out
+    found = {m: motion.table_problem(spec, track, pack[m]) for m, (spec, track) in sorted(baked.items()) if m in pack}
+    return [f"{m}: {line}: run make figures MOVES={m}" for m, line in found.items() if line]
 
 
 def pose(move, name):
@@ -438,7 +434,7 @@ def main():
     moves = ",".join(words[:1] if cmd == "pose" else words) or None    # a comma list, or the names as words
     if cmd == "check":
         baked, problems = check(moves or (shard_moves(SHARD) if SHARD else None))
-        stale = counts_problems(baked)
+        stale = pack_problems(baked)
         for line in stale:
             print(line)
         sys.exit(1 if problems or stale else 0)
@@ -477,7 +473,7 @@ def main():
         import publish
         built, left = build.run(moves, films=cmd == "films")
         # every build, the full one too, only what it built: the build folder is a shared cache
-        publish.publish(built, pairs=cmd == "build")
+        publish.publish(built)
         if left:
             print(f"{len(left)} {'move needs' if len(left) == 1 else 'moves need'} another look:")
             for line in left:

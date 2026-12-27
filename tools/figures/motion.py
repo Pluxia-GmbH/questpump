@@ -22,7 +22,8 @@ darkens the visor's light for the whole loop (a balance held with the eyes shut)
 finishes a rep where one loop shows more than one (a dead bug's two sides, a monster walk's two steps: each run of those
 phases ends a rep, the last at the loop's end; without it the loop is one rep, ended by the loop's end), which the voice
 counts (Speech.lua, the rep count); "note" is a line for the review page. A timing variant is a file of its own:
-"variant_of" with "phases" (seconds per phase) or "pause", and nothing else of the above.
+"variant_of" with "phases" (seconds per phase) or "pause" ("breath": it breathes that many seconds into the
+reference's motion instead of standing), and nothing else of the above.
 
 An extra (`"extra": true`, slice 45) is a figure that is no library move: the streak card's standard-bearer
 (`streak_banner`). It bakes and passes every check a move does but the dose's tempo (it has no dose: its name is no
@@ -89,7 +90,8 @@ timing variant shares its reference move's.
 `bake` returns the track the renderer reads (the prototype's `tracks_armor.json` entry format): per frame `t`,
 `phase`, `glow`, `joints` (flat `<joint>_<side>` keys, the view's coordinates), `sash` (five points), `sash_rest`
 (how much each lies on a surface, 0-1), `items` (items.place's poses), `held_arms` and `planted_arms` (the arms that
-hold an item and the ones resting on a surface: arm_holds), with the camera fitted to the whole loop.
+hold an item and the ones resting on a surface: arm_holds) and, in a move the armour's own rule would turn a plate over
+in, `plates` (the sides its plates keep: plates.py), with the camera fitted to the whole loop.
 """
 import copy
 import json
@@ -97,15 +99,17 @@ import math
 import os
 import re
 
+import grips
 import items
+import plates
 import props
 import rig
+from plates import ARM_DEPTH, LEG_DEPTH      # cm the renderer adds to a limb's lateral value in the side view
 from rig import BONES, SIDES, SIGN, add, mul, sub, unit, Frame, two_bone, bent, fk_first
 
 HZ = 30
 VIEWS = ("side", "front")
 EASES = ("inout", "in", "out", "linear")
-ARM_DEPTH, LEG_DEPTH = 26.0, 11.0      # the renderer adds these (cm) to a limb's lateral value in the side view
 SOLE_FRONT = BONES["sole_front"]      # the sabaton's front edge, cm past the ankle along the sole
 KNEE_FLOOR = rig.CLEARANCE["knee"]     # a kneeling knee's centre above the floor (the poleyn resting on it)
 FOOT_TOP = 3.0                         # the sabaton's top above its ankle-toe line (a foot laces down rests on it)
@@ -135,6 +139,7 @@ TARGET_FIELDS = {"height": ("joint",), "angle": ("joints",), "offset": ("joint",
 AXES = ("f", "u", "l")
 FAULT_FIELDS = ("pose", "caption", "breaks")
 CAPTION = re.compile(r"[a-z0-9_]+")
+CAPTION_S = 0.15                                   # a phase this long or longer always shows its caption (run_table)
 
 
 class MotionError(ValueError):
@@ -150,6 +155,36 @@ def rep_counts(ends, tick_phase):
     n = len(tick_phase)
     counts = [t + 1 for t in range(n - 1) if tick_phase[t] in ends and tick_phase[t + 1] != tick_phase[t]]
     return {"counts": counts} if counts else {}
+
+
+def run_table(cells, phases, breathe):
+    """The pack entry's run table from the cell and the phase at each tick: `seq` (cell, ticks, ...), `fade` (the
+    1-based runs that cross-fade into the next, a breathing hold's) and `caps` (the phase at each run's start, whose
+    caption the game shows while the run plays). A run ends where the cell changes and where a phase of CAPTION_S
+    begins, so a phase that begins inside a still cell shows its caption from its first tick (2026-12-26; until then
+    it came with the next cell or never); a shorter one, a flash nobody reads, gets no run for its caption alone. A run
+    cut for a caption goes on with the same cell, so it never fades."""
+    starts = [0] + [t for t in range(1, len(phases)) if phases[t] != phases[t - 1]] + [len(phases)]
+    read = {a for a, b in zip(starts, starts[1:]) if b - a >= CAPTION_S * HZ}
+    at = [t for t in range(len(cells)) if t == 0 or cells[t] != cells[t - 1] or t in read] + [len(cells)]
+    seq = [x for a, b in zip(at, at[1:]) for x in (cells[a], b - a)]
+    fade = [k for k in range(1, len(at)) if at[k] == len(cells) or cells[at[k]] != cells[at[k] - 1]]
+    return {"seq": seq, "fade": fade if breathe else [], "caps": [phases[t] for t in at[:-1]]}
+
+
+def table_problem(spec, track, entry):
+    """What of a move's pack entry is not its motion's, or None: its length, its reps' ends, its run table with the
+    captions (run_table over the entry's own cells) or its fault's caption (its poses: build.unlike_pack)."""
+    phase, seq = [fr["phase"] for fr in track["frames"]], entry["seq"]
+    if entry["ticks"] != len(phase):
+        return f"its pack entry has {entry['ticks']} ticks, its motion {len(phase)}"
+    cells = [c for c, n in zip(seq[::2], seq[1::2]) for _ in range(n)]
+    want = {"counts": rep_counts(spec.get("rep_ends"), phase).get("counts"), "key_cap": track.get("key_phase"),
+            **run_table(cells, phase, spec.get("breathe"))}
+    wrong = [k for k, v in want.items() if entry.get(k) != v]
+    if entry.get("fault_cap") not in (None, (spec.get("fault") or {}).get("caption")):
+        wrong.append("fault_cap")
+    return f"its pack entry's {', '.join(wrong)} differ from its motion's" if wrong else None
 
 
 # --- loading and poses ---------------------------------------------------------------------------------------------
@@ -237,7 +272,7 @@ def validate(spec):
         if spec["extra"] is not True:
             raise MotionError(f"{move}: extra is true or absent (a figure that is no library move)")
         if not isinstance(move, str) or not CAPTION.fullmatch(move):
-            raise MotionError(f"{move}: an extra's name is a-z, 0-9 and _ (its still is stills/<name>.png)")
+            raise MotionError(f"{move}: an extra's name is a-z, 0-9 and _ (its still is stills/<name>.webp)")
         for k in EXTRA_TAKES_NOT:
             if k in spec:
                 raise MotionError(f"{move}: an extra takes no {k} (no pair, no rep count: it builds a still)")
@@ -1110,12 +1145,16 @@ def prop_box(track, px):
     return [min(xs), min(ys), max(xs), max(ys)] if xs else None
 
 
+BREATH_S = 2.5      # a breath in a tempo form's pause (variant_ticks)
+
+
 def variant_ticks(spec, tick_phase):
     """A timing variant's loop as ticks of its reference's, whose phases are `tick_phase`: [(tick, phase)], a tick a
     30th of a second. `phases` retimes each named phase to its seconds, its ticks spread evenly over the reference's (a
-    fraction of a tick where the two run at different speeds), and `pause` stands at the phase's tick `at` of it for
-    `s` seconds. The pack's table shows each tick's whole part (build.py variant_entry), the film the pose at the very
-    tick (`retimed`)."""
+    fraction of a tick where the two run at different speeds), and `pause` stays at the phase's tick `at` of it for
+    `s` seconds, standing, or with `breath` breathing: BREATH_S a breath, each going that many seconds on into the
+    reference's own motion and back. The pack's table shows each tick's whole part (build.py variant_entry), the film
+    the pose at the very tick (`retimed`)."""
     out = [(float(t), p) for t, p in enumerate(tick_phase)]
 
     def run(ph):
@@ -1131,17 +1170,24 @@ def variant_ticks(spec, tick_phase):
     if pause:
         a, n = run(pause["phase"])
         at = a + round(pause.get("at", 0.5) * (n - 1))
-        out[at:at] = [(out[at][0], pause["phase"])] * round(pause["s"] * HZ)
+        n, deep = round(pause["s"] * HZ), pause.get("breath", 0) * HZ
+        turns = max(1, round(pause["s"] / BREATH_S))
+        out[at:at] = [(out[at][0] + deep * (1 - math.cos(math.tau * turns * i / n)) / 2, pause["phase"])
+                      for i in range(n)]
     return out
 
 
 def retimed(spec, ref_spec, ref_track):
     """The track of a timing variant's film: its reference's motion baked at the variant's own ticks (variant_ticks),
     so a phase it slows is drawn at every tick instead of showing the reference's frames twice, the cloth swinging at
-    the variant's tempo; the camera is the reference's, whose crop, still and fault pair its film registers with."""
+    the variant's tempo; the camera is the reference's, whose crop, still and fault pair its film registers with, and
+    so are its plates' sides."""
     ticks = [t for t, _ in variant_ticks(spec, [fr["phase"] for fr in ref_track["frames"]])]
-    return dict(bake({k: v for k, v in ref_spec.items() if k != "fault"}, ticks), move=spec["move"],
-                camera=ref_track["camera"])
+    track = bake({k: v for k, v in ref_spec.items() if k != "fault"}, ticks)
+    for fr, t in zip(track["frames"], ticks):
+        if given := plates.given_at(ref_track["frames"], t):
+            fr["plates"] = given
+    return dict(track, move=spec["move"], camera=ref_track["camera"])
 
 
 def bake(spec, ticks=None):
@@ -1180,6 +1226,16 @@ def bake(spec, ticks=None):
         fr["sash_rest"] = rests[i]
         fr["items"] = [rounded(items.place(it, body[i], fr["t"], n / HZ)) for it in held]   # the loop as played
         fr["held_arms"], fr["planted_arms"] = arm_holds(fr["contacts"], held, fr["t"], n / HZ)
+    for fr, closed in zip(frames, grips.eased([
+            grips.at(body[i], fr["items"], grips.rods(spec.get("props", []), i / len(frames)))
+            for i, fr in enumerate(frames)])):
+        if closed:
+            fr["grips"] = closed
+    if ticks is None:
+        held = {s for fr in frames for s in fr.get("grips", {})}
+        for fr, given in zip(frames, plates.steadied(view_joints, view, once, held)):
+            if given:
+                fr["plates"] = given
     for pr in spec.get("props", []):
         props.parts(pr)                            # an unknown kind fails here, before any render
     track = {
@@ -1220,6 +1276,10 @@ def fault_still(spec, track):
              "items": [rounded(items.place(it, J, key["t"], len(track["frames"]) / HZ)) for it in track["items"]]}
     frame["held_arms"], frame["planted_arms"] = arm_holds(pose["contacts"], track["items"], key["t"],
                                                           len(track["frames"]) / HZ)
+    if closed := grips.at(J, frame["items"], grips.rods(track["props"], track["key"] / len(track["frames"]))):
+        frame["grips"] = closed
+    if "plates" in key:
+        frame["plates"] = plates.given_beside(key["joints"], key["plates"], frame["joints"], view)
     return {"frame": frame, "body": J, "short": short}
 
 

@@ -27,13 +27,15 @@
       ],
       "arms": {"ik": [0, 49.5, 32], "pole": [0, 1, 0.3], "hand": [1, -0.05, 0]}
     },
-    "up": {"from": "lie", "leg_near": {"fk": [62, 2, 0, 0]}}
+    "up": {"from": "lie", "leg_near": {"fk": [62, 2, 0, 0]}},
+    "up_out": {"from": "up", "leg_near": {"fk": [62.7, 2, 0, 0]}}
   },
   "timeline": [
     {"pose": "lie"},
     {"hold": 0.6, "phase": "lie_flat", "effort": 0.2},
     {"to": "up", "s": 2.0, "phase": "lift", "effort": 0.7},
-    {"hold": 2.4, "phase": "hold", "effort": 0.85},
+    {"to": "up_out", "s": 1.2, "phase": "hold", "effort": 0.85},
+    {"to": "up", "s": 1.2, "phase": "hold", "effort": 0.85},
     {"to": "lie", "s": 2.0, "phase": "lower_slowly", "effort": 0.5}
   ],
   "key": "up",

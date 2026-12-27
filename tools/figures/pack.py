@@ -9,11 +9,13 @@ Runs under tools/figures/.venv (numpy, scipy, pillow); ImageMagick, ssimulacra2,
 (setup.sh checks for them).
 """
 import hashlib
+import io
 import json
 import math
 import os
 import re
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -126,10 +128,12 @@ def window_png(w, h, path):
     return path
 
 
-def compose(out, geo, scale=1, figure=None, floor=None, prop=None, window=None, depth=16, fade_prop=False):
+def compose(out, geo, scale=1, figure=None, floor=None, prop=None, window=None, depth=16, fade_prop=False,
+            lights=None):
     """One cell on the card: the floor (windowed), the figure's main render, the prop over it where it stands in front
     (windowed too with `fade_prop`: an endless flight that runs out of the cell) and the glow ('plus'), each cropped to
-    the geometry and Lanczos-resized to the cell (times `scale`), laid as figures.layers lays them. Cached by path."""
+    the geometry and Lanczos-resized to the cell (times `scale`), laid as figures.layers lays them. `lights` is the same
+    frame's main render in a dark cloth, from which `in_sight` reads what shines. Cached by path."""
     if os.path.exists(out):
         return out
     x0, y0, bw, bh = geo["crop"]
@@ -137,12 +141,47 @@ def compose(out, geo, scale=1, figure=None, floor=None, prop=None, window=None, 
     crop = ["-crop", f"{bw}x{bh}+{x0}+{y0}", "+repage", "-filter", "Lanczos", "-resize", f"{w}x{h}!"]
     fade = [window, "-compose", "DstIn", "-composite"] if window else []
     main, glow = figure or (None, None)
-    sh("magick", "-size", f"{w}x{h}", f"xc:{BG_HEX}",
-       *figures.layers(floor=[floor, *crop, *fade] if floor else None,
-                       prop=[prop, *crop, *(fade if fade_prop else [])] if prop else None,
-                       main=[main, *crop] if main else None, glow=[glow, *crop] if glow else None),
-       "-depth", str(depth), f"PNG{48 if depth == 16 else 24}:{out}")
+    with tempfile.TemporaryDirectory() as d:
+        glow = in_sight(lights, glow, prop, os.path.join(d, "glow.png")) if lights and prop else glow
+        sh("magick", "-size", f"{w}x{h}", f"xc:{BG_HEX}",
+           *figures.layers(floor=[floor, *crop, *fade] if floor else None,
+                           prop=[prop, *crop, *(fade if fade_prop else [])] if prop else None,
+                           main=[main, *crop] if main else None, glow=[glow, *crop] if glow else None),
+           "-depth", str(depth), f"PNG{48 if depth == 16 else 24}:{out}")
     return out
+
+
+LIT, HALO = 0.98, 36            # how red a pixel is that shines (the visor's white, the working signs' yellow), and how
+#                                 far its bloom spreads (render px)
+
+
+def in_sight(main, glow, prop, out):
+    """The bloom render `glow` of a frame with a prop: itself, or written to `out` where the prop hides a light, whose
+    bloom fades by as much of it as is hidden. The lights are read off `main`, never in the white cloth of a split's
+    upper end, which would pass for one and tell the split's two ends apart. A light
+    under a tabletop shone through the wood until 2026-12-24, the helm's outline cut out of its glow (table_row_bent).
+    """
+    figure, over = (np.asarray(Image.open(io.BytesIO(subprocess.run(
+        ["magick", p, "-depth", "8", "PNG32:-"], check=True, capture_output=True).stdout))) for p in (main, prop))
+    lights = ((figure[..., 0] >= LIT * 255) & (figure[..., 3] > 127)).astype(np.float32)
+    left = lights * (1 - over[..., 3] / 255.0)
+    if left.sum() > 0.98 * lights.sum():
+        return glow
+    share = ndimage.gaussian_filter(left, HALO) / np.maximum(ndimage.gaussian_filter(lights, HALO), 1e-9)
+    raw = load16(glow) * np.clip(share, 0, 1)[..., None]
+    subprocess.run(["magick", "-size", f"{raw.shape[1]}x{raw.shape[0]}", "-depth", "16", "-endian", "MSB", "rgb:-",
+                    f"PNG48:{out}"], input=np.round(raw * 65535).astype(">u2").tobytes(), check=True)
+    return out
+
+
+def cover(paths, crop):
+    """How much of each pixel the renders `paths` fill together, cut to `crop`: 8-bit grey."""
+    x, y, w, h = crop
+    cut = ["-alpha", "extract", "-crop", f"{w}x{h}+{x}+{y}", "+repage"]
+    raw = subprocess.run(["magick", *(a for p in paths for a in ("(", p, *cut, ")")), "-compose", "Lighten",
+                          *(["-composite"] if len(paths) > 1 else []), "-depth", "8", "gray:-"], capture_output=True,
+                         check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(h, w)
 
 
 def load16(path):
@@ -286,17 +325,6 @@ def capacity(w, h):
     return (MAX_SHEET // cw) * (MAX_SHEET // ch)
 
 
-def rle(assign):
-    """The run-length table [[cell, ticks], ...] of a per-tick assignment."""
-    out = []
-    for c in assign:
-        if out and out[-1][0] == c:
-            out[-1][1] += 1
-        else:
-            out.append([c, 1])
-    return out
-
-
 def shown_at_ticks(runs):
     return [c for c, n in runs for _ in range(n)]
 
@@ -430,6 +458,17 @@ def split_ends(dark, light):
     (2026-12-21, the push-up)."""
     a, b = to_linear(dark), to_linear(light)
     return split({k: from_linear(a + (b - a) * to_linear(v)) for k, v in LEVELS.items()})
+
+
+def between_ends(dark, light, rgb):
+    """The render of a cloth of the linear colour `rgb` from its renders in black and in white (16-bit RGBA, the same
+    frame), each cloth pixel on the straight line between its two ends (split_ends); every other pixel is the same in
+    both."""
+    out = np.array(dark)
+    cloth = (dark[..., :3] != light[..., :3]).any(-1)
+    a, b = to_linear(dark[cloth][:, :3] / 65535.0), to_linear(light[cloth][:, :3] / 65535.0)
+    out[cloth, :3] = np.clip(from_linear(a + (b - a) * np.array(rgb)) * 65535.0 + 0.5, 0, 65535).astype(np.uint16)
+    return out
 
 
 def to_linear(v):

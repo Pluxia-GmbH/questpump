@@ -3,6 +3,7 @@
   "view": "side",
   "camera": {"yaw": -10, "pitch": 10},
   "working": ["abdomen"],
+  "breathe": true,
   "props": [{"kind": "mat", "f0": -92, "f1": 92}],
   "poses": {
     "lie": {
@@ -45,13 +46,18 @@
         "toe_far",
         "ankle_far"
       ]
-    }
+    },
+    "top_out": {"from": "top", "chest": [19.2, 0, 0]}
   },
   "timeline": [
     {"pose": "lie"},
     {"hold": 0.4, "phase": "lie"},
     {"to": "top", "s": 1.0, "phase": "shoulders_up", "effort": 0.7},
-    {"hold": 5.0, "phase": "hold", "effort": 0.9},
+    {"to": "top_out", "s": 1.0, "phase": "hold", "effort": 0.9},
+    {"to": "top", "s": 1.0, "phase": "hold", "effort": 0.9},
+    {"hold": 1.0, "phase": "hold", "effort": 0.9},
+    {"to": "top_out", "s": 1.0, "phase": "hold", "effort": 0.9},
+    {"to": "top", "s": 1.0, "phase": "hold", "effort": 0.9},
     {"to": "lie", "s": 1.0, "phase": "lower", "effort": 0.4}
   ],
   "key": "top",

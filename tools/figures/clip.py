@@ -5,12 +5,12 @@
 <job.json> is {"moves": [{"move": key, "track": <track.json>, "fault": <the fault still's frame, or null>}]}, each track
 as figures.py writes it for the renderer. Every frame is posed as blender/render.py poses it (armor_model.place: the
 arms' turns past their tassets over the loop, arm_turns, the pauldrons' schedule, the fauld's ride and the tassets'
-slide included), and every armour part (armor_model.RIGID) is measured against every other part it does not meet at a
-joint (ADJACENT). <out.json> gets, per move, its frame count and, per pair that clips, its deepest point over the loop's
-frames and, apart, in the fault still: the depth (cm), the frame, the part whose plates reach in and the number of
-frames at least FLOOR deep. figures.py prints and ranks it.
+slide included; grip.Fist: the hands closed round what they hold), and every armour part (armor_model.RIGID) is measured
+against every other part it does not meet at a joint (ADJACENT). <out.json> gets, per move, its frame count and, per
+pair that clips, its deepest point over the loop's frames and, apart, in the fault still: the depth (cm), the frame, the
+part whose plates reach in and the number of frames at least FLOOR deep. figures.py prints and ranks it.
 
-This script lives outside blender/ on purpose: build.render_key hashes every .py file there into each render folder's
+This script lives outside blender/ on purpose: build.render_key hashes the scripts there into each render folder's
 name, so a new or changed file there would render the whole library again (and armor_model.py cannot take these
 helpers for the same reason).
 
@@ -53,6 +53,7 @@ from mathutils.bvhtree import BVHTree
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "blender"))
 import armor_model as am  # noqa: E402
+import grip as G  # noqa: E402
 
 SAMPLE = 0.003         # m: the spacing a part's surface is sampled at
 SLICE = 0.004          # m along a part's axis
@@ -66,6 +67,7 @@ CHUNK = 0.03           # m: the cubes a part's vertices are grouped in
 REFINE = 256           # vertices at most a pair measures on the mesh each way, the grids' deepest first, until
 SLACK = 0.004          # m added to the grids' depth no longer beats the deepest found (the grids run short of the mesh
 #                        by 0.8 mm at the 5th percentile: the docstring's limits)
+REBUILD = 0.004        # m: a closed hand's solid is built again once its mesh moved this far from the one built
 FLOOR = 0.5            # cm: a frame counts toward a pair's `frames` from this depth
 
 
@@ -294,6 +296,7 @@ def run(job, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     parts = am.build()
     solids = {n: Solid(parts[n]) for n in am.RIGID}
+    hands = {n: am._verts_np(parts[n]) for n in ("hand_near", "hand_far")}
     pairs = [(a, b) for i, a in enumerate(am.RIGID) for b in am.RIGID[i + 1:] if tuple(sorted((a, b))) not in ADJACENT]
     print(f"clip: armour built in {time.time() - t0:.1f} s, {len(pairs)} pairs", flush=True)
     result = {}
@@ -302,15 +305,21 @@ def run(job, out):
             track = json.load(fh)
         loop, still = {}, {}
         turns = dict(enumerate(am.arm_turns(track["frames"], track["view"])))
-        frames = list(enumerate(track["frames"]))
+        frames, k = list(enumerate(track["frames"])), track["key"]
+        fist = still_fist = G.Fist(parts, track)
         if m.get("fault"):                           # the still turns its arms as the fault track does
-            k = track["key"]
-            turns["fault"] = am.arm_turns(track["frames"][:k] + [m["fault"]] + track["frames"][k + 1:],
-                                          track["view"])[k]
+            still_track = dict(track, frames=track["frames"][:k] + [m["fault"]] + track["frames"][k + 1:])
+            turns["fault"] = am.arm_turns(still_track["frames"], track["view"])[k]
+            still_fist = G.Fist(parts, still_track)
             frames.append(("fault", m["fault"]))
         for f, fr in frames:
             am.place(parts, fr["joints"], turns[f], view=track["view"], sash=fr["sash"], head_l=fr.get("head_l"),
-                     sash_rest=fr["sash_rest"])
+                     sash_rest=fr["sash_rest"], plates=fr.get("plates"))
+            still_fist.place(k) if f == "fault" else fist.place(f)
+            for n in ("hand_near", "hand_far"):
+                V = am._verts_np(parts[n])
+                if np.abs(V - hands[n]).max() > REBUILD:
+                    solids[n], hands[n] = Solid(parts[n]), V
             for i, d, into in measure(parts, solids, pairs):
                 cm = round(d * 100, 2)
                 if not cm:
@@ -319,6 +328,8 @@ def run(job, out):
                 w["frames"] += int(cm >= FLOOR)
                 if cm > w["depth"]:
                     w.update(depth=cm, frame=f, inside=into)
+        fist.release()
+        still_fist.release()
         result[m["move"]] = {"frames": len(track["frames"]), "pairs": loop}
         if m.get("fault"):
             result[m["move"]]["fault"] = still

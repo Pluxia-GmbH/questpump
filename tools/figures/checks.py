@@ -22,6 +22,8 @@ looking, not only by number.
   range      an ankle folds the foot toward its shin past ANKLE_MAX, a foot turns about its bent shin more than
              TWIST_MAX away from its knee, or a wrist bends past WRIST_MAX
   pop        a joint jumps: its travel changes by more than POP_CM in one tick (the loop's seam too)
+  plates     an arm's or a leg's plate, an elbow's or a knee's cap or a foot turns over: by FLIP in one tick or by SPIN
+             in three, without its limb turning so far (plates.py; the loop's seam too)
   balance    the centre of mass leaves the support (the soles and the other contacts, 3 cm margin) while every
              contact rests on the floor or a prop's top: front to back, and side to side in the front view; weight on
              ring straps is a support too, as a bar is
@@ -59,6 +61,7 @@ import rig
 from rig import BONES, CLEARANCE, SIDES, sub, dot, angle, unit
 import motion
 import items
+import plates
 import props
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # tools/, for tokens.py
@@ -98,6 +101,7 @@ WRIST_MAX = 120.0
 POP_CM = 25.0
 FOOT_TOP = motion.FOOT_TOP
 PHASE_S = (0.8, 4.0)
+PAUSE_BREATH_S = 0.6         # how far a tempo form's pause may breathe into its reference (motion.variant_ticks)
 STEP_MIN = 0.1
 LOOP_S = (0.5, 12.0)
 LOOP_FLOW_S = 20.0
@@ -170,17 +174,22 @@ def check_reach(track):
     return out
 
 
-def foot_points(J, side, view):
+def foot_points(J, side, view, given=None):
     """The sabaton's box under a foot (body space): heel, ball and front edge on its sole, 7 cm below the ankle-toe
     line, and the same three on its top, 3 cm above it. The foot turns as the renderer turns it
     (`blender/armor_model.py` frame_foot): in the side view about the hips' lateral axis only, so a foot pointing
     back from the hips lies laces down (a rear foot on a bench) and a figure turned about keeps its soles down; in the
     front view with its heading and pitch (a foot on its ball), its sole square to it, and a foot pointing almost
-    straight up or down drawn forward, 8 degrees out. A tilted rigid sole sinks at its edge first, so the feet are
-    tested by these points, not by spheres."""
+    straight up or down drawn forward, 8 degrees out; where the frame's `plates` (`given`) hold the foot's side, along
+    the foot itself with that side. A tilted rigid sole sinks at its edge first, so the feet are tested by these points,
+    not by spheres."""
     a, t = J[f"ankle_{side}"], J[f"toe_{side}"]
     d = sub(t, a)
-    if view == "side":
+    if given and f"foot_{side}" in given:
+        ankle, toe = (motion.blender_xyz(p, view) for p in (a, t))
+        x, _, up = plates.shod(ankle, toe, given[f"foot_{side}"])
+        h, down = (body_space((v[0], v[2], v[1]), view) for v in (x, rig.mul(up, -1.0)))
+    elif view == "side":
         lat = unit(sub(J["hip_far"], J["hip_near"]), (0.0, 0.0, 1.0))
         h = unit(sub(d, rig.mul(lat, dot(d, lat))), (1.0, 0.0, 0.0))
         down = rig.cross(h, lat)
@@ -276,7 +285,7 @@ def check_solids(track):
         tests = [(j, v, clearance(j), j in contacts) for j, v in J.items() if not j.startswith(("toe_", "ankle_"))]
         for s in SIDES:
             on = f"toe_{s}" in contacts or f"ankle_{s}" in contacts
-            tests += [(f"foot_{s}", p, 0.0, on) for p in foot_points(J, s, track["view"])]
+            tests += [(f"foot_{s}", p, 0.0, on) for p in foot_points(J, s, track["view"], fr.get("plates"))]
         for j, v, c, contact in tests:
             for name, box in solids:
                 g = props.gap(v, box) - c
@@ -314,7 +323,7 @@ def check_touch(track):
         for c in fr.get("touch", []):
             part, _, side = c.rpartition("_") if c.endswith(("_near", "_far")) else (c, "", "")
             if part in ("toe", "ankle"):
-                groups.setdefault(f"foot_{side}", foot_points(J, side, track["view"]))
+                groups.setdefault(f"foot_{side}", foot_points(J, side, track["view"], fr.get("plates")))
             elif part in ("wrist", "hand_tip"):
                 g = groups.setdefault(f"hand_{side}", [])
                 g.append((J[c], clearance(c)))
@@ -483,7 +492,8 @@ def check_rope(track, item):
         a, b, w = body[int(x) % n], body[(int(x) + 1) % n], x - int(x)
         J = {j: rig.lerp(a[j], b[j], w) for j in a}
         top = min(p[1] for p in items.place(item, J, t, loop)["points"]) + items.ROPE_THICK
-        sole = min(p[1] for s in SIDES for p in foot_points(J, s, track["view"]))
+        given = track["frames"][int(x) % n].get("plates")
+        sole = min(p[1] for s in SIDES for p in foot_points(J, s, track["view"], given))
         if sole - top < ROPE_UNDER:
             out.append(f"items: the rope passes under the feet at {t:.2f} s, its top {sole - top:.1f} cm under the "
                        f"lower sole (at least {ROPE_UNDER}: it passes under them in the air)")
@@ -610,11 +620,20 @@ def check_pop(track):
     return out
 
 
-def resting(J, joint, props_list, view, at=0.0):
+def check_plates(track):
+    """A plate that turns over beside its limb (plates.turned_over), which plates.steadied settles: a motion that still
+    has one swings a hand or a foot through its own opposite, and its pose between the two is missing."""
+    loop = [plates.layout(fr["joints"], track["view"], fr.get("plates")) for fr in track["frames"]]
+    held = {s for fr in track["frames"] for s in fr.get("grips", {})}
+    return [f"plates: frame {i}: {part} turns over in the picture"
+            for part, at in plates.turned_over(loop, track["_once"], held).items() for i in at]
+
+
+def resting(J, joint, props_list, view, at=0.0, given=None):
     """Whether a contact joint bears weight on the floor or a prop top: its armour (a foot: any point of its box)
     within 3 cm of the surface under it."""
     if joint.startswith(("toe_", "ankle_")):
-        pts, c = foot_points(J, joint.split("_", 1)[1], view), 0.0
+        pts, c = foot_points(J, joint.split("_", 1)[1], view, given), 0.0
     else:
         pts, c = [J[joint]], clearance(joint)
     return any(abs(p[1] - props.top_under(p, props_list, at) - c) <= 3.0 for p in pts)
@@ -630,13 +649,13 @@ def check_balance(track):
     for i, (J, fr) in enumerate(zip(track["_body"], track["frames"])):
         contacts = fr["contacts"]
         at = i / len(track["frames"])
-        if fr.get("dynamic") or not contacts or not all(resting(J, c, track["props"], track["view"], at)
-                                                        for c in contacts):
+        if fr.get("dynamic") or not contacts or not all(
+                resting(J, c, track["props"], track["view"], at, fr.get("plates")) for c in contacts):
             continue          # airborne, pushing off, hanging, or leaning on a wall or a bar: not balanced on a base
         pts = [it["center"] for it in fr["items"] if it["kind"] == "wheel"]    # an ab wheel bears weight too
         for c in contacts:
             if c.startswith(("toe_", "ankle_")):
-                pts += foot_points(J, c.split("_", 1)[1], track["view"])
+                pts += foot_points(J, c.split("_", 1)[1], track["view"], fr.get("plates"))
             else:
                 pts.append(J[c])
         g = com(J)
@@ -871,7 +890,7 @@ def check_show(track):
     stop of its material's ramp (style.json; a face turned from both prop lights, or in a shadow, takes it), on stone a
     brick at its darkest block (its mortar lines are lines, not faces). The ramp blends its stops in linear light, so
     no colour between two stops is darker than both. The held implements are the figure's own toon materials
-    (blender/scene.py `Items`), outside this check."""
+    (blender/held_items.py), outside this check."""
     with open(STYLE) as fh:
         style = json.load(fh)
     ps = style["props"]
@@ -896,8 +915,8 @@ def check_show(track):
 def run(spec, track):
     """Every problem of a baked motion, in check order (an empty list passes)."""
     poses = check_poses(track)
-    return (poses + check_balance(track) + check_pop(track) + check_tempo(spec, track) + check_once(spec, track)
-            + check_entry(spec, track)
+    return (poses + check_balance(track) + check_pop(track) + check_plates(track) + check_tempo(spec, track)
+            + check_once(spec, track) + check_entry(spec, track)
             + check_targets(spec, track)
             + check_fault(spec, track, poses) + check_show(track) + gear_problems(spec["move"]))
 
@@ -954,6 +973,8 @@ def variant_problems(spec, ref_spec):
                        f"in {ref_spec['move']}")
         if not 0.0 <= pause.get("at", 0.5) <= 1.0 or pause.get("s", 0) <= 0:
             out.append("variant: a pause needs 0 <= at <= 1 and s > 0")
+        if pause.get("breath") and not 0 < pause["breath"] <= PAUSE_BREATH_S:
+            out.append(f"variant: a pause breathes 0 to {PAUSE_BREATH_S} s into its reference's motion")
     if dose(spec["move"]) is None:
         out.append(f"variant: {spec['move']} is not in contract/moves.json")
     return out + gear_problems(spec["move"])

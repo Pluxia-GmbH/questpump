@@ -5,15 +5,15 @@
 //! layout, card and crimson; the faults' words (`contract/moves.json`, the built-in facts': none while the file does
 //! not read, and the fault pairs show without a caption); and where the files are, as the asset protocol's URL prefixes
 //! (Tauri's `convertFileSrc` spelling: a file's URL is the prefix and its name through `encodeURIComponent`). The
-//! stills and the fault pairs ship inside the app (`resources/figures/stills/`, `pairs/`), so the safety pairs are
-//! always there. The films (H.264, `films/<owner>.mp4`, which Windows' web view plays without an extension) ship in the
-//! test builds (`resources/figures/films/`) until the release feed opens (the public release, `docs/tasks.md`); a
-//! bundle without them fetches `figures-<films_digest>.zip` once from the updater's feed (its `helper-updater`
-//! release), checks every entry's sha256 against the table, unpacks it beside and moves it into the data folder's
-//! `figures/<films_digest>/` in one rename, so a partial set is never read, and tries again when it fails, sooner at
-//! first (`RETRY`: a start at login before the network is up, a laptop still joining Wi-Fi); a move shows its still
-//! until its film is there. This computer's "Animations on this computer" line follows it (`menu.computer`'s
-//! `animations`).
+//! stills, their tiles and the fault pairs ship inside the app (`resources/figures/stills/`, `tiles/`, `pairs/`), so
+//! the safety pairs are always there. The films (H.264, `films/<owner>.mp4`, which Windows' web view plays without an
+//! extension) ship in the test builds (`resources/figures/films/`) until the release feed opens (the public release,
+//! `docs/tasks.md`); a bundle without them fetches `figures-<films_digest>.zip` once from the updater's feed (its
+//! `helper-updater` release), checks every entry's sha256 against the table, unpacks it beside and moves it into the
+//! data folder's `figures/<films_digest>/` in one rename, so a partial set is never read, and tries again when it
+//! fails, sooner at first (`RETRY`: a start at login before the network is up, a laptop still joining Wi-Fi); a move
+//! shows its still until its film is there. This computer's "Animations on this computer" line follows it
+//! (`menu.computer`'s `animations`).
 //!
 //! Each owner's film is one loop of the move at its real tempo, from its start pose back to it (a timing variant has a
 //! film of its own), and the table names its length (`loop`, seconds): a move's beat (`questpump_desk::figures::beat`),
@@ -31,8 +31,8 @@
 //! "gear"?: {<gear key>: {"owner", "key", "mirror", "fault"?}}}},
 //! "owners": {<owner>: {"box": [l, t, r, b], "fade": [l|null, r|null, b|null], "tile": [x, y, side]}},
 //! "extras": {<extra>: {"box", "fade", "tile", "loop"?}}, "faults": {<caption key>: words}, "stills": prefix|null,
-//! "pairs": prefix|null, "films": prefix|null, "scenes": {"files": prefix|null, "scenes": {<scene>: {"file", "stand":
-//! [x, y], "height"}}, "places": {<template>: <scene>}, "streak", "fallback"}|null}`: the extras are the figures that
+//! "tiles": prefix|null, "pairs": prefix|null, "films": prefix|null, "scenes": {"files": prefix|null, "scenes":
+//! {<scene>: {"file", "stand": [x, y], "height"}}, "places": {<template>: <scene>}, "streak", "fallback"}|null}`: the extras are the figures that
 //! are no library move (the streak card's standard-bearer, `streak_banner`), each a still and its tint in the stills'
 //! folder, a reaction to a win (`react_record`) with a film too, `loop` seconds long, which the pump's Result plays
 //! once (the pump topic's `reaction`). The scenes are the share cards' (docs/plan.md slice 51, "The share cards tell
@@ -67,7 +67,7 @@ const TOPIC: &str = "figures";
 /// line still brings it.
 const RETRY: [Duration; 4] =
 	[Duration::from_mins(1), Duration::from_mins(5), Duration::from_mins(30), Duration::from_hours(6)];
-/// The most a download may bring (the films are about 161 MB): a feed that sends more is refused.
+/// The most a download may bring (the films are about 209 MB): a feed that sends more is refused.
 const MAX_BYTES: u64 = 512 << 20;
 /// What `encodeURIComponent` leaves as it is.
 pub(crate) const URI_COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
@@ -126,14 +126,15 @@ struct Topic<'a> {
 	extras: &'a BTreeMap<String, Extra>,
 	faults: &'a BTreeMap<String, String>,
 	stills: Option<String>,
+	tiles: Option<String>,
 	pairs: Option<String>,
 	films: Option<String>,
 	scenes: Option<ScenesView<'a>>,
 }
 
 impl Helper {
-	/// The start's part of the figures: the topic with the bundled stills and pairs and the films where they are, and
-	/// the download when they are nowhere.
+	/// The start's part of the figures: the topic with the bundled stills, tiles and pairs and the films where they
+	/// are, and the download when they are nowhere.
 	pub(crate) fn figures_start(&self) {
 		let Some(table) = TABLE.as_ref() else {
 			log::error!("figures: the built-in figures.json does not read: no figure shows");
@@ -205,8 +206,8 @@ pub(crate) fn films_here() -> bool {
 	FILMS.lock().is_ok_and(|films| films.is_some())
 }
 
-/// Publishes the topic: the stills, the pairs and the scenes from the bundle, the films from `films`, which the day
-/// reel reads too.
+/// Publishes the topic: the stills, the tiles, the pairs and the scenes from the bundle, the films from `films`, which
+/// the day reel reads too.
 fn publish(app: &AppHandle, table: &Table, bundled: Option<&Path>, films: Option<&Path>) {
 	if let Ok(mut kept) = FILMS.lock() {
 		*kept = films.map(Path::to_path_buf);
@@ -220,6 +221,7 @@ fn publish(app: &AppHandle, table: &Table, bundled: Option<&Path>, films: Option
 		extras: &table.extras,
 		faults: &facts().moves.faults,
 		stills: bundled.and_then(|b| asset_prefix(&b.join("stills"))),
+		tiles: bundled.and_then(|b| asset_prefix(&b.join("tiles"))),
 		pairs: bundled.and_then(|b| asset_prefix(&b.join("pairs"))),
 		films: films.and_then(asset_prefix),
 		scenes: SCENES.as_ref().map(|scenes| ScenesView {

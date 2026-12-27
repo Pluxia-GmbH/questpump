@@ -33,6 +33,7 @@
       "leg_far": {"foot": [-19.05, 11], "y": -2, "turn": 180, "lift": 0, "knee_out": 0, "pole": [0, -1, 0]},
       "contacts": ["knee_far", "ankle_far", "toe_far", "wrist_near", "wrist_far", "hand_tip_near", "hand_tip_far"]
     },
+    "step": {"from": "knee_fwd", "leg_near": {"ik": [0, 26, 9], "pole": [1, 0.1, 0.4], "toe": [-0.2, -1, 0]}},
     "slide0": {
       "from": "knee_fwd",
       "pelvis": [22.28, 50.72, 0.0],
@@ -158,7 +159,8 @@
   "timeline": [
     {"pose": "quad"},
     {"hold": 0.4, "phase": "hands_and_knees"},
-    {"to": "knee_fwd", "s": 0.5, "phase": "knee_in", "effort": 0.3},
+    {"to": "step", "s": 0.25, "phase": "knee_in", "effort": 0.3, "ease": "in"},
+    {"to": "knee_fwd", "s": 0.25, "phase": "knee_in", "effort": 0.3, "ease": "out"},
     {"to": "slide0", "s": 0.2, "phase": "slide_back", "effort": 0.4, "ease": "in"},
     {"to": "slide1", "s": 0.15, "phase": "slide_back", "effort": 0.4, "ease": "linear"},
     {"to": "slide2", "s": 0.2, "phase": "slide_back", "effort": 0.4, "ease": "linear"},
@@ -178,7 +180,8 @@
     {"to": "slide1", "s": 0.25, "phase": "slide_forward", "effort": 0.4, "ease": "linear"},
     {"to": "slide0", "s": 0.2, "phase": "slide_forward", "effort": 0.4, "ease": "linear"},
     {"to": "knee_fwd", "s": 0.25, "phase": "slide_forward", "effort": 0.4, "ease": "out"},
-    {"to": "quad", "s": 0.6, "phase": "knee_back", "effort": 0.3}
+    {"to": "step", "s": 0.3, "phase": "knee_back", "effort": 0.3, "ease": "in"},
+    {"to": "quad", "s": 0.3, "phase": "knee_back", "effort": 0.3, "ease": "out"}
   ],
   "key": "tall",
   "fault": {

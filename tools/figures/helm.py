@@ -24,7 +24,7 @@ A point inside the head's own ball is left out (the head joint is tested with it
 <out.json> also gets the SHA-256 of blender/armor_model.py it was measured from, and checks.helm_stale names the file
 stale once that has changed.
 
-This script lives outside blender/ on purpose: build.render_key hashes every .py file there into each render folder's
+This script lives outside blender/ on purpose: build.render_key hashes the scripts there into each render folder's
 name. Measured on 2026-10-22: OUTLINE 80 reaches within 1.0 cm of the helm's extent in any of 2000 directions (30
 directions left 3.1 cm); the helm reaches 18.5 cm ahead of the head joint at its brow and gem, 14.6 behind at the plume
 and 30.7 over it at the brush's top; the grid holds 6187 points inside the helm's c >= 0 half.
